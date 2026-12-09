@@ -56,8 +56,8 @@
 <h2 id="category-dml-model-design">Category: DML Model Design <a class="section-link" aria-label="Link to section" href="#category-dml-model-design">#</a></h2>
 <p><a id="p45"></a></p>
 <h2 id="p45-measure-in-a-detail-query">P45. Measure in a detail query <a class="section-link" aria-label="Link to section" href="#p45-measure-in-a-detail-query">#</a></h2>
-<p><strong>Wrong</strong>: <code>dataset: DATASET_PRODUCTS</code> on a query that selects <code>total_cost:</code> (a measure).
-<strong>Fix</strong>: Remove <code>dataset:</code> for aggregate mode, or drop the measure from the detail query.</p>
+<p><strong>Wrong</strong>: <code>dataset: DATASET_PRODUCTS</code> alone (no <code>columns.dimension</code>) on a query that selects an ordinary aggregate measure such as <code>total_cost:</code>.
+<strong>Fix</strong>: For a normal aggregate report, remove <code>dataset:</code> and set <code>columns.dimension</code>. For a finer driving population with a coarser result grain, keep both (<code>aggregate-on-drive</code>) — see <a href="explanation--aggregate-on-drive.html">Aggregate-on-drive</a>. Detail queries without <code>columns.dimension</code> stay row-preserving and do not become silent aggregates.</p>
 <p><a id="p46"></a></p>
 <h2 id="p46-bare-column-name-in-aggregate-query">P46. Bare column name in aggregate query <a class="section-link" aria-label="Link to section" href="#p46-bare-column-name-in-aggregate-query">#</a></h2>
 <p><strong>Wrong</strong>: <code>prod_id:</code> with no <code>dataset:</code> when the column lives on <code>DATASET_PRODUCTS</code>.

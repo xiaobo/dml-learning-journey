@@ -138,6 +138,8 @@ Bezeichnung: 'pk({VerkaufspositionID}, {dt_date}).{D}.Bezeichnung'
 <td>Mittelwert</td>
 </tr>
 </tbody></table>
+<p>Diese Tabelle enthält die vollständige Menge der Aggregationsfunktionen, die der geprüfte Build (2026-11-29) für atomare Kennzahlen erkennt. Andere SQL-Aggregatnamen — zum Beispiel <code>STDDEV_SAMP</code> oder <code>MEDIAN</code> — werden mit <code>aggregation is required for atomic measures</code> abgelehnt. Diese Diagnose bedeutet, dass die Funktion außerhalb der unterstützten Menge liegt, nicht dass der Formel eine Aggregation fehlt. Berechnen Sie solche Statistiken im Datensatz-<code>sql:</code> oder in einer Quellsicht und stellen Sie das Ergebnis als Spalte bereit.</p>
+<p>Für die gesamte erkannte Menge gilt eine semantische Einschränkung: <code>COUNT(DISTINCT ...)</code> ist <strong>nicht reaggregierbar</strong>. Eine zusammengesetzte Kennzahl kann nicht darauf verweisen, und ein Zeitmodifikator wie <code>{unique_customers: yoy}</code> wird abgelehnt (<code>non re-aggregatable atomic measure</code>). Eine Summe monatlicher Distinct-Counts ist nicht der Distinct-Count des Quartals — siehe <a href="reference--measures.de.html#reaggregatability">Reaggregierbarkeit</a> dazu, welche Aggregationen über Ebenen hinweg kombinierbar sind und wie Distinct-Count-Berichte modelliert werden.</p>
 <p><a id="32-dml-specific-functions"></a></p>
 <h3 id="dml-specific-functions">DML-spezifische Funktionen <a class="section-link" aria-label="Link zum Abschnitt" href="#dml-specific-functions">#</a></h3>
 <p>Die Spalte „Kontext“ gibt an, wo eine Funktion in einem gültigen Kennzahlausdruck vorkommen kann. In Model Query SQL müssen Kennzahlen weiterhin über <code>AGG(...)</code> aggregiert werden. Diese Funktionen erlauben keine Aggregation von Rohspalten in <code>SELECT</code>.</p>
@@ -205,6 +207,12 @@ Bezeichnung: 'pk({VerkaufspositionID}, {dt_date}).{D}.Bezeichnung'
 <td>Bedingte Zählung unterschiedlicher Werte</td>
 </tr>
 </tbody></table>
+<p><strong>Division folgt der Semantik des SQL-Dialekts</strong> (geprüft mit Build 2026-11-29): <code>/</code> und <code>DIVIDE()</code> werden auf die eigene Division des Zieldialekts abgebildet. In Dialekten mit Ganzzahldivision — MSSQL, PostgreSQL, SQLite — <strong>schneidet</strong> eine Division mit zwei ganzzahligen Operanden ab (<code>7/2</code> → <code>3</code>), sodass ein Verhältnis ganzzahliger Kennzahlen wie <code>DIVIDE({Gewinn}, {Nettoumsatz})</code> still zu <code>0</code> werden kann. DuckDB und MySQL dividieren dagegen immer als reelle Zahlen; dasselbe Modell ist daher dialektabhängig. <code>DIVIDE</code> sorgt nur für Division-durch-null-Sicherheit (<code>num / nullif(den, 0)</code>) und ändert die numerische Typsemantik nicht. Wandeln Sie Verhältniskennzahlen explizit in der Formel um — dasselbe Idiom, das die Systemmakros (<code>yoy</code> / <code>pop</code> / <code>pot</code>) intern verwenden:</p>
+<pre><code class="language-yaml">margin:
+    type: measure
+    formula: 'DIVIDE({Gewinn} * 1.0, {Nettoumsatz})'
+</code></pre>
+<p><strong>Division folgt der Semantik des SQL-Dialekts</strong> (geprüft mit Build 2026-11-29): <code>/</code> und <code>DIVIDE()</code> werden nach den Divisionsregeln des Zieldialekts ausgeführt. In Ganzzahldivisionsdialekten (MSSQL, PostgreSQL, SQLite) wird eine Division zweier Ganzzahlen <strong>abgeschnitten</strong> (<code>7/2</code> → <code>3</code>); ein Verhältnis ganzzahliger Kennzahlen wie <code>DIVIDE({Gewinn}, {Nettoumsatz})</code> kann still zu <code>0</code> werden. DuckDB/MySQL verwenden dagegen immer reelle Division, sodass dasselbe Modell je nach Dialekt unterschiedliche Ergebnisse liefert. <code>DIVIDE</code> bietet nur Division-durch-null-Sicherheit (<code>num / nullif(den, 0)</code>) und ändert die numerische Typsemantik nicht. Wandeln Sie Verhältniskennzahlen in der Formel explizit um — mit demselben Idiom, das die Systemmakros (<code>yoy</code>/<code>pop</code>/<code>pot</code>) intern verwenden: <code>DIVIDE({Gewinn} * 1.0, {Nettoumsatz})</code>.</p>
 <p><strong>Beispiele für bedingte Aggregation</strong>:</p>
 <pre><code class="language-yaml"># In .dml
 UmsatzAbgeschlossenerBestellungen:

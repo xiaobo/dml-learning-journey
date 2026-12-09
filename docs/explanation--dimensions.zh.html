@@ -126,6 +126,7 @@ GROUP BY dt_month, 商品编号
         净销售额: "{净销售额}"
 </code></pre>
 <p>没有分组的查询没有查询维度。如果指标允许，查询将在总计上下文中返回结果。</p>
+<p>当查询同时指定 <code>dataset:</code><strong>和</strong><code>columns.dimension</code> 时，该数据集不是明细结果——它是结果粒度为查询维度的聚合的<strong>驱动行集</strong>。数据集标识粒度必须等于或细于该查询维度。见<a href="explanation--aggregate-on-drive.zh.html">Aggregate-on-drive</a>。</p>
 <p>如果兼容的指标来自不同的数据集，编译器会先分别将每个指标聚合到查询粒度，再通过共有的维度字段合并结果。这样可以避免先连接明细行时常见的聚合重复计入问题。数据集维度仍须有效，<code>pk(...)</code> 查找仍须保证匹配的唯一性。</p>
 <p>查询维度字段也可以使用<strong>充当维度的指标</strong>，即把指标结果用作查询维度字段，通常通过 <code>{name: {+d: dim}}</code> 绑定。它仍然承担查询维度的作用，不用于通过数据集的 <code>dimension:</code> 标识源数据行。编写规则请参阅<a href="explanation--measure-as-dimension.zh.html">充当维度的指标</a>。</p>
 <h2 id="6-evaluation-dimension-one-measure-reference">6. 单个指标引用的求值维度 <a class="section-link" aria-label="本节链接" href="#6-evaluation-dimension-one-measure-reference">#</a></h2>
@@ -200,7 +201,7 @@ GROUP BY dt_month, 商品编号
 <li>时间修饰符所需的当前启用的时间字段已存在。</li>
 </ul>
 <p>编译不会连接实时数据，因此无法证明数据集维度的值具有唯一性。</p>
-<p>如果缺少当前验证依据，或现有依据已过时，请运行 <code>validateOnly</code>。对于已编译的查询，该选项会通过所选连接运行生成的数据集键检查，并通过 <code>EXPLAIN</code> 检查数据库是否接受主查询并为其生成执行计划。它不会执行主查询来获取结果行。</p>
+<p>如果缺少当前验证依据，或现有依据已过时，请运行 <code>validate</code>。对于已编译的查询，该选项会通过所选连接运行生成的数据集键检查，并通过 <code>EXPLAIN</code> 检查数据库是否接受主查询并为其生成执行计划。它不会执行主查询来获取结果行。</p>
 <p>验证依据涵盖验证时观察到的模型与查询约定、连接以及数据源状态。相关的模型变更、数据源刷新、键规则变更或连接变更都会使该依据失效。</p>
 <p>如果验证报告 <code>VALIDATION_ERROR</code>，请修正数据源的键、数据集维度、重叠的范围或源数据。如果验证查询无法执行或返回了格式不正确的结果，请单独处理 <code>EXECUTION_ERROR</code>。此错误不能证明存在重复键。</p>
 <p>验证既不能证明业务逻辑正确，也不能证明结果与可信报表一致。迁移现有查询时，请使用相同的筛选条件、时间窗口和查询维度比较两边的结果。</p>
@@ -209,6 +210,7 @@ GROUP BY dt_month, 商品编号
 <h2 id="related-references">相关参考资料 <a class="section-link" aria-label="本节链接" href="#related-references">#</a></h2>
 <ul>
 <li>快速入门：<a href="explanation--core-concepts.zh.html">DML、DMX 和 Model Query</a></li>
+<li>细粒度驱动 + 更粗的 GROUPBY：<a href="explanation--aggregate-on-drive.zh.html">Aggregate-on-drive</a></li>
 <li>将指标用作维度：<a href="explanation--measure-as-dimension.zh.html">指标作为维度</a></li>
 <li>规范性语言语义：<a href="reference--semantics.zh.html">DML 求值语义</a></li>
 <li>指标与允许维度：<a href="reference--measures.zh.html">指标声明</a></li>

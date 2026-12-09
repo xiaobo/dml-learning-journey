@@ -101,7 +101,7 @@
 </tr>
 <tr>
 <td>上卷的复合指标生成额外的行，或生成实际不存在的 <code>left = right</code> 行</td>
-<td>跨数据集的 <code>-df</code> 会生成 <code>FULL OUTER JOIN</code>。使用 <code>'{primary_measure} is not null':</code> 限制结果。</td>
+<td>跨数据集的 <code>-df</code> 使用键并集 / <code>FULL OUTER</code> 语义；请使用精确的驱动存在性判断，或有意使用更强的、未填充的驱动业务指标 <code>'{primary_measure} is not null':</code></td>
 <td><a href="reference--troubleshooting--grain-and-joins.zh.html#p73">P73</a></td>
 </tr>
 <tr>
@@ -258,7 +258,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--tooling.zh.html#p34">P34</a></td>
-<td>在依赖结果之前未运行 validateOnly</td>
+<td>信任使用前未运行 validate</td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--tooling.zh.html#p35">P35</a></td>
@@ -302,7 +302,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--queries.zh.html#p45">P45</a></td>
-<td>在明细查询中使用指标</td>
+<td>明细查询中的指标（对比 aggregate-on-drive）</td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--queries.zh.html#p46">P46</a></td>

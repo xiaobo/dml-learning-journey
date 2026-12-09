@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DMLC Error Codes Reference · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Use these codes to identify the failing stage and choose a corrective action. Inspect diagnostics and generated SQL as well as the process exit code."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="DMLC Error Codes Reference · DML"><meta property="og:description" content="Use these codes to identify the failing stage and choose a corrective action. Inspect diagnostics and generated SQL as well as the process exit code."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--error-codes.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--error-codes.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--error-codes.zh.html">中文</a></header><main><h1 id="dmlc-error-codes-reference">DMLC Error Codes Reference</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#path-display-convention">Path display convention</a></li><li><a href="#error-code-categories">Error Code Categories</a></li><li><a href="#error-codes">Error Codes</a></li><li><a href="#file-io-errors">File I/O Errors</a></li><li><a href="#connection-errors">Connection Errors</a></li><li><a href="#query-execution-errors">Query Execution Errors</a></li><li><a href="#compilation-errors">Compilation Errors</a></li><li><a href="#generation-errors">Generation Errors</a></li><li><a href="#dimension-validation-errors">Dimension Validation Errors</a></li><li><a href="#workspaceoperation-errors">Workspace/Operation Errors</a></li><li><a href="#general-errors">General Errors</a></li></ul></details>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DMLC Error Codes Reference · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Use these codes to identify the failing stage and choose a corrective action. Inspect diagnostics and generated SQL as well as the process exit code."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="DMLC Error Codes Reference · DML"><meta property="og:description" content="Use these codes to identify the failing stage and choose a corrective action. Inspect diagnostics and generated SQL as well as the process exit code."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--error-codes.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--error-codes.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--error-codes.zh.html">中文</a></header><main><h1 id="dmlc-error-codes-reference">DMLC Error Codes Reference</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#path-display-convention">Path display convention</a></li><li><a href="#error-code-categories">Error Code Categories</a></li><li><a href="#error-codes">Error Codes</a></li><li><a href="#file-io-errors">File I/O Errors</a></li><li><a href="#output-delivery-errors">Output Delivery Errors</a></li><li><a href="#connection-errors">Connection Errors</a></li><li><a href="#query-execution-errors">Query Execution Errors</a></li><li><a href="#compilation-errors">Compilation Errors</a></li><li><a href="#generation-errors">Generation Errors</a></li><li><a href="#dimension-validation-errors">Dimension Validation Errors</a></li><li><a href="#workspaceoperation-errors">Workspace/Operation Errors</a></li><li><a href="#general-errors">General Errors</a></li></ul></details>
 <p>Use these codes to identify the failing stage and choose a corrective action. Inspect diagnostics and generated SQL as well as the process exit code.</p>
 <h2 id="path-display-convention">Path display convention <a class="section-link" aria-label="Link to section" href="#path-display-convention">#</a></h2>
 <p>User-visible file paths use <strong>forward slashes</strong> (<code>/</code>) on every platform:</p>
@@ -19,7 +19,7 @@
 <tbody><tr>
 <td>INVALID_INPUT</td>
 <td>Input validation failed - user can fix and retry</td>
-<td>64</td>
+<td>65</td>
 </tr>
 <tr>
 <td>VALIDATION</td>
@@ -48,8 +48,8 @@
 </tr>
 <tr>
 <td>EXECUTION</td>
-<td>Execution failed but may succeed on retry</td>
-<td>70</td>
+<td>Execution or result delivery failed but may succeed on retry</td>
+<td>2</td>
 </tr>
 <tr>
 <td>INTERNAL</td>
@@ -106,6 +106,68 @@
 <li><strong>Suggested Fixes</strong>: Provide a valid Excel file with at least one sheet</li>
 <li><strong>Example</strong>: <code>Excel file has no sheets: /path/to/file.xlsx</code></li>
 </ul>
+<h3 id="output-delivery-errors">Output Delivery Errors <a class="section-link" aria-label="Link to section" href="#output-delivery-errors">#</a></h3>
+<h4 id="delivery_error">DELIVERY_ERROR</h4>
+<ul>
+<li><strong>Category</strong>: EXECUTION</li>
+<li><strong>Code</strong>: DELIVERY_ERROR</li>
+<li><strong>Common Causes</strong>: The result file, report file, or compile artifact bundle could not be staged or published. Typical causes are insufficient write permission, a destination parent that is not a directory, an output path of the wrong type, refusal to replace a compile directory not owned by the compiler, or a filesystem that does not support the required safe publication operation.</li>
+<li><strong>Suggested Fixes</strong>: Choose a writable destination inside the workspace and check its permissions. Use <code>--overwrite</code> only when replacement is intended. For compile artifacts, choose a new directory or preserve the complete compiler-owned bundle and its <code>_dmlc.manifest.json</code>. When staging fails before execution, <code>effects</code> should remain empty; do not assume that a query ran.</li>
+<li><strong>Historical native workaround</strong>: In the restricted-profile Windows Temp probe below, only the native runner failed to create output staging while the shaded JAR passed the same matrix. On that historical native artifact, use the shaded JAR (<code>java -jar dmlc_jdbc-0.3.16.jar</code>) for file delivery, or choose a destination writable by that process. This is environmental evidence for the recorded package set, not a claim that every native build or every Temp directory fails.</li>
+<li><strong>JSON capture workaround</strong>: For the manifest export, omitting both <code>--output</code> and <code>--json</code> writes the manifest payload JSON to stdout; on the verified shaded candidate those bytes were identical to the <code>--output</code> payload. Capture stdout with the UTF-8-safe procedure in <a href="how-to--compile-and-validate.html#3-capture-json-without-changing-its-encoding">compile and validate</a>. When <code>--json</code> is used without <code>--output</code>, stdout is a <code>dmlc.result/v1</code> execution report whose <code>data</code> is the manifest plus the envelope discriminator <code>kind: semanticManifest</code>; removing that discriminator produced the same document in verification. With <code>--output</code> also present, the report instead describes delivery: the verified report had <code>data: {"kind":"semanticManifest"}</code> and an artifact entry for the payload file, while the file carried the payload. <code>--report-file</code> writes that execution report, not a byte-identical manifest payload file.</li>
+<li><strong>Example shape</strong>:</li>
+</ul>
+<pre><code class="language-json">{
+  "schema": "dmlc.result/v1",
+  "command": "semantic-manifest",
+  "status": "failed",
+  "exitCode": 2,
+  "data": null,
+  "diagnostics": [
+    {
+      "code": "DELIVERY_ERROR",
+      "severity": "error",
+      "message": "Permission denied while creating outputFile staging",
+      "location": null,
+      "relatedLocations": [],
+      "hints": []
+    }
+  ],
+  "artifacts": [],
+  "effects": []
+}
+</code></pre>
+<h5 id="historical-0316-build-evidence">Historical 0.3.16 build evidence</h5>
+<p>Use these as the historical affected-build identifiers for one Windows x64 verification package set. They do not identify every <code>0.3.16</code> artifact and are not a defect claim about current builds.</p>
+<table>
+<thead>
+<tr>
+<th>Identity</th>
+<th>Historical value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Outer CLI source revision</td>
+<td><code>ff34610341b0a40d971e66db3fadaac6baf8c5c6</code></td>
+</tr>
+<tr>
+<td>Compiler/core source revision</td>
+<td><code>0a2f4f79e671b333428663a32a18a1e7818af279</code></td>
+</tr>
+<tr>
+<td>Native <code>dmlc.exe</code> SHA-256</td>
+<td><code>3F9A20433C0725070298AACFAE4D3E33DB412717DF2170DDFAD1ACA3890C5E41</code></td>
+</tr>
+<tr>
+<td>Shaded <code>dmlc_jdbc-0.3.16.jar</code> SHA-256</td>
+<td><code>31DCEA122F20EF38E75E37E7A27EA33768DD040D8AED52E3921E30143B466F6D</code></td>
+</tr>
+<tr>
+<td>Native-input <code>dmlc-assembly-0.3.16-native.jar</code> SHA-256</td>
+<td><code>D4A040F0E577EFA72D01883702E81C52C4F2AC5F5DDF994D9C08A1DC601C3182</code></td>
+</tr>
+</tbody></table>
+<p>In that package set&#39;s restricted-profile Temp probe, the native semantic-manifest export returned the example diagnostic above with exit 2 and empty <code>artifacts</code> and <code>effects</code>; the writable-destination matrix and the shaded artifact cases passed. Because the version string <code>0.3.16</code> is reused, identify the artifact actually in use with <code>--version --json</code> where supported and a SHA-256 of the executable or JAR before applying this evidence. Newer machine-readable versions use schema <code>dmlc.version/v1</code> with <code>buildTime</code>, <code>packageKind</code>, <code>sources.cli</code>, and <code>sources.compiler</code>; older builds may print only the human version banner.</p>
 <h3 id="connection-errors">Connection Errors <a class="section-link" aria-label="Link to section" href="#connection-errors">#</a></h3>
 <h4 id="connection_not_found">CONNECTION_NOT_FOUND</h4>
 <ul>
@@ -158,7 +220,7 @@
 <li><strong>Common Causes</strong>: DML syntax error, model validation error, SQL generation error; illegal modifier composition (e.g. same-dimension <code>+d</code> with <code>-d</code>/<code>-df</code> in one modifier object — language contract: fail loudly, see <a href="reference--semantics.html#45-modifier-composition">modifier composition</a> / pitfalls P79)</li>
 <li><strong>Suggested Fixes</strong>: Fix compilation errors, check model.dml exists in workspace folder, review generated SQL in error.details.generatedSql; for conflicting <code>+d</code>/<code>-d</code>/<code>-df</code>, rewrite to one explicit intent instead of relying on cancel</li>
 <li><strong>Example</strong>: <code>Compilation failed — see details.compilationErrors</code></li>
-<li><strong>Notes</strong>: The current checked build accepts the checked same-field <code>+d</code> conflicts without an error. Express one evaluation stage explicitly and inspect the generated SQL; do not rely on cancellation.</li>
+<li><strong>Notes</strong>: Fixed on 2026-11-15. Builds since then reject same-field <code>+d</code> conflicts with <code>conflicting dimension modifiers +d and -d/-df for [fields]</code> (verified on the 2026-11-20, 2026-11-23, and 2026-11-29 builds). Different-field combinations and redundant <code>+d</code> remain legal.</li>
 </ul>
 <h4 id="compile_timeout">COMPILE_TIMEOUT</h4>
 <ul>

@@ -106,6 +106,11 @@
 <td><code>GROUP BY</code> 或查询中的 <code>columns.dimension</code></td>
 <td>描述输出中的一行代表什么。除了物理维度字段或映射后的维度字段外，还可以包含用作维度的指标字段（参见<a href="#37-measure-as-dimension">将指标用作维度</a>）。</td>
 </tr>
+<tr>
+<td><strong>驱动行集</strong></td>
+<td>查询 <code>dataset:</code> 与 <code>columns.dimension</code> 组合时</td>
+<td>在分组到查询结果粒度之前喂给聚合的、粒度更细（或相同）的命名行集（<a href="explanation--aggregate-on-drive.zh.html">Aggregate-on-drive</a>）。普通聚合查询没有。</td>
+</tr>
 </tbody></table>
 <p>范围更广的<strong>查询上下文</strong>包括查询结果粒度、<code>WHERE</code> 或 <code>filters:</code>，以及解析后的时间信息。旧版资料中的“指标原生粒度”和“目标粒度”分别是<strong>指标有效上下文（原生上下文）</strong>和<strong>实际求值粒度</strong>的别称。新的规范性文本应使用上文列出的标准术语。</p>
 <p><a id="23-context-transition"></a></p>
@@ -388,8 +393,9 @@ GROUP BY dt_quarter, 品牌
 <p><a id="34-cross-dataset-auto-join"></a></p>
 <h3 id="cross-dataset-auto-join">跨数据集自动联接 <a class="section-link" aria-label="本节链接" href="#cross-dataset-auto-join">#</a></h3>
 <p>独立的指标数据集通常先分别聚合，再合并所有分组键（<em>键的并集</em>）。<strong>NULL 安全的相等比较</strong>会比较完整的键，因此，当其他维度也匹配时，相同位置上的 NULL 会相互匹配。指定为保留行的 <code>LEFT JOIN</code> 和 <code>nullpk</code> 关联也使用 NULL 安全的相等比较。显式 SQL 谓词保留其原有语义。有关示例，请参阅<a href="reference--join-null-equality.zh.html">联接中的 NULL 相等比较</a>。</p>
-<p><strong>生成的联接类型。</strong> 编译器可以使用 <code>FULL OUTER JOIN</code>，也可以用 <code>UNION</code> 构建去重后的键集合，再用 <code>LEFT JOIN</code> 联接指标。两种形式都采用 NULL 安全的键匹配。使用原生全外联接时，如果 <code>{primary_presence_measure} is not null</code> 等筛选条件能证明必须存在主数据源中的对应分组，编译器可以将生成的联接简化为 <code>LEFT JOIN</code>。如果筛选条件要求两个数据源中都存在对应分组，则可以简化为 <code>INNER JOIN</code>。筛选条件决定保留哪些分组。分组键的比较方式保持不变。</p>
-<p>对于 LEFT 结果集，请使用专门用于判断主数据源中分组是否存在的指标进行筛选。该指标在每个有效的主数据源分组中都必须为非空值，在不存在的分组中则必须为 NULL。对于 INNER 结果集，要求两侧都存在对应分组。请使用未经填补的源数据计数，或其他经验证能判断分组是否存在的信号。使用可为空的业务值可能会丢弃有效分组，而填补缺失行可能会保留原本不存在的分组。</p>
+<p><strong>行集和输出的联接类型。</strong> 编译器可以使用 <code>FULL OUTER JOIN</code>，也可以用 <code>UNION</code> 形成去重键集，并用 <code>LEFT JOIN</code> 关联指标。两种形式都使用 NULL 安全的键对齐。键并集行集是有效的默认行为，不是错误。键并集编译器提醒属于信息提示；仅仅因为出现该 INFO，<code>--strict</code> 不会失败。</p>
+<p>当肯定的合取 <code>IS NOT NULL</code> 筛选器能够证明某个来源产生了分组时，它可以缩小行集。如果需要精确的主侧行集，请使用专门的未填充存在性指标，例如 <code>COUNT(1)</code>：每个真实的主侧分组都会保留，包括业务指标为 NULL 的分组。驱动来源上计算出的未填充业务指标也可以是有效的<strong>更强</strong>保护条件：当该来源缺失时，它的非空值不可能出现；但业务值为 NULL 的真实分组也会被过滤掉。当编译器证明任一保护条件成立时，信息提醒不再显示。对于原生全联接，已证明的保护条件还可以把输出的联接收紧为 <code>LEFT JOIN</code>；两侧均有已证明的保护条件时，可以收紧为 <code>INNER JOIN</code>。最终形态请检查输出的 SQL。</p>
+<p>Fill、<code>coalesce</code>、时间平移或粒度重键值、窗口、次来源指标，以及超出简单 NULL 传播算术的跨来源组合，都不能证明分组属于所选来源行集。它们可能改变值或移除行，但编译器不能把它们作为驱动来源产生该分组的证明。在单一来源内计算的指标公式形态并不重要——包括除法、条件表达式和强制转换——因为无论列如何计算，外联接缺失的一侧在整个分支上都是 NULL。如果需要完整日历或实体列表，请使用有边界的骨架作为行集来源；缺失行填充只会改变已经存在的行上的值。</p>
 <p>请分别验证共享键的含义、完整键的唯一性、含 NULL 的分组键如何匹配、未匹配行如何处理，以及缺失行如何填补。独立预聚合无法消除查找键重复的问题，也无法纠正错误的匹配规则。检查生成的 SQL 可以确认查询结构。在数据库中验证和比较结果需要分别检查。</p>
 <p><a id="35-grain-safety-enforcement-existing-compiler-behavior"></a></p>
 <h3 id="grain-safety-enforcement-existing-compiler-behavior">粒度安全检查（编译器现有行为） <a class="section-link" aria-label="本节链接" href="#grain-safety-enforcement-existing-compiler-behavior">#</a></h3>
@@ -534,7 +540,7 @@ report:
 <p>保留修饰符的书写顺序。多个宏可能生成中间指标。应用于多路径函数的时间宏则可能传播到每个分支。请参阅<a href="reference--modifiers.zh.html#25-modifier-stacking">修饰符叠加语义</a>及其中的发布验证用例。</p>
 <p>每个修饰符只写一个 YAML 键。请写成 <code>{+f: {a: 1, b: 2}}</code>，不要重复写 <code>+f</code> 键。<code>-df</code> 同时移除维度和筛选条件。</p>
 <p><strong>同一维度上的修饰符冲突</strong></p>
-<p>语言规范要求，在同一个修饰符对象中，如果 <code>+d</code> 的字段集合与 <code>-d</code> 或 <code>-df</code> 的字段集合相交，编译时必须报错。当前构建在已检查的用例中没有执行这项要求。<strong>不要</strong>通过代数抵消将表达式化简为不带修饰符的 <code>{m}</code>，也<strong>不要</strong>将 <code>{+d: x, -df: x}</code> 静默改写为 <code>{-f: x}</code>。如果输出粒度已包含 <code>x</code>，则 <code>-df</code> 和 <code>-f</code> 的行为不同。</p>
+<p>当 <code>+d</code> 的字段集与同一修饰符对象中 <code>-d</code> 或 <code>-df</code> 的字段集相交时，语言契约要求编译报错。自 2026-11-15 修复起编译器强制执行该要求（在 2026-11-20、2026-11-23 和 2026-11-29 构建上验证）；诊断会指明引用、修饰符对和相交字段。<strong>不要</strong>在代数上约简为裸 <code>{m}</code>，也<strong>不要</strong>把 <code>{+d: x, -df: x}</code> 静默改写为 <code>{-f: x}</code>（当输出粒度已含 <code>x</code> 时，<code>-df</code> 与 <code>-f</code> 并不相同）。</p>
 <table>
 <thead>
 <tr>
@@ -552,5 +558,5 @@ report:
 </tr>
 </tbody></table>
 <p>为明确表达意图，编写者必须采用以下写法之一：<code>{销量}</code> / <code>SUM({销量: {+d: 门店}})</code> / <code>{销量: {-d:…\|-df:…\|-f:…}}</code>。<br><strong>不同</strong>维度仍可共存，例如 <code>SUM({销量: {+d: 门店, -d: 品牌}})</code>。</p>
-<p>当前受检构建会接受已检查的同一字段维度冲突，并在客户粒度上重复区域总计，然后对这些值求和。这是已知的实现缺陷，属于不受支持的写法。请显式写出一个求值阶段，并检查对应的 SQL。</p>
+<p>自 2026-11-15 起的构建会用 <code>conflicting dimension modifiers +d and -d/-df for [fields]</code> 拒绝检查过的同字段维度冲突，而不是重复地区总额（在 2026-11-20、2026-11-23 和 2026-11-29 构建上验证）。遇到该诊断的作者应选择上述形式之一。</p>
 </main></body></html>

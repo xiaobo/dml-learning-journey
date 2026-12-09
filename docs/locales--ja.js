@@ -147,7 +147,7 @@ window.SmallJourneyLocales=window.SmallJourneyLocales||{};window.SmallJourneyLoc
     "capstone.text13": "プレビューはこのページの架空データだけを計算し、任意の DML を実行するものではありません。コンパイラーの記録があるのは付属の検証済みクエリだけです。他の組み合わせは別途コンパイルが必要です。データベースには接続しません。",
     "capstone.text14": "確認済みプロジェクトをダウンロード",
     "capstone.text15": "ローカルのコンパイルコマンドを見る",
-    "capstone.text16": "これらのコンパイルコマンドにデータベース接続は不要です。別の実習用に、サンプルデータと SQL Server のセットアップも含まれます。想定する結合警告は記録済みですが、想定内の警告でも厳密チェックの合格にはなりません。",
+    "capstone.text16": "コンパイルにデータベース接続は不要です。検証付きで実行するには default を練習用の接続 ID に置き換えます。キーの和集合は情報レベルの診断です。比較月にしか存在しない地域を含めるか確認してください。",
     "capstone.text17": "コンパイラーの実習へ",
     "capstone.text18": "言語リファレンスを見る",
     "capstone.mazExtension": "SQL Server Maz：データ準備状態と runner の進捗（中国語）",

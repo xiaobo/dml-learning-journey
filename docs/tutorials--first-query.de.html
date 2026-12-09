@@ -51,7 +51,7 @@ GROUP BY Region
 <pre><code class="language-powershell">&amp; $dmlc --compile --strict query.sql --model=model.dml --json --artifacts=gen
 $LASTEXITCODE
 </code></pre>
-<p>Die JSON-Ausgabe zeigt <code>status: ok</code> und <code>exitCode: 0</code>. Unter <code>diagnostics</code> stehen keine Fehler oder Warnungen. In <code>data.sql</code> sehen Sie, wie die Abfrage die Umsätze nach Region gruppiert und den Durchschnitt berechnet. Die Ergebnisspalten heißen <code>Region</code>, <code>Umsatz</code> und <code>DurchschnittsumsatzJeVerkauf</code>.</p>
+<p>JSON meldet <code>status: ok</code>, <code>exitCode: 0</code> und keinen Fehler oder Warnung in <code>diagnostics</code>. <code>data.sql</code> enthält <code>SUM(amount)</code>, <code>COUNT(1)</code> und <code>GROUP BY Region</code>. Die finale Projektion enthält <code>Region</code>, <code>Umsatz</code> und <code>DurchschnittsumsatzJeVerkauf</code>.</p>
 <p>Der Compiler kann die Diagnosemeldung <code>DATASET_GRAIN_UNVERIFIED</code> als Hinweis ausgeben. Wir haben das deklarierte Modell kompiliert, ohne eine physische Tabelle <code>TABLE_SALES</code> zu prüfen.</p>
 <h2 id="inspect-the-result">Ergebnis prüfen <a class="section-link" aria-label="Link zum Abschnitt" href="#inspect-the-result">#</a></h2>
 <p>Öffnen Sie die SQL-Datei unter <code>gen</code>. Suchen Sie die Aggregatausdrücke und die Gruppierung nach <code>Region</code>. Das Modell und die darauf zugreifende Abfrage sind jetzt vollständig. Den generierten SQL-Code können Sie nun prüfen.</p>

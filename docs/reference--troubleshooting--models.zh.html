@@ -45,7 +45,7 @@
 <p><a id="p28c-null-safe-on-on-composition-foj-key-union"></a></p>
 <h2 id="p28c-null-grouping-keys-in-cross-dataset-composition">P28c. 跨数据集组合指标时的 NULL 分组键 <a class="section-link" aria-label="本节链接" href="#p28c-null-grouping-keys-in-cross-dataset-composition">#</a></h2>
 <p><strong>现象。</strong> 报表中有一行的地区为 NULL，其中包含来自多个来源的指标。该行代表这些来源共有的报表分组。如果使用复合键，其他所有维度也必须匹配。</p>
-<p><strong>检查。</strong> 比较完整的分组键，并检查生成的谓词。包含 2026 年 11 月 19 日变更的构建版本使用 NULL 安全的等值比较来匹配分组。较旧的构建版本可能无法匹配含 NULL 的键。若只保留主来源中的分组，请使用未经填充、用于指示主来源中是否存在对应行的指标进行筛选。请参阅<a href="reference--join-null-equality.zh.html">连接中的 NULL 等值比较</a>。</p>
+<p><strong>检查。</strong> 比较完整的分组键和生成的谓词。包含 2026 年 11 月 19 日变更的构建在此对齐中使用 NULL 安全的相等比较。较旧构建可能无法匹配 NULL 键。键并集组合是有意的行保留默认行为；其编译器提醒属于信息提示。若要精确保留主来源行集，请筛选未填充的主来源存在性指标。如果报表确实要求主业务值非空，可以将驱动来源上未填充的业务指标作为有意使用的更强保护条件；它还会移除值为 NULL 的主分组。见<a href="reference--join-null-equality.zh.html">联接中的 NULL 相等比较</a>。</p>
 <hr>
 <h2 id="category-time-handling">类别：时间处理 <a class="section-link" aria-label="本节链接" href="#category-time-handling">#</a></h2>
 <p><a id="p37"></a></p>

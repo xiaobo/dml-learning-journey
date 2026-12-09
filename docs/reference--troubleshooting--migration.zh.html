@@ -18,6 +18,7 @@
 <hr>
 <h2 id="category-model-query-sql">类别：Model Query 的 SQL <a class="section-link" aria-label="本节链接" href="#category-model-query-sql">#</a></h2>
 <h2 id="sql-accepted-by-draft-conversion">可转换为草稿的 SQL <a class="section-link" aria-label="本节链接" href="#sql-accepted-by-draft-conversion">#</a></h2>
+<p><code>--to-dml</code> 是<strong>草稿恢复</strong>辅助，不是自动迁移工具。其输出只是人工建模决策的起点：键、指标归属、时间语义和粒度的推断并不完美甚至缺失。能 lint 甚至能编译的草稿不是语义等价的证据，而静默偏差比转换错误更危险。每一份恢复的草稿在通过本节末尾的对比流程之前都按未验证对待。</p>
 <p>在 2026 年 11 月的试验中，<code>--to-dml</code> 为以下用法生成了草稿：标准的 <code>CAST(... AS type)</code>、带有 <code>CASE</code> 的 <code>GROUP BY</code>、在 CTE 中使用的 <code>ROW_NUMBER()</code>，以及 <code>LIMIT/OFFSET</code>、<code>EXTRACT</code>、<code>DATE_TRUNC</code>、<code>ILIKE</code>、<code>GENERATE_SERIES</code>、<code>NULLS LAST</code> 和 <code>EXCEPT</code>。生成草稿后，仍需编译并比较结果。</p>
 <table>
 <thead>
@@ -47,11 +48,42 @@
 <td>将表达式规范化为目标解析器和方言支持的形式，或从源视图中将其作为列投影出来。转换前，确认行的排序、NULL 的处理方式以及结果包含哪些行。</td>
 </tr>
 </tbody></table>
+<p>有些输入形态比转换失败更危险，因为它们可能产生看似合理但语义错误的草稿。把它们当作需要人工建模的迁移阻断项，而不是草稿输入：</p>
+<table>
+<thead>
+<tr>
+<th>输入形态</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>期间位移自连接（同一事实表与移位日期后的自身连接，如月环比）</td>
+<td>移位语义可能静默丢失或被改变；恢复出的时间修饰符不保证复现原始配对。用显式时间修饰符建模比较，并对照原始 SQL 验证。</td>
+</tr>
+<tr>
+<td><code>TOP n</code>/行数限制子句与聚合组合</td>
+<td>限制可能被丢弃或移位，改变参与聚合的行。相信任何数字之前先确认限制是否保留。</td>
+</tr>
+<tr>
+<td><code>ROLLUP</code>, <code>CUBE</code>, <code>GROUPING SETS</code></td>
+<td>不属于可恢复输入；小计行没有对应的 DML 指标。在报表层计算小计，或按粒度分开查询。</td>
+</tr>
+<tr>
+<td>包含多条独立查询的文件</td>
+<td>直接编译的 <code>.dml</code> 文件只容纳一条与文件名同名的查询；每个文件转换一条查询。</td>
+</tr>
+<tr>
+<td>先前由 dmlc 自己生成的 SQL</td>
+<td>往返转换生成的 SQL 会叠加有损步骤；应从原始手写 SQL 恢复。</td>
+</tr>
+</tbody></table>
 <p>转换后的操作</p>
 <ol>
 <li>如果草稿缺少 <code>dialect:</code> 条目，请按目标数据库补充该条目。</li>
 <li>确保不含扩展名的文件名与文件内的查询名称一致。如果两个定义使用了同一个指标名称，请只保留一个定义，或重命名仅在该查询中使用的计算并更新对它的引用。</li>
 <li>在查询中设置报表期间的起止范围。确保指标仍可使用 <code>pp</code>、<code>pop</code> 或 <code>ytd</code> 所需的历史源数据。</li>
+<li>对照原始 SQL 审查每一个推断出的键、筛选和指标公式。特别注意保留或丢弃的 <code>ORDER BY</code>/<code>LIMIT</code>/<code>TOP</code> 子句、时间边界和 NULL 处理。</li>
+<li>lint 并 strict 编译编辑后的草稿。干净的编译只证明草稿形式良好，不证明语义相同。</li>
 </ol>
-<p>对修改后的草稿运行静态检查，并在严格模式下编译，然后在相同数据上比较其结果与原始 SQL 的结果。</p>
+<p>在同一源快照上对比恢复出的查询与原始 SQL：行数、键、NULL 行、合计和边界期间。对比一致、或每处差异都能解释后，才采用草稿。</p>
 </main></body></html>

@@ -48,7 +48,7 @@
 <h2 id="category-dml-model-design">カテゴリ：DML モデル設計 <a class="section-link" aria-label="この節へのリンク" href="#category-dml-model-design">#</a></h2>
 <p><a id="p45"></a></p>
 <h2 id="p45-measure-in-a-detail-query">P45. 詳細クエリに指標を指定する <a class="section-link" aria-label="この節へのリンク" href="#p45-measure-in-a-detail-query">#</a></h2>
-<p><strong>誤り</strong>：指標 <code>total_cost:</code> を選択するクエリに <code>dataset: DATASET_PRODUCTS</code> を指定する。<strong>修正</strong>：集計モードにするには <code>dataset:</code> を削除します。詳細クエリのままにする場合は、クエリから指標を削除します。</p>
+<p><strong>誤り</strong>：<code>total_cost:</code> などの通常の集計メジャーを選択するクエリに <code>dataset: DATASET_PRODUCTS</code> だけ（<code>columns.dimension</code> なし）を書く。<strong>修正</strong>：通常の集計レポートでは <code>dataset:</code> を削除して <code>columns.dimension</code> を設定します。より細かい駆動母集団とより粗い結果粒度の場合は両方を維持します（<code>aggregate-on-drive</code>）— <a href="explanation--aggregate-on-drive.ja.html">Aggregate-on-drive</a>を参照。<code>columns.dimension</code> のない明細クエリは行保持のままで、暗黙の集計にはなりません。</p>
 <p><a id="p46"></a></p>
 <h2 id="p46-bare-column-name-in-aggregate-query">P46. 集計クエリでデータセットを指定せずに列名を使う <a class="section-link" aria-label="この節へのリンク" href="#p46-bare-column-name-in-aggregate-query">#</a></h2>
 <p><strong>誤り</strong>：列が <code>DATASET_PRODUCTS</code> にあるときに、<code>dataset:</code> を指定せずに <code>商品番号:</code> を記述する。<strong>修正</strong>：<code>商品番号: "{DATASET_PRODUCTS}.商品番号"</code>。</p>

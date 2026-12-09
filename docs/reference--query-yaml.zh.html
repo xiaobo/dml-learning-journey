@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YAML 查询声明 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="本页介绍 type: query、列、筛选器、物化方式的选择以及 after:。此查询使用的模型指标与模型查询 SQL 相同。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="YAML 查询声明 · DML"><meta property="og:description" content="本页介绍 type: query、列、筛选器、物化方式的选择以及 after:。此查询使用的模型指标与模型查询 SQL 相同。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--query-yaml.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--query-yaml.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--query-yaml.html">English</a></header><main><h1 id="yaml-query-declarations">YAML 查询声明</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#basic-structure">基本结构</a></li><li><a href="#detail-vs-aggregation">明细与聚合</a></li><li><a href="#auto-join-of-multi-dataset-measures">自动联接多个数据集中的指标</a></li><li><a href="#column-references-in-dml-format">DML 格式的列引用</a></li><li><a href="#auto-aliasing-and-direct-reference">自动别名与直接引用</a></li><li><a href="#visibility-hidden"><code>visibility: hidden</code></a></li><li><a href="#query-dimension-format">查询维度格式</a></li><li><a href="#filter-placement-hierarchy">过滤器的放置层级</a></li><li><a href="#pk-chaining"><code>pk</code> 链式查找</a></li><li><a href="#after-clause"><code>after:</code> 子句</a></li><li><a href="#allows-all"><code>allows: ALL</code></a></li><li><a href="#yaml-syntax-pitfalls">YAML 语法常见问题</a></li><li><a href="#yaml-查询速查">YAML 查询速查</a></li></ul></details>
 <p>本页介绍 <code>type: query</code>、列、筛选器、物化方式的选择以及 <code>after:</code>。此查询使用的模型指标与<a href="reference--model-query-sql.zh.html">模型查询 SQL</a> 相同。</p>
 <blockquote>
-<p><strong>文件名约束：</strong>使用 <code>dmlc -c</code> 编译 <code>.dml</code> 文件时，<code>type: query</code> 块的名称必须与去掉扩展名 <code>.dml</code> 后的文件名一致。例如，名为 <code>my_report.dml</code> 的文件必须包含 <code>my_report: type: query</code>，不能使用 <code>some_other_name: type: query</code>。如果名称不一致，编译器会拒绝编译并报错：<code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code>。</p>
+<p><strong>文件名约束：</strong>用 <code>dmlc -c</code> 编译 <code>.dml</code> 文件时，<code>type: query</code> 块名必须与文件名（不含 <code>.dml</code>）一致。例如名为 <code>my_report.dml</code> 的文件必须包含 <code>my_report: type: query</code> 而非 <code>some_other_name: type: query</code>。编译器拒绝不匹配并报：<code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code>。一个 <code>.dml</code> 文件<strong>只</strong>容纳一个 <code>type: query</code> 块：compile 和 execute 拒绝多查询文件并报 <code>only one model query is allowed. found: [...]</code>。注意 <code>--lint</code> 只检查语法和 schema，<strong>不</strong>报告该约束（实测构建 2026-11-29），因此仅 lint 的 CI 门禁可能放过编译后会拒绝的文件——在 CI 中应做编译而非仅 lint。</p>
 </blockquote>
 <p><a id="41-basic-structure"></a></p>
 <h2 id="basic-structure">基本结构 <a class="section-link" aria-label="本节链接" href="#basic-structure">#</a></h2>
@@ -17,7 +17,7 @@
         销售额同比:
             formula: '{销售额: yoy}'
 </code></pre>
-<p><code>columns:</code> 为必填项。除维度键外，其中的每个键都表示一个输出列名，对应的值是公式或对指标的直接引用。可选键 <code>dataset:</code> 用于选择数据集查询形式，不能与 <code>columns.dimension</code> 同时使用。</p>
+<p><code>columns:</code> 必填。其非维度键命名输出列；值为公式或直接指标引用。可选的 <code>dataset:</code> 选择驱动数据集。单独使用时是明细查询；与 <code>columns.dimension</code> 组合时是 <a href="explanation--aggregate-on-drive.zh.html">aggregate-on-drive</a>（数据集粒度必须等于或细于查询粒度）。</p>
 <p>查询筛选器有以下形式。每个键都是一个筛选器的名称，指标引用修饰符可以通过该名称指定筛选器。</p>
 <table>
 <thead>
@@ -60,27 +60,44 @@
 </thead>
 <tbody><tr>
 <td>聚合</td>
-<td>无 <code>dataset:</code> 键</td>
-<td>允许使用指标，由编译器进行聚合</td>
+<td>仅 <code>columns.dimension</code>（无 <code>dataset:</code>）</td>
+<td>允许指标；每个指标自带行集</td>
 </tr>
 <tr>
 <td>明细</td>
-<td><code>dataset: DATASET_NAME</code></td>
-<td>不允许使用指标，仅允许使用原始列</td>
+<td>仅 <code>dataset: DATASET_NAME</code>（无 <code>columns.dimension</code>）</td>
+<td>保留行；原始列（以及使用时的明细指标绑定）</td>
+</tr>
+<tr>
+<td>Aggregate-on-drive</td>
+<td><strong>同时有</strong><code>dataset:</code> 和 <code>columns.dimension</code></td>
+<td>数据集是驱动行集；粒度必须等于或细于查询粒度；指标汇总到 <code>columns.dimension</code></td>
 </tr>
 </tbody></table>
-<pre><code class="language-yaml"># Detail query
+<pre><code class="language-yaml"># Detail query — one row per dataset identity
 商品清单:
     type: query
     dataset: DATASET_PRODUCTS
     columns:
+        商品:
+        product_name:
+
+# Aggregate-on-drive — finer drive, coarser GROUP BY
+# (see explanation/aggregate-on-drive.md)
+merchant_duplicate_payments:
+    type: query
+    dataset: DATASET_LIFE          # identity [payment_id, merchant_id]
+    columns:
         dimension:
-            - 商品
+            - merchant_id
+        duplicate_payment_count: |-
+            COUNTIF({payment_event_count: {dimension: payment_id}} &gt; 2)
 </code></pre>
 <p><a id="43-auto-join-of-multi-dataset-measures"></a></p>
 <h2 id="auto-join-of-multi-dataset-measures">自动联接多个数据集中的指标 <a class="section-link" aria-label="本节链接" href="#auto-join-of-multi-dataset-measures">#</a></h2>
 <p>聚合查询引用<strong>不同数据集</strong>中的指标时，按 <strong>FULL OUTER JOIN</strong> 的语义在共有的维度字段上联接。仅存在于一个数据集中的行也会保留，另一个数据集的指标值为 NULL。</p>
-<p><strong>生成的</strong>联接类型取决于已证实的行保留规则。编译器以 <code>FULL OUTER JOIN</code> 为起点，将每个联接收紧为查询筛选条件能够证实的最严格类型。在 <code>filters:</code> 中使用 <code>"{primary_measure} is not null":</code>，会排除仅存在于次侧的行，并将生成的联接改为 <code>LEFT JOIN</code>。如果两侧都有要求值存在的条件，则生成 <code>INNER JOIN</code>。只有在有效的主侧分组中，主指标不可能为 NULL 时，这个条件的结果才与作为基准的 SQL <code>LEFT JOIN</code> 一致。请证实这项关于 NULL 和空分组的约束，并检查生成的联接类型和输出。否则，筛选器也会删除有效分组。请将此条件写在 <code>after:</code> 之外，以便在追踪数据血缘、审查和复用时都能看到它。</p>
+<p><strong>输出的</strong>联接类型取决于编译器能够证明的行集契约。组合模板从键并集 / <code>FULL OUTER JOIN</code> 语义开始。当指标是驱动来源上的未填充指标，并且其非空值不可能在缺失行上被制造出来时，<code>"{primary_measure} is not null":</code> 这类肯定的合取筛选器可以剪除仅存在于次侧的行。如果编译器证明了这种形态，键并集信息提醒就不再显示，输出的联接也可能收紧为 <code>LEFT JOIN</code>；两侧均有已证明的保护条件时，可能收紧为 <code>INNER JOIN</code>。</p>
+<p>请谨慎选择保护条件。未填充的 <code>COUNT(1)</code> 等专用存在性指标会精确保留主行集。<code>SUM(amount)</code> 等业务指标是更强的筛选器：它还会移除值为 NULL 的真实主分组。这种更强的结果往往正是所需，但它与精确存在性并不是同一契约。Fill、<code>coalesce</code>、时间平移或粒度重键值、窗口、次来源指标，以及超出简单 NULL 传播算术的跨来源组合，都不能证明驱动行集。在单一来源内计算的指标无论公式如何都符合条件，因为无论列如何计算，外联接缺失的一侧都是 NULL。当编译器无法证明保护条件时，信息提醒仍会保留。INFO 提醒本身不会导致 <code>--strict</code> 失败。行集保护条件不要放入 <code>after:</code>，以便它们对血缘、审查和复用保持可见。</p>
 <p>必须使用公式作为键，即写成 <code>"{expr}":</code>，并将值留空。<code>name: {condition: …}</code> 不符合架构定义。</p>
 <p><a id="44-column-references-in-dml-format"></a></p>
 <h2 id="column-references-in-dml-format">DML 格式的列引用 <a class="section-link" aria-label="本节链接" href="#column-references-in-dml-format">#</a></h2>
@@ -147,7 +164,7 @@
 </tbody></table>
 <p><strong>主要行为：</strong></p>
 <ul>
-<li><code>dmlc -c</code> 不会根据表结构检查数据集列是否存在。列名不匹配时，编译仍会通过，但执行时会出现 SQL 错误。请使用 <code>validateOnly</code> 检查列名是否匹配。此选项需要数据库连接。</li>
+<li><code>dmlc -c</code> 不会根据表结构检查数据集列是否存在。列名不匹配时，编译仍会通过，但执行时会出现 SQL 错误。请使用 <code>validate</code> 检查列名是否匹配。此选项需要数据库连接。</li>
 <li>如果查询列名与任何指标名或可推导的数据集列名都不匹配，则会报错 <code>not defined, add formula?</code>。</li>
 <li>如果查询列名与指标名不同，请添加显式公式（<code>display_name: '{measure_name}'</code>），或使用 <code>abbr:</code> 重命名该指标。</li>
 <li>如果数据集列<strong>无法从查询维度推导</strong>，例如原始事实列不依赖任何维度字段，则会报错 <code>cannot be derived from dimension [门店编号]</code>。</li>
@@ -310,7 +327,7 @@ columns:
         销售额:
     after: 'select * from {QUERY} ORDER BY 销售额 DESC LIMIT 10'
 </code></pre>
-<p>存在 <code>after:</code> 时，必须使用 <code>{QUERY}</code> 指代编译后的查询结果，供查询后语句使用。“仅排序”表示除这层包装和 ORDER BY/TOP/LIMIT 外，不包含任何业务逻辑。如果显式指定的排序与查询的默认输出顺序一致，上游编译器会发出 <code>redundant ORDER BY</code> 警告。请按该警告针对当前位置给出的提示操作。如果 <code>after:</code> 中还有其他重要处理，只删除冗余的 <code>ORDER BY</code> 子句。只有没有其他处理时，才删除整个块。</p>
+<p>存在 <code>after:</code> 时，<code>{QUERY}</code> 必填：它命名被后查询语句消费的编译查询结果。"仅排序"指除此包装加 ORDERBY/TOP/LIMIT 之外无业务逻辑。当 <code>after:</code> 只是从 <code>{QUERY}</code> 选择全部行列并重复默认升序时，编译器会发出 <code>redundant ORDER BY</code>。删除整个块即可使用默认顺序。保留分页或其他 <code>after:</code> 处理所用的显式 NULL 放置和排序。</p>
 <p><strong>错误</strong>：在标准指标查询的 <code>after:</code> 中使用 <code>group by</code> 进行二次聚合。应由查询块聚合指标。</p>
 <p><a id="411-allows-all"></a></p>
 <h2 id="allows-all"><code>allows: ALL</code> <a class="section-link" aria-label="本节链接" href="#allows-all">#</a></h2>

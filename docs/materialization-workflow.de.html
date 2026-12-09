@@ -11,7 +11,7 @@ dmlc --setup model.dml --connection=default
 <p>Das Setup installiert die Datenbankprozeduren für die Materialisierung und führt dabei einen Schreibvorgang aus. Prüfen Sie sämtliche Diagnoseausgaben. Reguläre Abfragen können benötigte Prozeduren bei Bedarf installieren oder aktualisieren. Das tatsächliche Verhalten hängt von der aktuellen Version und der Verbindung ab.</p>
 <h2 id="3-confirm-hits-and-compare-results">3. Nutzung der Materialisierung prüfen und Ergebnisse vergleichen <a class="section-link" aria-label="Link zum Abschnitt" href="#3-confirm-hits-and-compare-results">#</a></h2>
 <pre><code class="language-powershell">dmlc --validate query.sql --model=model.dml --connection=default --json
-dmlc query.sql --model=model.dml --connection=default --output=optimized.json --replace
+dmlc query.sql --model=model.dml --connection=default --output=optimized.json --overwrite
 </code></pre>
 <p>Prüfen Sie im generierten SQL-Code oder im Ausführungsplan, ob die Abfrage aus dem erwarteten Aggregatobjekt liest. Vergleichen Sie das Ergebnis für jeden Schlüssel und jede Spalte mit dem Ergebnis ohne Optimierung. Prüfen Sie außerdem separat auf doppelte Zeilen, fehlende Gruppen und NULL-Werte und kontrollieren Sie die Quotienten vor der Formatierung. Variieren Sie Dimensionen und Filter und wiederholen Sie die Prüfung. Gehen Sie nicht davon aus, dass jede Fragestellung dasselbe Aggregat nutzt.</p>
 <h2 id="4-update-and-invalidate">4. Aktualisieren und invalidieren <a class="section-link" aria-label="Link zum Abschnitt" href="#4-update-and-invalidate">#</a></h2>

@@ -45,7 +45,7 @@
 <p><a id="p28c-null-safe-on-on-composition-foj-key-union"></a></p>
 <h2 id="p28c-null-grouping-keys-in-cross-dataset-composition">P28c. データセットをまたいで指標を組み合わせる場合の NULL のグループ化キー <a class="section-link" aria-label="この節へのリンク" href="#p28c-null-grouping-keys-in-cross-dataset-composition">#</a></h2>
 <p><strong>症状。</strong> レポートに、地域が NULL で、複数のソースの指標を含む行が 1 行表示されます。この行は、複数のソースに共通するレポート上のグループを表します。複合キーの場合は、ほかのすべてのディメンションも一致する必要があります。</p>
-<p><strong>確認。</strong> グループ化キーを全項目にわたって比較し、生成された述語を確認します。2026年11月19日の変更を含むビルドでは、この照合に NULL セーフな等価比較を使用します。以前のビルドでは、NULL のキーが一致しないことがあります。主ソースのグループだけを残すには、主ソースに行が存在することを示す、補完していない指標で絞り込みます。<a href="reference--join-null-equality.ja.html">結合時の NULL の等価比較</a>を参照してください。</p>
+<p><strong>確認。</strong> 完全なグループ化キーと生成された述語を比較してください。2026 年 11 月 19 日の変更を含むビルドでは、この照合に NULL セーフな等価比較を使います。古いビルドでは NULL キーが一致しないことがあります。キーの和集合による合成は意図的に行を保持する既定動作であり、そのコンパイラ通知は情報提供です。主ソースの行集合だけを厳密に保持するには、補完なしの主存在確認指標でフィルターしてください。レポートが実際に非 NULL の主業務値を必要とする場合は、駆動ソースの補完なし業務指標を意図的に強いガードにできます。その場合、値が NULL の主グループも除外されます。<a href="reference--join-null-equality.ja.html">結合時の NULL 等価比較</a>を参照してください。</p>
 <hr>
 <h2 id="category-time-handling">カテゴリ：時間の扱い <a class="section-link" aria-label="この節へのリンク" href="#category-time-handling">#</a></h2>
 <p><a id="p37"></a></p>

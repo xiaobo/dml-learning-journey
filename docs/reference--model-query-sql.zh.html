@@ -47,7 +47,7 @@
 <td><code>FROM 渠道表现模型</code></td>
 </tr>
 </tbody></table>
-<p>对于查询、编译和仅验证，<code>--model=</code> 对该名称的解析有以下影响。</p>
+<p><code>--model=</code> 与该名称的交互方式（query / compile / validate）：</p>
 <table>
 <thead>
 <tr>
@@ -131,7 +131,7 @@ FROM acme.Claim
 </tr>
 </tbody></table>
 <p>这些面向使用方查询的限制并不意味着整个 DML 都禁止使用 SQL。可在数据集的 <code>sql:</code> 中使用受支持的连接、UNION 和子查询来准备关系。请用 <code>{DATASET}</code> 引用已声明的数据集，并遵循物理表的归属关系。该关系必须显式定义正确的键。<a href="reference--model-structure.zh.html#52-dataset-definition-type-dataset">数据集参考</a>介绍如何验证纳入检查范围的派生关系。写入数据集 SQL 的过滤条件仍决定哪些行属于该数据集。将 SQL 移到模型中，并不会自动让每条规则都能随使用方的上下文而变化。请参阅<a href="reference--model-structure.zh.html#52-dataset-definition-type-dataset">数据集定义</a>。</p>
-<p>模型查询 SQL <strong>允许</strong>使用窗口函数（<code>OVER()</code>）。编译器会将其原样写入生成的 SQL。对于常见用法，优先使用 <a href="02-syntax--system_macros.dml"><code>system_macros.dml</code></a> 中的函数宏（<code>rank</code>、<code>rank_asc</code>、<code>pot</code>、<code>grand</code>）。请参阅<a href="reference--modifiers.zh.html#22-function-modifiers">函数修饰符</a>。有关 <code>OVER</code> 在 <code>.dml</code> 模型中的写法（<strong>窗口函数的放置位置</strong>），请参阅<a href="explanation--window-placement.zh.html">窗口函数的放置位置</a>。</p>
+<p>在已检查构建（2026-11-29）中，Model Query 的 <code>SELECT</code> 列表中的内联窗口函数（<code>OVER()</code>）<strong>不是受支持的位置</strong>：普通列形式会被分组诊断拒绝，而 <code>rank() over (partition by {dimension: dt_month} ...)</code> 这类花括号引用形式可能在没有诊断的情况下编译失败。请改在模型中编写窗口——明细窗口写成计算列，聚合后窗口写在指标公式中——然后在查询中引用该指标。常见模式请优先使用 <a href="02-syntax--system_macros.dml"><code>system_macros.dml</code></a> 中的 fn 宏（<code>rank</code>、<code>rank_asc</code>、<code>pot</code>、<code>grand</code>）——见<a href="reference--modifiers.zh.html#22-function-modifiers">函数修饰符</a>。受支持的位置见<a href="explanation--window-placement.zh.html">窗口位置</a>。</p>
 <p><a id="32-select-rules"></a></p>
 <h3 id="select-rules">SELECT 规则 <a class="section-link" aria-label="本节链接" href="#select-rules">#</a></h3>
 <ul>
@@ -293,7 +293,7 @@ HAVING AGG(销售额) &lt; AGG(销售额, 'pp')
 <td><code>SELECT AGG(销售额, '+f', 地区 = 'North') FROM MODEL</code></td>
 </tr>
 </tbody></table>
-<p>在已检查的构建版本中，时间比较语法可能对基于键并集的联接产生严格的诊断结果。这些示例展示了查询写法。执行前请阅读诊断信息并检查生成的联接。</p>
+<p>时间比较语法可以用键并集语义组合彼此独立的来源。当前编译器关于这一默认行为的提醒属于信息提示，本身不是严格模式失败。这些示例展示查询形式。执行前请阅读诊断并检查生成的联接。</p>
 <p><a id="311-aggregation-lookup-table"></a></p>
 <h3 id="aggregation-lookup-table">聚合速查表 <a class="section-link" aria-label="本节链接" href="#aggregation-lookup-table">#</a></h3>
 <p>Model Query SQL（<code>FROM MODEL</code>）要求所有聚合都通过<strong>指标</strong>进行。这些指标定义在 <code>model.dml</code> 或内联 <code>/** dml ... **/</code> 块中（<a href="#312-inline-measures--dml--">内联指标</a>）。直接对原始列聚合会被拒绝。</p>

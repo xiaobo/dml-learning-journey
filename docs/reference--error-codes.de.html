@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Referenz der DMLC-Fehlercodes · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Anhand dieser Codes können Sie die fehlgeschlagene Phase ermitteln und eine passende Maßnahme wählen. Prüfen Sie neben dem Exitcode des Prozesses auch die Diagnoseinformationen und das generierte SQL."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Referenz der DMLC-Fehlercodes · DML"><meta property="og:description" content="Anhand dieser Codes können Sie die fehlgeschlagene Phase ermitteln und eine passende Maßnahme wählen. Prüfen Sie neben dem Exitcode des Prozesses auch die Diagnoseinformationen und das generierte SQL."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--error-codes.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--error-codes.html">English</a> <a lang="zh" hreflang="zh" href="reference--error-codes.zh.html">中文</a></header><main><h1 id="dmlc-error-codes-reference">Referenz der DMLC-Fehlercodes</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#path-display-convention">Darstellung von Dateipfaden</a></li><li><a href="#error-code-categories">Fehlercodekategorien</a></li><li><a href="#error-codes">Fehlercodes</a></li><li><a href="#file-io-errors">Fehler bei der Datei-Ein-/Ausgabe</a></li><li><a href="#connection-errors">Verbindungsfehler</a></li><li><a href="#query-execution-errors">Fehler bei der Abfrageausführung</a></li><li><a href="#compilation-errors">Kompilierungsfehler</a></li><li><a href="#generation-errors">Generierungsfehler</a></li><li><a href="#dimension-validation-errors">Fehler bei der Dimensionsvalidierung</a></li><li><a href="#workspaceoperation-errors">Arbeitsbereichs- und Vorgangsfehler</a></li><li><a href="#general-errors">Allgemeine Fehler</a></li></ul></details>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Referenz der DMLC-Fehlercodes · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Anhand dieser Codes können Sie die fehlgeschlagene Phase ermitteln und eine passende Maßnahme wählen. Prüfen Sie neben dem Exitcode des Prozesses auch die Diagnoseinformationen und das generierte SQL."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Referenz der DMLC-Fehlercodes · DML"><meta property="og:description" content="Anhand dieser Codes können Sie die fehlgeschlagene Phase ermitteln und eine passende Maßnahme wählen. Prüfen Sie neben dem Exitcode des Prozesses auch die Diagnoseinformationen und das generierte SQL."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--error-codes.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--error-codes.html">English</a> <a lang="zh" hreflang="zh" href="reference--error-codes.zh.html">中文</a></header><main><h1 id="dmlc-error-codes-reference">Referenz der DMLC-Fehlercodes</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#path-display-convention">Darstellung von Dateipfaden</a></li><li><a href="#error-code-categories">Fehlercodekategorien</a></li><li><a href="#error-codes">Fehlercodes</a></li><li><a href="#file-io-errors">Fehler bei der Datei-Ein-/Ausgabe</a></li><li><a href="#output-delivery-errors">Fehler bei der Ausgabebereitstellung</a></li><li><a href="#connection-errors">Verbindungsfehler</a></li><li><a href="#query-execution-errors">Fehler bei der Abfrageausführung</a></li><li><a href="#compilation-errors">Kompilierungsfehler</a></li><li><a href="#generation-errors">Generierungsfehler</a></li><li><a href="#dimension-validation-errors">Fehler bei der Dimensionsvalidierung</a></li><li><a href="#workspaceoperation-errors">Arbeitsbereichs- und Vorgangsfehler</a></li><li><a href="#general-errors">Allgemeine Fehler</a></li></ul></details>
 <p>Anhand dieser Codes können Sie die fehlgeschlagene Phase ermitteln und eine passende Maßnahme wählen. Prüfen Sie neben dem Exitcode des Prozesses auch die Diagnoseinformationen und das generierte SQL.</p>
 <h2 id="path-display-convention">Darstellung von Dateipfaden <a class="section-link" aria-label="Link zum Abschnitt" href="#path-display-convention">#</a></h2>
 <p>Angezeigte Dateipfade verwenden auf allen Plattformen <strong>Schrägstriche</strong> (<code>/</code>):</p>
@@ -19,7 +19,7 @@
 <tbody><tr>
 <td>INVALID_INPUT</td>
 <td>Eingabevalidierung fehlgeschlagen. Sie können die Eingabe korrigieren und es erneut versuchen.</td>
-<td>64</td>
+<td>65</td>
 </tr>
 <tr>
 <td>VALIDATION</td>
@@ -48,8 +48,8 @@
 </tr>
 <tr>
 <td>EXECUTION</td>
-<td>Ausführung fehlgeschlagen. Ein erneuter Versuch kann erfolgreich sein.</td>
-<td>70</td>
+<td>Ausführung oder Ergebnisbereitstellung fehlgeschlagen; ein erneuter Versuch kann erfolgreich sein</td>
+<td>2</td>
 </tr>
 <tr>
 <td>INTERNAL</td>
@@ -106,6 +106,68 @@
 <li><strong>Empfohlene Maßnahmen</strong>: Geben Sie eine gültige Excel-Datei mit mindestens einem Arbeitsblatt an.</li>
 <li><strong>Beispiel</strong>: <code>Excel file has no sheets: /path/to/file.xlsx</code></li>
 </ul>
+<h3 id="output-delivery-errors">Fehler bei der Ausgabebereitstellung <a class="section-link" aria-label="Link zum Abschnitt" href="#output-delivery-errors">#</a></h3>
+<h4 id="delivery_error">DELIVERY_ERROR</h4>
+<ul>
+<li><strong>Kategorie</strong>: EXECUTION</li>
+<li><strong>Code</strong>: DELIVERY_ERROR</li>
+<li><strong>Häufige Ursachen</strong>: Die Ergebnisdatei, Berichtsdatei oder das Kompilierungsartefakt konnte nicht bereitgestellt oder veröffentlicht werden. Typische Ursachen sind fehlende Schreibberechtigung, ein Zielüberverzeichnis, das kein Verzeichnis ist, ein Ausgabepfad vom falschen Typ, die Weigerung, ein nicht vom Compiler erstelltes Kompilierungsverzeichnis zu ersetzen, oder ein Dateisystem, das den erforderlichen sicheren Veröffentlichungsvorgang nicht unterstützt.</li>
+<li><strong>Empfohlene Korrekturen</strong>: Wählen Sie ein beschreibbares Ziel im Arbeitsbereich und prüfen Sie die Berechtigungen. Verwenden Sie <code>--overwrite</code> nur, wenn ein Ersetzen beabsichtigt ist. Wählen Sie für Kompilierungsartefakte ein neues Verzeichnis oder behalten Sie das vollständige compilereigene Paket einschließlich <code>_dmlc.manifest.json</code> bei. Wenn die Bereitstellung vor der Ausführung fehlschlägt, sollte <code>effects</code> leer bleiben; gehen Sie nicht davon aus, dass eine Abfrage ausgeführt wurde.</li>
+<li><strong>Historische Umgehung für den nativen Runner</strong>: Im unten beschriebenen Windows-Temp-Test mit eingeschränktem Profil konnte nur der native Runner kein Ausgabe-Staging erstellen, während die shaded JAR dieselbe Matrix bestand. Verwenden Sie bei diesem historischen nativen Artefakt die shaded JAR (<code>java -jar dmlc_jdbc-0.3.16.jar</code>) für die Dateibereitstellung, oder wählen Sie ein für den Prozess beschreibbares Ziel. Dies ist ein Umgebungsnachweis für den aufgezeichneten Paketsatz und keine Behauptung, dass jeder native Build oder jedes Temp-Verzeichnis fehlschlägt.</li>
+<li><strong>Umgehung durch JSON-Aufzeichnung</strong>: Beim Manifestexport schreibt das Weglassen von <code>--output</code> und <code>--json</code> die Manifest-Nutzdaten als JSON nach stdout; beim geprüften shaded Kandidaten waren diese Bytes mit den <code>--output</code>-Nutzdaten identisch. Zeichnen Sie stdout mit dem UTF-8-sicheren Verfahren unter <a href="how-to--compile-and-validate.de.html#3-capture-json-without-changing-its-encoding">Kompilieren und Validieren</a> auf. Wenn <code>--json</code> ohne <code>--output</code> verwendet wird, ist stdout ein <code>dmlc.result/v1</code>-Ausführungsbericht, dessen <code>data</code> das Manifest plus den Envelope-Diskriminator <code>kind: semanticManifest</code> enthält; in der Prüfung ergab das Entfernen dieses Diskriminators dasselbe Dokument. Wenn zusätzlich <code>--output</code> vorhanden ist, beschreibt der Bericht stattdessen die Bereitstellung: Der geprüfte Bericht enthielt <code>data: {"kind":"semanticManifest"}</code> und einen Artefakteintrag für die Nutzdatendatei, während die Datei die Nutzdaten enthielt. <code>--report-file</code> schreibt diesen Ausführungsbericht, keine byteidentische Manifest-Nutzdatendatei.</li>
+<li><strong>Beispielstruktur</strong>:</li>
+</ul>
+<pre><code class="language-json">{
+  "schema": "dmlc.result/v1",
+  "command": "semantic-manifest",
+  "status": "failed",
+  "exitCode": 2,
+  "data": null,
+  "diagnostics": [
+    {
+      "code": "DELIVERY_ERROR",
+      "severity": "error",
+      "message": "Permission denied while creating outputFile staging",
+      "location": null,
+      "relatedLocations": [],
+      "hints": []
+    }
+  ],
+  "artifacts": [],
+  "effects": []
+}
+</code></pre>
+<h5 id="historical-0316-build-evidence">Historische Build-Nachweise zu 0.3.16</h5>
+<p>Verwenden Sie diese Werte als historische Kennungen betroffener Builds für einen Windows-x64-Prüfpaketsatz. Sie identifizieren nicht jedes <code>0.3.16</code>-Artefakt und sind keine Fehlerbehauptung für aktuelle Builds.</p>
+<table>
+<thead>
+<tr>
+<th>Kennung</th>
+<th>Historischer Wert</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Quellrevision der äußeren CLI</td>
+<td><code>ff34610341b0a40d971e66db3fadaac6baf8c5c6</code></td>
+</tr>
+<tr>
+<td>Quellrevision von Compiler/Kern</td>
+<td><code>0a2f4f79e671b333428663a32a18a1e7818af279</code></td>
+</tr>
+<tr>
+<td>SHA-256 der nativen <code>dmlc.exe</code></td>
+<td><code>3F9A20433C0725070298AACFAE4D3E33DB412717DF2170DDFAD1ACA3890C5E41</code></td>
+</tr>
+<tr>
+<td>SHA-256 der shaded <code>dmlc_jdbc-0.3.16.jar</code></td>
+<td><code>31DCEA122F20EF38E75E37E7A27EA33768DD040D8AED52E3921E30143B466F6D</code></td>
+</tr>
+<tr>
+<td>SHA-256 der nativen Eingabedatei <code>dmlc-assembly-0.3.16-native.jar</code></td>
+<td><code>D4A040F0E577EFA72D01883702E81C52C4F2AC5F5DDF994D9C08A1DC601C3182</code></td>
+</tr>
+</tbody></table>
+<p>Im Temp-Test dieses Paketsatzes mit eingeschränktem Profil gab der native semantic-manifest-Export die obige Beispielldiagnose mit Exit 2 sowie leeren <code>artifacts</code> und <code>effects</code> zurück; die Matrix mit beschreibbaren Zielen und die shaded Artefaktfälle bestanden. Da die Versionszeichenfolge <code>0.3.16</code> mehrfach verwendet wird, identifizieren Sie das tatsächlich verwendete Artefakt vor Anwendung dieses Nachweises nach Möglichkeit mit <code>--version --json</code> und einer SHA-256 der ausführbaren Datei oder JAR. Neuere maschinenlesbare Versionen verwenden das Schema <code>dmlc.version/v1</code> mit <code>buildTime</code>, <code>packageKind</code>, <code>sources.cli</code> und <code>sources.compiler</code>; ältere Builds geben möglicherweise nur das menschenlesbare Versionsbanner aus.</p>
 <h3 id="connection-errors">Verbindungsfehler <a class="section-link" aria-label="Link zum Abschnitt" href="#connection-errors">#</a></h3>
 <h4 id="connection_not_found">CONNECTION_NOT_FOUND</h4>
 <ul>
@@ -158,7 +220,7 @@
 <li><strong>Häufige Ursachen</strong>: DML-Syntaxfehler, Fehler bei der Modellvalidierung, Fehler bei der SQL-Generierung oder eine unzulässige Kombination von Modifikatoren. Ein Beispiel ist <code>+d</code> zusammen mit <code>-d</code>/<code>-df</code> für dieselbe Dimension in einem Modifikatorobjekt. Laut Sprachspezifikation muss die Kompilierung in diesem Fall mit einer Fehlermeldung abbrechen. Siehe <a href="reference--semantics.de.html#45-modifier-composition">Kombination von Modifikatoren</a> und Fallstrick P79.</li>
 <li><strong>Empfohlene Maßnahmen</strong>: Beheben Sie die Kompilierungsfehler, prüfen Sie, ob model.dml im Arbeitsbereichsordner vorhanden ist, und kontrollieren Sie das generierte SQL in error.details.generatedSql. Formulieren Sie bei Konflikten zwischen <code>+d</code>/<code>-d</code>/<code>-df</code> die gewünschte Wirkung eindeutig in einer einzigen Angabe, ohne sich darauf zu verlassen, dass sich die Modifikatoren gegenseitig aufheben.</li>
 <li><strong>Beispiel</strong>: <code>Compilation failed — see details.compilationErrors</code></li>
-<li><strong>Hinweise</strong>: Im aktuell geprüften Build führen die überprüften <code>+d</code>-Konflikte auf demselben Feld zu keiner Fehlermeldung. Geben Sie genau eine Auswertungsphase ausdrücklich an und prüfen Sie das generierte SQL. Verlassen Sie sich nicht darauf, dass sich die Modifikatoren gegenseitig aufheben.</li>
+<li><strong>Hinweise</strong>: Behoben am 2026-11-15. Builds seitdem weisen Konflikte gleicher <code>+d</code>-Felder mit <code>conflicting dimension modifiers +d and -d/-df for [fields]</code> zurück (verifiziert auf den Builds 2026-11-20, 2026-11-23 und 2026-11-29). Kombinationen unterschiedlicher Felder und redundantes <code>+d</code> bleiben zulässig.</li>
 </ul>
 <h4 id="compile_timeout">COMPILE_TIMEOUT</h4>
 <ul>

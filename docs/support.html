@@ -16,8 +16,16 @@
 <td>保留退出码和 JSON；<a href="reference--error-codes.zh.html">错误码参考</a></td>
 </tr>
 <tr>
+<td>DELIVERY_ERROR 或输出文件未写入</td>
+<td>检查目标位置、权限和确切构件标识；<a href="reference--error-codes.zh.html#delivery_error">交付错误</a></td>
+</tr>
+<tr>
 <td>VALIDATION_ERROR</td>
 <td>修正键或数据后重测；<a href="guide--duplicate-lookup-zh.html">重复键验证</a></td>
+</tr>
+<tr>
+<td>聚合/类型错误只在数据库校验时出现</td>
+<td>离线编译保持类型无关；使用数据库感知的校验，并阅读<a href="how-to--compile-and-validate-zh.html#4-validate-source-keys-and-database-acceptance">编译与校验</a>中的限制</td>
 </tr>
 <tr>
 <td>总数、占比或历史值不符</td>
@@ -32,4 +40,5 @@
 <p>保存 <code>dmlc --version</code>、命令、退出码、完整诊断、最小模型/查询、脱敏输入和预期结果。删除密码、令牌、真实连接串及个人信息。通过已有产品联系人反馈；本站尚未列出公开支持渠道，不要把私密数据提交到无关仓库。</p>
 <h2 id="版本与已知限制">版本与已知限制 <a class="section-link" aria-label="本节链接" href="#版本与已知限制">#</a></h2>
 <p>具体构建的观察只适用于所记录的构建和夹具。历史问题不是当前版本缺陷清单。遇到差异时，用当前编译器重现并保留生成 SQL。先看<a href="checked-exercise.html">销售练习</a>的验证状态；其他方言或未执行场景应标记“未验证”。</p>
+<p>一则 Windows 字面路径被改写的报告仍未确认：普通反斜杠与正斜杠形式的探针未能重现，且缺少原始启动器、精确 argv 和引号证据。应把它视为未解决证据，而不是已确认的路径缺陷。</p>
 </main></body></html>

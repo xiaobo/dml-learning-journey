@@ -147,7 +147,7 @@ window.SmallJourneyLocales=window.SmallJourneyLocales||{};window.SmallJourneyLoc
     "capstone.text13": "Die Vorschau berechnet unsere Beispieldaten, kein beliebiges DML. Compilerbelege liegen nur für die aufgezeichneten Begleitabfragen vor; andere Kombinationen benötigen eigene Prüfungen. Die Seite verbindet sich nicht mit einer Datenbank.",
     "capstone.text14": "Geprüftes Projekt herunterladen",
     "capstone.text15": "Lokale Compilerbefehle ansehen",
-    "capstone.text16": "Diese Compilerbefehle benötigen keine Datenbankverbindung. Beispieldaten und SQL-Server-Setup dienen einer getrennten Datenbankübung. Erwartete Join-Warnungen sind aufgezeichnet; eine erwartete Warnung bedeutet nicht, dass die strenge Prüfung bestanden wurde.",
+    "capstone.text16": "Zum Kompilieren ist keine Datenbankverbindung nötig. Für die Ausführung mit Validierung ersetzen Sie default durch die Übungsverbindung. Die Meldung zur Schlüsselvereinigung ist ein Hinweis. Prüfen Sie, ob Regionen, die nur im Vergleichsmonat vorkommen, in den Bericht gehören.",
     "capstone.text17": "Zum Compiler-Tutorial",
     "capstone.text18": "Sprachreferenz erkunden",
     "capstone.mazExtension": "SQL Server Maz: Datenbereitschaft und Runner-Fortschritt (Chinesisch)",

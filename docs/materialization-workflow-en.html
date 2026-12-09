@@ -11,7 +11,7 @@ dmlc --setup model.dml --connection=default
 <p>Setup installs the database materialization procedures and is a write operation. Check the complete diagnostics. Regular queries may install or refresh required procedures on demand; actual behavior depends on the current version and connection.</p>
 <h2 id="3-confirm-hits-and-compare-results">3. Confirm hits and compare results <a class="section-link" aria-label="Link to section" href="#3-confirm-hits-and-compare-results">#</a></h2>
 <pre><code class="language-powershell">dmlc --validate query.sql --model=model.dml --connection=default --json
-dmlc query.sql --model=model.dml --connection=default --output=optimized.json --replace
+dmlc query.sql --model=model.dml --connection=default --output=optimized.json --overwrite
 </code></pre>
 <p>Check whether the generated SQL or execution plan reads the expected summary object. Compare against the un-optimized result key by key and column by column; independently check duplicate rows, missing groups, NULLs, and unformatted ratios. Vary dimensions and filters and check again — do not assume every question hits the same summary.</p>
 <h2 id="4-update-and-invalidate">4. Update and invalidate <a class="section-link" aria-label="Link to section" href="#4-update-and-invalidate">#</a></h2>

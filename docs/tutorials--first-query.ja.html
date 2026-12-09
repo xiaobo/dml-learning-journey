@@ -52,7 +52,7 @@ GROUP BY 地域
 <pre><code class="language-powershell">&amp; $dmlc --compile --strict query.sql --model=model.dml --json --artifacts=gen
 $LASTEXITCODE
 </code></pre>
-<p>JSON に <code>status: ok</code> と <code>exitCode: 0</code> が表示され、<code>diagnostics</code> にはエラーや警告がありません。<code>data.sql</code> を見ると、地域別に売上を集計し、平均を求める処理を確認できます。結果の列は <code>地域</code>、<code>売上高</code>、<code>一件当たり売上高</code> です。</p>
+<p>JSON は <code>status: ok</code>、<code>exitCode: 0</code> を報告し、<code>diagnostics</code> にエラーも警告もありません。<code>data.sql</code> には <code>SUM(amount)</code>、<code>COUNT(1)</code>、<code>GROUP BY 地域</code> が含まれます。最終的な投影には <code>地域</code>、<code>売上高</code>、<code>一件当たり売上高</code> が含まれます。</p>
 <p>コンパイラは、情報レベルの診断メッセージ<code>DATASET_GRAIN_UNVERIFIED</code>を出力する場合があります。ここでは、物理テーブル<code>TABLE_SALES</code>を確認せずに、宣言されたモデルをコンパイルしました。</p>
 <h2 id="inspect-the-result">結果を確認する <a class="section-link" aria-label="この節へのリンク" href="#inspect-the-result">#</a></h2>
 <p>SQLの生成ファイルを<code>gen</code>ディレクトリ内で開きます。集計式と<code>地域</code>によるグループ化を確認します。これで、モデルとそれを利用するクエリが完成し、生成されたSQLを確認できます。</p>

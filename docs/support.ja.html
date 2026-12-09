@@ -16,8 +16,16 @@
 <td>終了コードとJSONを保存します。<a href="reference--error-codes.ja.html">エラーコードリファレンス</a>を参照してください。</td>
 </tr>
 <tr>
+<td>DELIVERY_ERROR または出力ファイルが書き込まれない</td>
+<td>出力先、権限、正確な成果物の識別情報を確認してください。<a href="reference--error-codes.ja.html#delivery_error">配信エラー</a></td>
+</tr>
+<tr>
 <td>VALIDATION_ERROR</td>
 <td>キーまたはデータを修正し、再テストします。<a href="guide--duplicate-lookup.ja.html">キーの重複チェック</a>を参照してください。</td>
+</tr>
+<tr>
+<td>集約/型エラーがデータベース検証時にだけ現れる</td>
+<td>オフラインコンパイルは型に依存しません。データベース対応の検証を使い、その限界を<a href="how-to--compile-and-validate.ja.html#4-validate-source-keys-and-database-acceptance">コンパイルと検証</a>で確認してください</td>
 </tr>
 <tr>
 <td>合計値、割合、または過去の値が正しくないように見える</td>
@@ -32,4 +40,5 @@
 <p><code>dmlc --version</code>の出力、実行したコマンド、終了コード、すべての診断情報、最小構成のモデルまたはクエリ、機密情報を除いた入力データ、期待される結果を保存します。パスワード、トークン、実際の接続文字列、個人情報は削除してください。フィードバックは、その製品についてすでにお持ちの連絡先にお寄せください。このサイトには公開サポート窓口がまだ掲載されていないため、無関係なリポジトリに非公開データを送信しないでください。</p>
 <h2 id="versions-and-known-limits">バージョンと既知の制限事項 <a class="section-link" aria-label="この節へのリンク" href="#versions-and-known-limits">#</a></h2>
 <p>特定のビルドで確認した挙動は、記録されたそのビルドと、そのテストデータに限って当てはまります。過去の問題は、現行バージョンの不具合一覧ではありません。差異が見つかった場合は、現行のコンパイラで再現し、生成されたSQLを保存します。まず<a href="checked-exercise-ja.html">売上データの演習</a>の検証状況を確認してください。他の方言や未実行のシナリオには「not verified」と記載します。</p>
+<p>Windows のリテラルパスが書き換えられるという報告は未確認のままです。通常のバックスラッシュ形式とフォワードスラッシュ形式によるプローブでは再現せず、元のランチャー、正確な引数、引用符に関する証拠も不足しています。この報告は確認済みのパス欠陥ではなく、未解決の証拠として扱ってください。</p>
 </main></body></html>

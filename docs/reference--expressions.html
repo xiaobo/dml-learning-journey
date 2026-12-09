@@ -138,6 +138,8 @@ label: 'pk({id}, {event_date}).{D}.label'
 <td>Average</td>
 </tr>
 </tbody></table>
+<p>This table is the complete set of aggregation functions recognized for atomic measures on the checked build (2026-11-29). Other SQL aggregate names — for example <code>STDDEV_SAMP</code> or <code>MEDIAN</code> — are rejected with <code>aggregation is required for atomic measures</code>, a diagnostic that means the function is outside the supported set rather than that the formula lacks aggregation. Compute such statistics in dataset <code>sql:</code> or a source view and expose the result as a column.</p>
+<p>One semantic constraint applies across the recognized set: <code>COUNT(DISTINCT ...)</code> is <strong>not reaggregatable</strong>. A composite measure cannot reference it, and a time modifier such as <code>{unique_customers: yoy}</code> is rejected (<code>non re-aggregatable atomic measure</code>). A sum of monthly distinct counts is not the quarterly distinct count — see <a href="reference--measures.html#reaggregatability">Reaggregatability</a> for which aggregations compose across grains and how to model distinct-count reporting.</p>
 <p><a id="32-dml-specific-functions"></a></p>
 <h3 id="dml-specific-functions">DML-specific functions <a class="section-link" aria-label="Link to section" href="#dml-specific-functions">#</a></h3>
 <p>The context column identifies where a function can appear within a valid measure expression. Model Query SQL still requires measure aggregation through <code>AGG(...)</code>; these functions do not permit raw-column aggregation in <code>SELECT</code>.</p>
@@ -205,6 +207,12 @@ label: 'pk({id}, {event_date}).{D}.label'
 <td>Conditional distinct count</td>
 </tr>
 </tbody></table>
+<p><strong>Division follows SQL dialect semantics</strong> (checked against the 2026-11-29 build): <code>/</code> and <code>DIVIDE()</code> lower to the target dialect&#39;s own division. On integer-division dialects — MSSQL, PostgreSQL, SQLite — a division whose operands are both integers <strong>truncates</strong> (<code>7/2</code> → <code>3</code>), so a ratio of integer measures such as <code>DIVIDE({profit}, {net_sales})</code> can silently collapse to <code>0</code>. DuckDB and MySQL always divide as real numbers, so the same model is dialect-dependent. <code>DIVIDE</code> only adds divide-by-zero safety (<code>num / nullif(den, 0)</code>); it does not change numeric type semantics. For ratio measures, coerce explicitly in the formula — the same idiom the system macros (<code>yoy</code> / <code>pop</code> / <code>pot</code>) use internally:</p>
+<pre><code class="language-yaml">margin:
+    type: measure
+    formula: 'DIVIDE({profit} * 1.0, {net_sales})'
+</code></pre>
+<p><strong>除法遵循 SQL 方言语义</strong>（2026-11-29 构建实测）：<code>/</code> 与 <code>DIVIDE()</code> 按目标方言自身的除法规则下发。在整数除法方言（MSSQL、PostgreSQL、SQLite）上，两个整数相除会<strong>截断</strong>（<code>7/2</code> → <code>3</code>），整数指标的比率如 <code>DIVIDE({profit}, {net_sales})</code> 可能静默变为 <code>0</code>；DuckDB/MySQL 则始终为实数除法，因此同一模型跨方言结果不同。<code>DIVIDE</code> 只提供除零安全（<code>num / nullif(den, 0)</code>），不改变数值类型语义。比率类指标请在公式中显式 coercion——与系统宏（<code>yoy</code>/<code>pop</code>/<code>pot</code>）内部相同的写法：<code>DIVIDE({profit} * 1.0, {net_sales})</code>。</p>
 <p><strong>Conditional aggregation examples</strong>:</p>
 <pre><code class="language-yaml"># In .dml
 completed_sales:

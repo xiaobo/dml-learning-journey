@@ -1,0 +1,123 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ausführungsvertrag für generiertes SQL · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Diese Seite beschreibt, was ein kompiliertes Artefakt ist, wie sich seine Form je nach Dialekt unterscheidet und was ein externer Executor bereitstellen muss. Lesen Sie sie, bevor Sie generiertes SQL in ein BI-"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Ausführungsvertrag für generiertes SQL · DML"><meta property="og:description" content="Diese Seite beschreibt, was ein kompiliertes Artefakt ist, wie sich seine Form je nach Dialekt unterscheidet und was ein externer Executor bereitstellen muss. Lesen Sie sie, bevor Sie generiertes SQL in ein BI-"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--execution-contract.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--execution-contract.html">English</a> <a lang="zh" hreflang="zh" href="reference--execution-contract-zh.html">中文</a></header><main><h1 id="generated-sql-execution-contract">Ausführungsvertrag für generiertes SQL</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#1-an-artifact-is-not-always-one-statement">1. Ein Artefakt ist nicht immer eine einzige Anweisung</a></li><li><a href="#2-what-an-external-executor-must-provide">2. Was ein externer Executor bereitstellen muss</a></li><li><a href="#3-the-system-calendar-is-a-runtime-dependency">3. Der Systemkalender ist eine Laufzeitabhängigkeit</a></li><li><a href="#4-capturing-machine-readable-output">4. Maschinenlesbare Ausgabe erfassen</a></li><li><a href="#5-validation-coverage-differs-by-dialect">5. Die Validierungsabdeckung unterscheidet sich je nach Dialekt</a></li></ul></details>
+<p>Diese Seite beschreibt, was ein kompiliertes Artefakt ist, wie sich seine Form je nach Dialekt unterscheidet und was ein externer Executor bereitstellen muss. Lesen Sie sie, bevor Sie generiertes SQL in ein BI-Werkzeug, einen Scheduler oder eine JDBC/DBAPI-Integration einbetten. Die folgenden Formen wurden mit dmlc 0.3.16 (Build 2026-11-29) gemessen, indem dieselbe Aggregatabfrage pro Dialekt strict-kompiliert wurde; verifizieren Sie sie gegen Ihren eigenen Build, bevor Sie sich darauf verlassen.</p>
+<p><a id="artifact-shape"></a></p>
+<h2 id="1-an-artifact-is-not-always-one-statement">1. Ein Artefakt ist nicht immer eine einzige Anweisung <a class="section-link" aria-label="Link zum Abschnitt" href="#1-an-artifact-is-not-always-one-statement">#</a></h2>
+<p><code>--compile</code> gibt SQL-Text aus, der durch den Zieldialekt geformt ist. Je nach Dialekt und Abfrage kann das Artefakt ein einzelnes <code>SELECT</code> mit Common Table Expressions sein oder ein Skript aus mehreren geordneten Anweisungen, die temporäre Relationen vor dem finalen <code>SELECT</code> erstellen.</p>
+<table>
+<thead>
+<tr>
+<th>Dialekt</th>
+<th>Gemessene Artefaktform</th>
+<th>Einzelne Anweisung?</th>
+<th>Temporäre Objekte</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>duckdb</code></td>
+<td>Ein <code>SELECT</code> mit CTEs</td>
+<td>Ja</td>
+<td>Keine</td>
+</tr>
+<tr>
+<td><code>mysql</code></td>
+<td>Ein <code>SELECT</code> mit CTEs</td>
+<td>Ja</td>
+<td>Keine</td>
+</tr>
+<tr>
+<td><code>sqlite</code></td>
+<td>Ein <code>SELECT</code> mit CTEs</td>
+<td>Ja</td>
+<td>Keine</td>
+</tr>
+<tr>
+<td><code>postgres</code></td>
+<td><code>drop table if exists pg_temp....</code> + <code>create temporary table ... as</code>-Paare, dann das finale <code>SELECT</code></td>
+<td>Nein</td>
+<td><code>pg_temp</code>-Tabellen</td>
+</tr>
+<tr>
+<td><code>mssql</code></td>
+<td><code>#temp</code>-Tabellenerstellung mit eindeutigen gruppierten Indizes, dann das finale <code>SELECT</code></td>
+<td>Nein</td>
+<td><code>#temp</code>-Tabellen</td>
+</tr>
+</tbody></table>
+<p>Komplexere Abfragen können auf jedem Dialekt Zwischenrelationen hinzufügen. Nehmen Sie niemals eine feste Anweisungsanzahl an; untersuchen Sie das Artefakt, das Sie tatsächlich kompiliert haben.</p>
+<p><a id="external-execution"></a></p>
+<h2 id="2-what-an-external-executor-must-provide">2. Was ein externer Executor bereitstellen muss <a class="section-link" aria-label="Link zum Abschnitt" href="#2-what-an-external-executor-must-provide">#</a></h2>
+<p>Wenn <code>dmlc -q</code> eine Abfrage ausführt, behandelt die Laufzeit die Dialektform für Sie. Ein externer Executor, der das Artefakt direkt konsumiert, muss stattdessen:</p>
+<ol>
+<li><strong>Führen Sie die Anweisungen der Reihe nach in einer Sitzung aus.</strong> Temporäre Tabellen werden innerhalb derselben Datenbanksitzung erstellt und gelesen. Das Aufteilen des Skripts an Semikolons und das Ausführen der Teile in separaten Verbindungen oder in falscher Reihenfolge verliert die temporären Relationen.</li>
+<li><strong>Halten Sie die Sitzung offen, bis das finale <code>SELECT</code> abgeschlossen ist.</strong> <code>pg_temp</code>- und <code>#temp</code>-Objekte werden automatisch verworfen, wenn die Sitzung endet.</li>
+<li><strong>Stellen Sie die referenzierten permanenten Relationen bereit.</strong> Artefakte referenzieren physische Quelltabellen und den <a href="reference--model-structure.de.html#system-calendar">Systemkalender</a>; sie erstellen sie nicht. Siehe den Kalenderabschnitt unten.</li>
+<li><strong>Verwenden Sie ein Konto mit ausreichenden Berechtigungen.</strong> Temp-Tabellen-Formen erfordern die Berechtigung zum Erstellen temporärer Objekte; Validierung und Ausführung können zusätzlich erfordern, dass der Kalender existiert. Siehe das Berechtigungsmodell Ihrer Datenbank.</li>
+</ol>
+<p>Wenn das konsumierende Werkzeug nur ein einzelnes <code>SELECT</code> akzeptiert — viele BI-Werkzeuge tun das — kann ein mehrteiliges Artefakt nicht direkt eingefügt werden. Kompilieren Sie mit <code>--embed</code> für eine Form, die als Unterabfrage verschachtelt werden kann, und verifizieren Sie das Ergebnis auf der Zieldatenbank vor dem Produktionseinsatz.</p>
+<p><a id="calendar-dependency"></a></p>
+<h2 id="3-the-system-calendar-is-a-runtime-dependency">3. Der Systemkalender ist eine Laufzeitabhängigkeit <a class="section-link" aria-label="Link zum Abschnitt" href="#3-the-system-calendar-is-a-runtime-dependency">#</a></h2>
+<p>Artefakte, die Zeitoptionen oder Zeitmodifikatoren verwenden, referenzieren die <code>DML_CALENDAR</code>-Tabelle, enthalten aber nie deren DDL. Dies gilt gleichermaßen für ein- und mehrteilige Formen sowie für <code>--embed</code>-Ausgabe. Der Kalender muss im Zielschema existieren, bevor das SQL läuft. Siehe <a href="reference--model-structure.de.html#system-calendar">Systemkalender</a> für Initialisierung, die feste 2016–2036-Abdeckung und die Bereitstellung mit einem privilegierten Konto.</p>
+<p><a id="output-capture"></a></p>
+<h2 id="4-capturing-machine-readable-output">4. Maschinenlesbare Ausgabe erfassen <a class="section-link" aria-label="Link zum Abschnitt" href="#4-capturing-machine-readable-output">#</a></h2>
+<p>Verwenden Sie <code>--output</code>, um Ergebnisse und Berichte in Dateien zu schreiben; der Compiler kontrolliert das Encoding. Shell-Umleitung von stdout ist auf manchen Plattformen verlustbehaftet:</p>
+<ul>
+<li><strong>Windows-PowerShell-5.1</strong> schreibt die Ausgabe nativer Befehle über <code>&gt;</code> oder <code>Out-File</code> standardmäßig als UTF-16LE — selbst wenn die JSON reines ASCII ist. Parser, die UTF-8 erwarten, scheitern dann oder lesen die Datei falsch. Dies ist ein Shell-Verhalten, keine Compiler-Encoding-Wahl.</li>
+<li>Bevorzugen Sie <code>--output=result.json --overwrite</code> für Abfrageergebnisse.</li>
+<li>Wenn Sie stdout erfassen müssen, verwenden Sie <code>cmd.exe</code>-Umleitung oder starten Sie den Prozess und dekodieren Sie stdout explizit als UTF-8. Das Node.js-Erfassungsskript in <a href="how-to--compile-and-validate.de.html#3-capture-json-without-changing-its-encoding">Kompilieren und validieren</a> zeigt beides.</li>
+</ul>
+<p><a id="validation-coverage"></a></p>
+<h2 id="5-validation-coverage-differs-by-dialect">5. Die Validierungsabdeckung unterscheidet sich je nach Dialekt <a class="section-link" aria-label="Link zum Abschnitt" href="#5-validation-coverage-differs-by-dialect">#</a></h2>
+<p><code>--validate</code> prüft deklarierte Datensatzschlüssel gegen Livedaten und sondiert die Abfrage mit <code>EXPLAIN</code>. Abdeckung und Fehlermodi unterscheiden sich je nach Dialekt und Build; eine erfolgreiche Kompilierung impliziert niemals eine Live-Validierung. Prüfen Sie im Validierungsbericht die <code>checkedDatasets</code> für den tatsächlichen Umfang, behandeln Sie ungeprüfte Elemente als unbekannt und verifizieren Sie generiertes SQL auf der vorgesehenen Datenbank, bevor Sie sich darauf verlassen. Für Troubleshooting-Einträge nach Symptom siehe den <a href="reference--troubleshooting--README.de.html">Troubleshooting-Index</a>.</p>
+<p>Gemessen auf dem Build 2026-11-29. Die Zeile SQL Server wurde live gegen SQL Server 2022 in Docker verifiziert, wobei die deklarierten Datensatzschlüssel in den Daten vorhanden waren:</p>
+<table>
+<thead>
+<tr>
+<th>Dialekt</th>
+<th>Datensatzschlüsselprüfungen</th>
+<th>Abfrageplanprobe</th>
+<th><code>--with-validation</code> vor <code>-q</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DuckDB</td>
+<td>Ja</td>
+<td>Ja</td>
+<td>Volle Abdeckung</td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td>Ja — live verifiziert: <code>checkedDatasets</code> listet die Datensätze mit Schlüsseln auf</td>
+<td><code>unsupported_dialect:mssql</code> — Stufe als <code>not_checked</code> gemeldet</td>
+<td>Faktisch nicht verfügbar: Eine unvollständige Probe lässt die Validierung fehlschlagen und blockiert die Ausführung</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>Nicht messbar — siehe den Treiberhinweis unten</td>
+<td>Nicht messbar</td>
+<td>Nicht messbar</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>Nicht messbar — siehe den Treiberhinweis unten</td>
+<td>Nicht messbar</td>
+<td>Nicht messbar</td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td>Keine — <code>unsupported_dialect:sqlite</code></td>
+<td>Keine</td>
+<td>Keine Abdeckung</td>
+</tr>
+</tbody></table>
+<p>Die Live-Ausführung auf SQL Server im selben Build ergänzt zwei Korrektheitsfakten:</p>
+<ul>
+<li>Eine einfache Aggregatabfrage kompiliert zu einer einzelnen Anweisung, und <code>-q</code> liefert korrekte Zeilen.</li>
+<li>Eine Vergleichs- oder kumulative Zeitmodifikator-Abfrage kompiliert zu einem mehrstufigen <code>#temp</code>-Skript, und <code>-q</code> darauf meldet Erfolg mit <strong>null Zeilen</strong> — ein still falsches leeres Ergebnis, kein Fehler. Behandle ein Null-Zeilen-<code>-q</code>-Ergebnis einer Zeitmodifikator-Abfrage auf SQL Server niemals als fehlende Daten; verwende den <code>--embed</code>-Ausführungspfad mit einer einzelnen Anweisung oder verifiziere Zeilenzahlen gegen die direkte Ausführung des Artefakts.</li>
+</ul>
+<p>Die Zeilen PostgreSQL und MySQL sind reine Kompilierungsmessungen. Der installierte Compiler lehnt die offiziellen PostgreSQL- und MySQL-JDBC-Treiber zur Verbindungszeit ab (<code>No JDBC driver accepts the target URL</code>; mehrere Treiberversionen scheitern, während <code>mssql-jdbc</code> geladen wird), sodass für keinen der beiden Dialekte auf diesem Build eine Live-Validierungs- oder Ausführungsabdeckung hergestellt werden kann. Kompilierungsartefakte benötigen keine Verbindung; ihre Formen unterscheiden sich dennoch je nach Dialekt — Vergleichsmodifikator-Artefakte sind mehrstufige <code>CREATE TEMPORARY TABLE</code>-Skripte für PostgreSQL, aber eine einzelne <code>WITH</code>-Anweisung für MySQL.</p>
+<p>Zwei Hinweise zur Artefaktportabilität gehören zum selben Vertrag:</p>
+<ul>
+<li>Kompilierartefakte sind die kanonische Dialektform, nicht notwendigerweise Text, den die Engine wörtlich akzeptiert. SQLite-Artefakte können <code>FULL OUTER JOIN</code> und <code>IS NOT DISTINCT FROM</code> enthalten, die SQLite wörtlich zurückweist; der <code>-q</code>-Ausführungspfad schreibt sie um. Behandeln Sie die direkte Ausführung von Artefakten als Verifikationsschritt, nicht als Selbstverständlichkeit.</li>
+<li>Ausführung, Validierung und <code>-s</code> auf SQL Server erfordern außerdem die Berechtigung <code>CREATE PROCEDURE</code> — ein schreibgeschütztes Konto kann sie auf dem geprüften Build nicht verwenden.</li>
+</ul>
+</main></body></html>

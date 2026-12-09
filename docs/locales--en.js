@@ -143,7 +143,7 @@ window.SmallJourneyLocales=window.SmallJourneyLocales||{};window.SmallJourneyLoc
     "capstone.text13": "The preview calculates our invented rows, not arbitrary DML. Only recorded companion queries have compiler evidence; other builder combinations need their own compile check. This page makes no database connection.",
     "capstone.text14": "Download the checked project",
     "capstone.text15": "See the local compiler commands",
-    "capstone.text16": "These compile commands need no database connection. The project includes sample source data and setup SQL for a separate database exercise. Expected join warnings are recorded with the compiler snapshots; an expected warning is not a passed strict check.",
+    "capstone.text16": "These compile commands need no database connection. For checked execution, replace default with your practice connection. The key-union diagnostic is informational. Check whether regions found only in the comparison month belong in the report.",
     "capstone.text17": "Run the compiler tutorial",
     "capstone.text18": "Explore the language reference",
     "capstone.mazExtension": "Use SQL Server Maz: readiness and runner progress (Chinese)",

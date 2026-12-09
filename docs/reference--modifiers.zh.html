@@ -55,6 +55,12 @@
 </tbody></table>
 <p><strong>叠加</strong>。修饰符可以叠加使用。<code>AGG(销售额, 'ytd', 'ya')</code> 返回上一年年初至上一年对应日期这一期间的指标值。完整的叠加规则见<a href="reference--modifiers.zh.html#25-modifier-stacking">修饰符叠加</a>。</p>
 <p><strong>时间上下文</strong>。时间修饰符要求 <code>dim_dt</code> 可解析，并且必须满足相应宏的前置条件。按时间字段分组是最明确的方式，时间筛选器也可以提供上下文。参见 <a href="reference--model-query-sql.zh.html#35-group-by-rules">Model Query 时间规则</a>。</p>
+<p><strong>日历驱动的期间行：</strong>比较型和累计型时间修饰符对照系统日历而非数据中存在的期间求值。对照期间行集遍历已初始化的 <code>DML_CALENDAR</code> 月份（实测构建固定覆盖 2016-01-01 至 2036-12-31），凡是移位对应期有数据的日历期间都会产出一行。以下两个后果是设计语义而非缺陷：</p>
+<ul>
+<li>在<strong>没有显式时间过滤</strong>的 <code>GROUP BY</code> 时间查询中，输出会包含没有当期数据的期间行：<code>yoy</code>/<code>pop</code> 会产生数据末尾之后一年的行，<code>pp</code> 会产生携带上期值的下一期间，<code>ytd</code> 等累计形式会用非空累计值填满最后一个数据年的剩余期间。累计行最容易误读，因为数值看似合理。</li>
+<li>日历覆盖范围之外的期间完全不会出现在时间修饰输出中，即使事实数据存在、且同一指标的未修饰 <code>AGG</code> 能显示它们。</li>
+</ul>
+<p>时间修饰查询务必用显式时间过滤限定边界，并对照预期验证边界期间。初始化日历范围之外的行为未定义；预置方式见<a href="reference--model-structure.zh.html#system-calendar">系统日历</a>。已在 2026-11-29 构建上验证。</p>
 <p>使用 <code>dim_dt</code> 进行<strong>周期转换</strong></p>
 <pre><code class="language-sql">SELECT dt_year, dt_quarter,
        AGG({销售额: {dim_dt as quarter: pp}}) as 上季销售额
@@ -64,6 +70,7 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <p><a id="22-function-modifiers"></a></p>
 <h2 id="function-modifiers">函数修饰符 <a class="section-link" aria-label="本节链接" href="#function-modifiers">#</a></h2>
 <p><a href="02-syntax--system_macros.dml">系统宏参考副本</a>定义了 <code>rank</code>、<code>pot</code>、<code>grand</code>、<code>firstday</code> 和 <code>lastday</code> 等宏。可用的名称、公式和前置条件由所选可执行文件随附的资源决定。遇到未知修饰符时，诊断信息会列出所检查的构建版本中可用的名称。</p>
+<p><strong>已检查构建（2026-11-29）中的已知问题：</strong> <code>firstday</code> 和 <code>lastday</code> 被列为可用修饰符，但编译时会因 <code>UNEXPECTED_ERROR</code> 失败——这是编译器崩溃，不是用法错误。不要依赖它们；在有修复构建另行说明之前，请对首日/末日逻辑使用显式时间筛选器或明细窗口计算列。</p>
 <p><strong>筛选修饰符</strong> <code>+f</code> 是架构级修饰符。它不是系统宏。</p>
 <table>
 <thead>
@@ -274,7 +281,7 @@ GROUP BY 地区
 <p><a id="23b--d-on-composite-measures-with-full-outer-join"></a></p>
 <h2 id="-d-on-composite-measures-with-full-outer-join">在使用 FULL OUTER JOIN 的复合指标中使用 <code>{-d:}</code> <a class="section-link" aria-label="本节链接" href="#-d-on-composite-measures-with-full-outer-join">#</a></h2>
 <p>独立的指标数据集通常在对齐的计算粒度上组合（<em>取键的并集</em>）。对齐时，对完整的分组键进行<strong>NULL 安全的相等比较</strong>。如果其他维度一致，键中同一位置上的 NULL 值就会对齐。指定为保留行的 <code>LEFT JOIN</code> 和 <code>nullpk</code> 关联也使用 NULL 安全的相等比较。有关行集合、键的唯一性和缺失行的填充，请参见<a href="reference--semantics.zh.html#34-cross-dataset-auto-join">跨数据集组合</a>和<a href="reference--join-null-equality.zh.html">联接中的 NULL 相等比较</a>。</p>
-<p>要确定主侧行集合，请使用未填充值的存在性指标。该指标必须保证主侧实际存在的每个分组都返回非 NULL 值，缺失的分组则返回 NULL。对于 INNER 行集合，分组必须在两侧都存在。任意业务指标在有效分组中也可能为 NULL，而填充过的指标在缺失分组中也可能为非 NULL 值。两者都无法可靠地判断分组是否存在。仅靠涉及 NULL 的算术运算，无法移除仅存在于次侧的输出行。</p>
+<p>若要得到精确的主侧行集，请使用未填充的存在性指标；该指标必须在每个真实的主侧分组中都非空，并在缺失分组中为 NULL。对于 INNER 行集，则要求分组同时存在于两侧。驱动来源上未填充的业务指标也可以作为有意使用的更强保护条件：非空意味着驱动来源产生了该分组，但业务值为 NULL 的有效分组也会被移除。填充过的指标不能证明行集，因为它在缺失分组中也可能非空；次来源指标和未经验证的组合指标同样不能证明驱动行集。仅靠 NULL 算术运算并不会移除仅存在于次侧的输出结果行。</p>
 <p><a id="24-combining-modifiers"></a></p>
 <h2 id="combining-modifiers">组合修饰符 <a class="section-link" aria-label="本节链接" href="#combining-modifiers">#</a></h2>
 <p>可在同一个引用中组合多个修饰符，但必须遵守<a href="reference--modifiers.zh.html#same-dimension-d-with--d--df--illegal">同一维度中的冲突规则</a>和<a href="reference--semantics.zh.html#44-modifier-schema-constraints">修饰符约束</a>：</p>
@@ -327,6 +334,8 @@ q_col: '{销售额: {yoy, rank}}'
 <p><strong>兼容性：</strong> 宏的前置条件、时间上下文、允许使用的维度、键是否重复以及重新聚合都会影响串联是否有效。请在目标构建版本上编译实际要用的组合。同时使用两个范围宏或重复使用宏键，并不是通用的组合方式。如果显式写出各个阶段后仍有错误，请保留诊断信息和复现用例。仅为中间指标手动命名，无法证明两种写法等价。</p>
 <h2 id="修饰符速查">修饰符速查 <a class="section-link" aria-label="本节链接" href="#修饰符速查">#</a></h2>
 <p>修饰符只调整本次指标引用。用 <code>{销售额: {+f: {订单状态: completed}}}</code> 限定该指标的输入。用 <code>+d</code> 增加计算分组，再用外层聚合回到报表分组。用 <code>-d</code> 移除分组维度，用 <code>-df</code> 同时移除该维度上的相关筛选。期间修饰符 <code>pp</code> 取上期，<code>pop</code> 算环比，<code>ytd</code> 算年初至今。多个修饰符按声明顺序应用。</p>
+<p><strong>比较期会影响输出行</strong>：<code>pp</code>/<code>yoy</code>/<code>ytd</code> 等按系统日历（实测构建覆盖 2016-01 至 2036-12）而不是按数据已有期间求值。不写时间范围时，输出可能包含数据末端之后的期间行——<code>ytd</code> 的这类行还带着看似合理的非空累计值，最容易误读。日历覆盖范围之外的期间即使 fact 存在也不会出现在时间修饰查询中。务必给时间修饰查询写明显式时间范围并核对边界月份，详见上文英文 "Calendar-driven period rows" 一节与<a href="reference--troubleshooting--time.zh.html#extra-month-after-the-latest-source-data">排错示例</a>。</p>
+<p><strong>已知问题（2026-11-29 构建）</strong>：<code>firstday</code>、<code>lastday</code> 虽列在可用修饰符中，但编译会以 <code>UNEXPECTED_ERROR</code> 失败——是编译器崩溃而非用法错误，请勿使用。</p>
 <h2 id="time-modifiers-on-composite-ratios">复合比率的时间修饰符 <a class="section-link" aria-label="本节链接" href="#time-modifiers-on-composite-ratios">#</a></h2>
 <p>时间修饰符可直接应用于具名的复合指标。例如，用 <code>formula: '{毛利率: ytd}'</code> 定义 <code>本年累计毛利率</code>，其中 <code>毛利率</code> 用毛利润除以营业收入。在累计期间内，系统先重新计算所依赖的指标，再计算比率，不会把各月的百分比相加。参见<a href="reference--examples--composable-metrics.zh.html">完整的盈利能力示例</a>。这个经过验证的比率示例并不保证任意非可加公式都能在不检查其计算含义的情况下向上汇总。</p>
 <h2 id="fixed-axis-totals-and-output-membership">固定轴汇总与输出行范围 <a class="section-link" aria-label="本节链接" href="#fixed-axis-totals-and-output-membership">#</a></h2>

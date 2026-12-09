@@ -1,0 +1,101 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aggregate-on-drive-Abfragen · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Verwenden Sie dies, wenn die Zeilengrundgesamtheit feiner ist als die Ergebnisgruppierung und die Measures diese feinen Zeilen vor dem Rollup sehen müssen."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Aggregate-on-drive-Abfragen · DML"><meta property="og:description" content="Verwenden Sie dies, wenn die Zeilengrundgesamtheit feiner ist als die Ergebnisgruppierung und die Measures diese feinen Zeilen vor dem Rollup sehen müssen."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="explanation--aggregate-on-drive.ja.html">日本語</a> <a lang="en" hreflang="en" href="explanation--aggregate-on-drive.html">English</a> <a lang="zh" hreflang="zh" href="explanation--aggregate-on-drive.zh.html">中文</a></header><main><h1 id="aggregate-on-drive-queries">Aggregate-on-drive-Abfragen</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#1-three-query-shapes">1. Drei Abfrageformen</a></li><li><a href="#2-why-it-exists">2. Warum es existiert</a></li><li><a href="#3-pinning-the-fine-gate">3. Die feine Schwelle fixieren</a></li><li><a href="#4-related-roles">4. Verwandte Rollen</a></li></ul></details>
+<p>Verwenden Sie dies, wenn die <strong>Zeilengrundgesamtheit</strong> feiner ist als die <strong>Ergebnisgruppierung</strong> und die Measures diese feinen Zeilen vor dem Rollup sehen müssen.</p>
+<h2 id="1-three-query-shapes">1. Drei Abfrageformen <a class="section-link" aria-label="Link zum Abschnitt" href="#1-three-query-shapes">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>YAML</th>
+<th>Ergebnis</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Detail</td>
+<td>nur <code>dataset:</code> (kein <code>columns.dimension</code>)</td>
+<td>Eine Ausgabezeile pro Datensatz-Identitätszeile</td>
+</tr>
+<tr>
+<td>Aggregat</td>
+<td>nur <code>columns.dimension</code> (kein <code>dataset:</code>)</td>
+<td>Eine Ausgabezeile pro aufgeführter Granularität; Measures bringen ihre eigenen Grundgesamtheiten mit</td>
+</tr>
+<tr>
+<td><strong>Aggregate-on-drive</strong></td>
+<td><strong>sowohl</strong> <code>dataset:</code> als auch <code>columns.dimension</code></td>
+<td><code>dataset:</code> liefert die treibende Zeilenmenge; <code>columns.dimension</code> ist <code>GROUP BY</code></td>
+</tr>
+</tbody></table>
+<p>Die Datensatz-Identität muss <strong>gleich oder feiner</strong> als die Abfragegranularität sein. Der Compiler weist einen Treiberdatensatz zurück, der die Abfragedimensionsfelder nicht erzeugen kann.</p>
+<h2 id="2-why-it-exists">2. Warum es existiert <a class="section-link" aria-label="Link zum Abschnitt" href="#2-why-it-exists">#</a></h2>
+<p>Klassische Aggregatabfragen kombinieren Measures mit Schlüsselunion-/FOJ-Semantik. Das ist falsch, wenn Sie eine <strong>bestimmte treibende Menge</strong> feiner Zeilen benötigen — zum Beispiel jedes <code>(payment_id, merchant_id)</code> aus einer Lebenstabelle — und dann <strong>auf dieser feinen Granularität</strong> zählen oder summieren, bevor Sie zu <code>merchant_id</code> gruppieren.</p>
+<p>Aggregate-on-drive macht den Treiber explizit:</p>
+<pre><code class="language-yaml">DATASET_LIFE:
+    type: dataset
+    sql: |-
+        select distinct payment_id, merchant_id
+        from FACT_PAYMENT
+    dimension: [payment_id, merchant_id]
+    columns:
+        payment_id:
+        merchant_id:
+
+DATASET_DUP:
+    type: dataset
+    table: FACT_PAYMENT
+    columns:
+        payment_id:
+    measures:
+        payment_event_count: COUNT(1)
+
+merchant_duplicate_payments:
+    type: query
+    dataset: DATASET_LIFE
+    columns:
+        dimension:
+            - merchant_id
+        duplicate_payment_count: |-
+            COUNTIF({payment_event_count: {dimension: payment_id}} &gt; 2)
+</code></pre>
+<p>Lesen Sie es als SQL:</p>
+<pre><code class="language-sql">FROM life AS t1                                    -- drive: every payment×merchant
+LEFT JOIN (
+    SELECT payment_id, COUNT(*) AS payment_event_count
+    FROM FACT_PAYMENT
+    GROUP BY payment_id
+) AS t2
+  ON t2.payment_id = t1.payment_id
+GROUP BY t1.merchant_id
+-- measure ≈ COUNT(CASE WHEN t2.payment_event_count &gt; 2 THEN 1 END)
+</code></pre>
+<h2 id="3-pinning-the-fine-gate">3. Die feine Schwelle fixieren <a class="section-link" aria-label="Link zum Abschnitt" href="#3-pinning-the-fine-gate">#</a></h2>
+<p><code>{payment_event_count: {dimension: payment_id}}</code> ersetzt die Auswertungsgranularität dieser Referenz durch <code>[payment_id]</code>. In Kombination mit einem Treiber, der weiterhin <code>merchant_id</code> trägt, zählt <code>COUNTIF(… &gt; 2)</code> <strong>Zahlungen, die die Schwelle passieren</strong>, dann rollt die Abfrage auf <code>merchant_id</code> hoch.</p>
+<p><strong>Nicht</strong> durch eine gleichgranulare skalare Abschälung wie <code>isnull(iif({payment_event_count} &gt; 2, 1, 0), 0)</code> plus einen Präsenzfilter ersetzen, wenn der Vertrag „Leben LEFT JOIN dup, dann zählen“ lautet. Diese Abschälung verändert die Menge, wenn unpassende Treiberzeilen oder FOJ-Verdichtung auftreten.</p>
+<p>Bevorzugt:</p>
+<table>
+<thead>
+<tr>
+<th>Zweck</th>
+<th>Bevorzugt</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Treiberzeilen aus einer benannten Grundgesamtheit</td>
+<td><code>dataset:</code> + gröberes <code>columns.dimension</code></td>
+</tr>
+<tr>
+<td>Feine Gruppen zählen, die ein Prädikat erfüllen</td>
+<td><code>COUNTIF({m: {dimension: fine_key}} op n)</code> auf diesem Treiber</td>
+</tr>
+<tr>
+<td>Gewöhnlicher Multi-Datensatz-Bericht ohne designierten Treiber</td>
+<td>Aggregatabfrage (kein <code>dataset:</code>)</td>
+</tr>
+</tbody></table>
+<h2 id="4-related-roles">4. Verwandte Rollen <a class="section-link" aria-label="Link zum Abschnitt" href="#4-related-roles">#</a></h2>
+<ul>
+<li>Datensatz-<code>dimension:</code> bleibt <strong>Identität</strong>, nicht die Berichts-<code>GROUP BY</code>.</li>
+<li>Abfrage-<code>columns.dimension</code> bleibt <strong>Ergebnisgranularität</strong>.</li>
+<li>Measure-<code>{dimension: …}</code> / <code>{+d: …}</code> ändern weiterhin die <strong>Auswertungsgranularität</strong> nur für eine Referenz.</li>
+</ul>
+<p>Siehe <a href="explanation--dimensions.de.html">Dimensionsrollen</a>, <a href="reference--query-yaml.de.html#42-detail-vs-aggregation">YAML-Abfragen</a> und <a href="reference--examples--aggregation.de.html#count-gate-on-a-finer-drive">Feingranularitätsaggregation</a>.</p>
+</main></body></html>

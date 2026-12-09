@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Generated SQL execution contract · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="This page describes what a compiled artifact is, how its shape differs by dialect, and what an external executor must provide. Read it before embedding generated SQL in a BI tool, scheduler, or JDBC/DBAPI integ"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Generated SQL execution contract · DML"><meta property="og:description" content="This page describes what a compiled artifact is, how its shape differs by dialect, and what an external executor must provide. Read it before embedding generated SQL in a BI tool, scheduler, or JDBC/DBAPI integ"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--execution-contract.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--execution-contract.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--execution-contract-zh.html">中文</a></header><main><h1 id="generated-sql-execution-contract">Generated SQL execution contract</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#1-an-artifact-is-not-always-one-statement">1. An artifact is not always one statement</a></li><li><a href="#2-what-an-external-executor-must-provide">2. What an external executor must provide</a></li><li><a href="#3-the-system-calendar-is-a-runtime-dependency">3. The system calendar is a runtime dependency</a></li><li><a href="#4-capturing-machine-readable-output">4. Capturing machine-readable output</a></li><li><a href="#5-validation-coverage-differs-by-dialect">5. Validation coverage differs by dialect</a></li></ul></details>
+<p>This page describes what a compiled artifact is, how its shape differs by dialect, and what an external executor must provide. Read it before embedding generated SQL in a BI tool, scheduler, or JDBC/DBAPI integration. The shapes below were measured with dmlc 0.3.16 (build 2026-11-29) by strict-compiling the same aggregate query per dialect; verify against your own build before relying on them.</p>
+<p><a id="artifact-shape"></a></p>
+<h2 id="1-an-artifact-is-not-always-one-statement">1. An artifact is not always one statement <a class="section-link" aria-label="Link to section" href="#1-an-artifact-is-not-always-one-statement">#</a></h2>
+<p><code>--compile</code> emits SQL text shaped by the target dialect. Depending on the dialect and the query, the artifact can be a single <code>SELECT</code> with common table expressions, or a script of several ordered statements that create temporary relations before the final <code>SELECT</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Dialect</th>
+<th>Measured artifact shape</th>
+<th>Single statement?</th>
+<th>Temporary objects</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>duckdb</code></td>
+<td>One <code>SELECT</code> with CTEs</td>
+<td>Yes</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>mysql</code></td>
+<td>One <code>SELECT</code> with CTEs</td>
+<td>Yes</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>sqlite</code></td>
+<td>One <code>SELECT</code> with CTEs</td>
+<td>Yes</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>postgres</code></td>
+<td><code>drop table if exists pg_temp....</code> + <code>create temporary table ... as</code> pairs, then the final <code>SELECT</code></td>
+<td>No</td>
+<td><code>pg_temp</code> tables</td>
+</tr>
+<tr>
+<td><code>mssql</code></td>
+<td><code>#temp</code> table creation with unique clustered indexes, then the final <code>SELECT</code></td>
+<td>No</td>
+<td><code>#temp</code> tables</td>
+</tr>
+</tbody></table>
+<p>More complex queries can add intermediate relations on any dialect. Never assume a fixed statement count; inspect the artifact you actually compiled.</p>
+<p><a id="external-execution"></a></p>
+<h2 id="2-what-an-external-executor-must-provide">2. What an external executor must provide <a class="section-link" aria-label="Link to section" href="#2-what-an-external-executor-must-provide">#</a></h2>
+<p>When <code>dmlc -q</code> executes a query, the runtime handles the dialect shape for you. An external executor that consumes the artifact directly must instead:</p>
+<ol>
+<li><strong>Run the statements in order, in one session.</strong> Temporary tables are created and read within the same database session. Splitting the script at semicolons and running the pieces in separate connections or out of order loses the temp relations.</li>
+<li><strong>Keep the session open until the final <code>SELECT</code> completes.</strong> <code>pg_temp</code> and <code>#temp</code> objects are dropped automatically when the session ends.</li>
+<li><strong>Provide the referenced permanent relations.</strong> Artifacts reference physical source tables and the <a href="reference--model-structure.html#system-calendar">system calendar</a>; they do not create them. See the calendar section below.</li>
+<li><strong>Use an account with sufficient permissions.</strong> Temp-table shapes require permission to create temporary objects; validation and execution may additionally require the calendar to exist. See your database&#39;s permission model.</li>
+</ol>
+<p>If the consuming tool only accepts a single <code>SELECT</code> — many BI tools do — a multi-statement artifact cannot be pasted in directly. Compile with <code>--embed</code> for a shape intended to nest as a subquery, and verify the result on the target database before production use.</p>
+<p><a id="calendar-dependency"></a></p>
+<h2 id="3-the-system-calendar-is-a-runtime-dependency">3. The system calendar is a runtime dependency <a class="section-link" aria-label="Link to section" href="#3-the-system-calendar-is-a-runtime-dependency">#</a></h2>
+<p>Artifacts that use time options or time modifiers reference the <code>DML_CALENDAR</code> table but never contain its DDL. This applies to single-statement and multi-statement shapes alike, and to <code>--embed</code> output. The calendar must exist in the target schema before the SQL runs. See <a href="reference--model-structure.html#system-calendar">System calendar</a> for initialization, the fixed 2016–2036 coverage, and provisioning with a privileged account.</p>
+<p><a id="output-capture"></a></p>
+<h2 id="4-capturing-machine-readable-output">4. Capturing machine-readable output <a class="section-link" aria-label="Link to section" href="#4-capturing-machine-readable-output">#</a></h2>
+<p>Use <code>--output</code> to write results and reports to files; the compiler controls the encoding. Shell redirection of stdout is lossy on some platforms:</p>
+<ul>
+<li><strong>Windows PowerShell 5.1</strong> writes native-command output through <code>&gt;</code> or <code>Out-File</code> as UTF-16LE by default — even when the JSON is pure ASCII. Parsers that expect UTF-8 then fail or misread the file. This is a shell behavior, not a compiler encoding choice.</li>
+<li>Prefer <code>--output=result.json --overwrite</code> for query results.</li>
+<li>If you must capture stdout, use <code>cmd.exe</code> redirection, or spawn the process and decode stdout as UTF-8 explicitly. The Node.js capture script in <a href="how-to--compile-and-validate.html#3-capture-json-without-changing-its-encoding">Compile and validate</a> shows both.</li>
+</ul>
+<p><a id="validation-coverage"></a></p>
+<h2 id="5-validation-coverage-differs-by-dialect">5. Validation coverage differs by dialect <a class="section-link" aria-label="Link to section" href="#5-validation-coverage-differs-by-dialect">#</a></h2>
+<p><code>--validate</code> checks declared dataset keys against live data and probes the query with <code>EXPLAIN</code>. Coverage and failure modes differ by dialect and build; a successful compile never implies live validation. Check the validation report&#39;s <code>checkedDatasets</code> for the actual scope, treat unchecked items as unknown, and verify generated SQL on the intended database before relying on it. For troubleshooting entries by symptom, see the <a href="reference--troubleshooting--README.html">troubleshooting index</a>.</p>
+<p>Measured on the 2026-11-29 build. The SQL Server row was verified live against SQL Server 2022 in Docker with declared dataset keys present in the data:</p>
+<table>
+<thead>
+<tr>
+<th>Dialect</th>
+<th>Dataset-key checks</th>
+<th>Query plan probe</th>
+<th><code>--with-validation</code> before <code>-q</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DuckDB</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Full coverage</td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td>Yes — live-verified: <code>checkedDatasets</code> lists the keyed datasets</td>
+<td><code>unsupported_dialect:mssql</code> — stage reported <code>not_checked</code></td>
+<td>Effectively unavailable: an incomplete probe fails validation and blocks execution</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>Not measurable — see driver note below</td>
+<td>Not measurable</td>
+<td>Not measurable</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>Not measurable — see driver note below</td>
+<td>Not measurable</td>
+<td>Not measurable</td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td>None — <code>unsupported_dialect:sqlite</code></td>
+<td>None</td>
+<td>No coverage</td>
+</tr>
+</tbody></table>
+<p>Live SQL Server execution on the same build adds two correctness facts:</p>
+<ul>
+<li>A plain aggregate query compiles to a single statement and <code>-q</code> returns correct rows.</li>
+<li>A comparison/cumulative time-modifier query compiles to a multi-statement <code>#temp</code> script, and <code>-q</code> on it returns success with <strong>zero rows</strong> — a silently wrong empty result, not an error. Never treat a zero-row <code>-q</code> result for a time-modifier query on SQL Server as data absence; use the <code>--embed</code> single-statement execution path or verify row counts against direct execution of the artifact.</li>
+</ul>
+<p>PostgreSQL and MySQL rows are compile-only measurements. The installed compiler rejects the official PostgreSQL and MySQL JDBC drivers at connection time (<code>No JDBC driver accepts the target URL</code>; multiple driver versions fail while <code>mssql-jdbc</code> loads), so no live validation or execution coverage can be established for either dialect on this build. Compile artifacts do not require a connection; their shapes still differ by dialect — comparison-modifier artifacts are multi-statement <code>CREATE TEMPORARY TABLE</code> scripts for PostgreSQL, but a single <code>WITH</code> statement for MySQL.</p>
+<p>Two artifact-portability notes belong to the same contract:</p>
+<ul>
+<li>Compile artifacts are the canonical dialect shape, not necessarily text the engine accepts verbatim. SQLite artifacts can contain <code>FULL OUTER JOIN</code> and <code>IS NOT DISTINCT FROM</code>, which SQLite rejects as written; the <code>-q</code> execution path rewrites them. Treat direct execution of artifacts as a verification step, not a given.</li>
+<li>SQL Server execution, validation, and <code>-s</code> also require <code>CREATE PROCEDURE</code> permission — a read-only account cannot use them on the checked build.</li>
+</ul>
+</main></body></html>

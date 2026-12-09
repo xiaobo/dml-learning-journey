@@ -101,7 +101,7 @@
 </tr>
 <tr>
 <td>Zusätzliche Zeilen oder fälschlich erzeugte Zeilen mit <code>left = right</code> aus einer zusammengesetzten Rollup-Kennzahl</td>
-<td>Datasetübergreifendes <code>-df</code> erzeugt <code>FULL OUTER JOIN</code>. Das Ergebnis mit <code>'{primary_measure} is not null':</code> einschränken.</td>
+<td>Datenbankübergreifendes <code>-df</code> verwendet Schlüsselvereinigungs- / <code>FULL OUTER</code>-Semantik; verwenden Sie exakte treibende Präsenz oder eine bewusst strengere nicht aufgefüllte fachliche Kennzahl der treibenden Quelle <code>'{primary_measure} is not null':</code></td>
 <td><a href="reference--troubleshooting--grain-and-joins.de.html#p73">P73</a></td>
 </tr>
 <tr>
@@ -258,7 +258,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--tooling.de.html#p34">P34</a></td>
-<td>validateOnly nicht ausführen, bevor man sich auf das Ergebnis verlässt</td>
+<td>validate wurde vor vertrauenswürdiger Nutzung nicht ausgeführt</td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--tooling.de.html#p35">P35</a></td>
@@ -302,7 +302,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--queries.de.html#p45">P45</a></td>
-<td>Kennzahl in einer Detailabfrage</td>
+<td>Measure in einer Detailabfrage (vs. aggregate-on-drive)</td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--queries.de.html#p46">P46</a></td>

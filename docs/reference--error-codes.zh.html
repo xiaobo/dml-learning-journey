@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DMLC 错误代码参考 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="使用这些代码确定发生错误的阶段，并选择相应的解决方法。除了进程退出码，还要检查诊断信息和生成的 SQL。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="DMLC 错误代码参考 · DML"><meta property="og:description" content="使用这些代码确定发生错误的阶段，并选择相应的解决方法。除了进程退出码，还要检查诊断信息和生成的 SQL。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--error-codes.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--error-codes.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--error-codes.html">English</a></header><main><h1 id="dmlc-error-codes-reference">DMLC 错误代码参考</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#path-display-convention">路径显示规则</a></li><li><a href="#error-code-categories">错误代码类别</a></li><li><a href="#error-codes">错误代码</a></li><li><a href="#file-io-errors">文件 I/O 错误</a></li><li><a href="#connection-errors">连接错误</a></li><li><a href="#query-execution-errors">查询执行错误</a></li><li><a href="#compilation-errors">编译错误</a></li><li><a href="#generation-errors">生成错误</a></li><li><a href="#dimension-validation-errors">维度验证错误</a></li><li><a href="#workspaceoperation-errors">工作区和操作错误</a></li><li><a href="#general-errors">常规错误</a></li></ul></details>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DMLC 错误代码参考 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="使用这些代码确定发生错误的阶段，并选择相应的解决方法。除了进程退出码，还要检查诊断信息和生成的 SQL。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="DMLC 错误代码参考 · DML"><meta property="og:description" content="使用这些代码确定发生错误的阶段，并选择相应的解决方法。除了进程退出码，还要检查诊断信息和生成的 SQL。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--error-codes.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--error-codes.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--error-codes.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--error-codes.html">English</a></header><main><h1 id="dmlc-error-codes-reference">DMLC 错误代码参考</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#path-display-convention">路径显示规则</a></li><li><a href="#error-code-categories">错误代码类别</a></li><li><a href="#error-codes">错误代码</a></li><li><a href="#file-io-errors">文件 I/O 错误</a></li><li><a href="#output-delivery-errors">输出交付错误</a></li><li><a href="#connection-errors">连接错误</a></li><li><a href="#query-execution-errors">查询执行错误</a></li><li><a href="#compilation-errors">编译错误</a></li><li><a href="#generation-errors">生成错误</a></li><li><a href="#dimension-validation-errors">维度验证错误</a></li><li><a href="#workspaceoperation-errors">工作区和操作错误</a></li><li><a href="#general-errors">常规错误</a></li></ul></details>
 <p>使用这些代码确定发生错误的阶段，并选择相应的解决方法。除了进程退出码，还要检查诊断信息和生成的 SQL。</p>
 <h2 id="path-display-convention">路径显示规则 <a class="section-link" aria-label="本节链接" href="#path-display-convention">#</a></h2>
 <p>在所有平台上，向用户显示的文件路径均使用<strong>正斜杠</strong>（<code>/</code>）：</p>
@@ -19,7 +19,7 @@
 <tbody><tr>
 <td>INVALID_INPUT</td>
 <td>输入验证失败。用户可以修正输入后重试。</td>
-<td>64</td>
+<td>65</td>
 </tr>
 <tr>
 <td>VALIDATION</td>
@@ -48,8 +48,8 @@
 </tr>
 <tr>
 <td>EXECUTION</td>
-<td>执行失败，重试可能成功。</td>
-<td>70</td>
+<td>执行或结果交付失败，但重试可能成功</td>
+<td>2</td>
 </tr>
 <tr>
 <td>INTERNAL</td>
@@ -106,6 +106,68 @@
 <li><strong>建议的解决方法</strong>：提供至少包含一张工作表的有效 Excel 文件。</li>
 <li><strong>示例</strong>：<code>Excel file has no sheets: /path/to/file.xlsx</code></li>
 </ul>
+<h3 id="output-delivery-errors">输出交付错误 <a class="section-link" aria-label="本节链接" href="#output-delivery-errors">#</a></h3>
+<h4 id="delivery_error">DELIVERY_ERROR</h4>
+<ul>
+<li><strong>类别</strong>：EXECUTION</li>
+<li><strong>代码</strong>：DELIVERY_ERROR</li>
+<li><strong>常见原因</strong>：结果文件、报告文件或编译产物包无法暂存或发布。典型原因包括写入权限不足、目标父路径不是目录、输出路径类型错误、拒绝替换并非编译器拥有的编译目录，或文件系统不支持所需的安全发布操作。</li>
+<li><strong>建议修复</strong>：选择工作区内可写的目标位置并检查权限。仅在确需替换时使用 <code>--overwrite</code>。对于编译产物，选择新目录，或保留完整的编译器所属产物包及其 <code>_dmlc.manifest.json</code>。如果执行前暂存失败，<code>effects</code> 应保持为空；不要假定查询已经运行。</li>
+<li><strong>历史原生运行器变通方法</strong>：在下文受限配置文件的 Windows Temp 探针中，只有原生运行器无法创建输出暂存，而 shaded JAR 通过了同一矩阵。对于该历史原生构件，使用 shaded JAR（<code>java -jar dmlc_jdbc-0.3.16.jar</code>）交付文件，或选择该进程可写的目标位置。这是针对所记录包集的环境证据，并不是声称每个原生构建或每个 Temp 目录都会失败。</li>
+<li><strong>JSON 捕获变通方法</strong>：对于清单导出，同时省略 <code>--output</code> 和 <code>--json</code> 会把清单负载 JSON 写到 stdout；在已验证的 shaded 候选构件上，这些字节与 <code>--output</code> 负载相同。按<a href="how-to--compile-and-validate-zh.html#3-capture-json-without-changing-its-encoding">编译与校验</a>中的 UTF-8 安全步骤捕获 stdout。当 <code>--json</code> 在不带 <code>--output</code> 的情况下使用时，stdout 是 <code>dmlc.result/v1</code> 执行报告，其 <code>data</code> 是清单加上信封判别字段 <code>kind: semanticManifest</code>；在验证中去掉该判别字段后得到同一文档。同时使用 <code>--output</code> 时，报告改为描述交付：已验证报告包含 <code>data: {"kind":"semanticManifest"}</code>，并且 artifact 条目指向负载文件，而负载由文件承载。<code>--report-file</code> 写入的是执行报告，不是与清单负载逐字节相同的文件。</li>
+<li><strong>示例形态</strong>：</li>
+</ul>
+<pre><code class="language-json">{
+  "schema": "dmlc.result/v1",
+  "command": "semantic-manifest",
+  "status": "failed",
+  "exitCode": 2,
+  "data": null,
+  "diagnostics": [
+    {
+      "code": "DELIVERY_ERROR",
+      "severity": "error",
+      "message": "Permission denied while creating outputFile staging",
+      "location": null,
+      "relatedLocations": [],
+      "hints": []
+    }
+  ],
+  "artifacts": [],
+  "effects": []
+}
+</code></pre>
+<h5 id="historical-0316-build-evidence">历史 0.3.16 构建证据</h5>
+<p>将这些作为某一个 Windows x64 验证包集的历史受影响构建标识。它们不能标识每个 <code>0.3.16</code> 构件，也不是关于当前构建存在缺陷的声明。</p>
+<table>
+<thead>
+<tr>
+<th>身份</th>
+<th>历史值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>外层 CLI 源码修订</td>
+<td><code>ff34610341b0a40d971e66db3fadaac6baf8c5c6</code></td>
+</tr>
+<tr>
+<td>编译器/核心源码修订</td>
+<td><code>0a2f4f79e671b333428663a32a18a1e7818af279</code></td>
+</tr>
+<tr>
+<td>原生 <code>dmlc.exe</code> SHA-256</td>
+<td><code>3F9A20433C0725070298AACFAE4D3E33DB412717DF2170DDFAD1ACA3890C5E41</code></td>
+</tr>
+<tr>
+<td>Shaded <code>dmlc_jdbc-0.3.16.jar</code> SHA-256</td>
+<td><code>31DCEA122F20EF38E75E37E7A27EA33768DD040D8AED52E3921E30143B466F6D</code></td>
+</tr>
+<tr>
+<td>原生输入 <code>dmlc-assembly-0.3.16-native.jar</code> SHA-256</td>
+<td><code>D4A040F0E577EFA72D01883702E81C52C4F2AC5F5DDF994D9C08A1DC601C3182</code></td>
+</tr>
+</tbody></table>
+<p>在该包集受限配置文件的 Temp 探针中，原生 semantic-manifest 导出返回了上述示例诊断，退出码为 2，且 <code>artifacts</code> 和 <code>effects</code> 为空；可写目标位置矩阵和 shaded 构件用例通过。由于版本字符串 <code>0.3.16</code> 被重复使用，应用该证据前，先在支持的情况下用 <code>--version --json</code> 以及可执行文件或 JAR 的 SHA-256 标识实际使用的构件。较新的机器可读版本使用 schema <code>dmlc.version/v1</code>，并带有 <code>buildTime</code>、<code>packageKind</code>、<code>sources.cli</code> 和 <code>sources.compiler</code>；旧构建可能只打印人类可读的版本横幅。</p>
 <h3 id="connection-errors">连接错误 <a class="section-link" aria-label="本节链接" href="#connection-errors">#</a></h3>
 <h4 id="connection_not_found">CONNECTION_NOT_FOUND</h4>
 <ul>
@@ -158,7 +220,7 @@
 <li><strong>常见原因</strong>：DML 语法错误、模型验证错误、SQL 生成错误，或修饰符组合非法。例如，在同一个修饰符对象中，对同一维度同时使用 <code>+d</code> 和 <code>-d</code>/<code>-df</code>。语言规范要求对此类组合明确报错。请参阅<a href="reference--semantics.zh.html#45-modifier-composition">修饰符组合</a>和常见问题 P79。</li>
 <li><strong>建议的解决方法</strong>：修复编译错误，确认 model.dml 位于工作区文件夹内，并检查 error.details.generatedSql 中生成的 SQL。如果 <code>+d</code>/<code>-d</code>/<code>-df</code> 之间存在冲突，请改写为单一、明确的操作，不要依赖修饰符相互抵消。</li>
 <li><strong>示例</strong>：<code>Compilation failed — see details.compilationErrors</code></li>
-<li><strong>说明</strong>：在当前已验证的构建版本中，已检查的同一字段上的 <code>+d</code> 冲突不会报错。请明确指定一个求值阶段，并检查生成的 SQL。不要依赖修饰符相互抵消。</li>
+<li><strong>说明</strong>：2026-11-15 修复。此后的构建用 <code>conflicting dimension modifiers +d and -d/-df for [fields]</code> 拒绝同字段 <code>+d</code> 冲突（在 2026-11-20、2026-11-23 和 2026-11-29 构建上验证）。不同字段的组合和冗余 <code>+d</code> 仍然合法。</li>
 </ul>
 <h4 id="compile_timeout">COMPILE_TIMEOUT</h4>
 <ul>

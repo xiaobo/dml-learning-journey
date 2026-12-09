@@ -138,6 +138,8 @@ dimension: [销售明细编号, 'range(valid_from, valid_to)']
 <td>平均值</td>
 </tr>
 </tbody></table>
+<p>此表列出了已检查构建（2026-11-29）中用于原子指标的完整聚合函数集合。其他 SQL 聚合名称——例如 <code>STDDEV_SAMP</code> 或 <code>MEDIAN</code>——会以 <code>aggregation is required for atomic measures</code> 被拒绝。该诊断表示函数不在受支持集合内，而不是公式缺少聚合。请在数据集 <code>sql:</code> 或来源视图中计算此类统计值，并将结果作为列公开。</p>
+<p>整个受支持集合都有一条语义约束：<code>COUNT(DISTINCT ...)</code> <strong>不可再聚合</strong>。组合指标不能引用它，<code>{unique_customers: yoy}</code> 等时间修饰符也会被拒绝（<code>non re-aggregatable atomic measure</code>）。月度去重计数之和并不等于季度去重计数——哪些聚合可以跨粒度组合，以及如何建模去重计数报表，请参见<a href="reference--measures.zh.html#reaggregatability">可再聚合性</a>。</p>
 <p><a id="32-dml-specific-functions"></a></p>
 <h3 id="dml-specific-functions">DML 特有的函数 <a class="section-link" aria-label="本节链接" href="#dml-specific-functions">#</a></h3>
 <p>上下文列说明函数可以出现在有效指标表达式的哪些位置。Model Query SQL 仍要求通过 <code>AGG(...)</code> 聚合指标。这些函数不允许在 <code>SELECT</code> 中聚合原始列。</p>
@@ -205,6 +207,12 @@ dimension: [销售明细编号, 'range(valid_from, valid_to)']
 <td>条件去重计数</td>
 </tr>
 </tbody></table>
+<p><strong>除法遵循 SQL 方言语义</strong>（已对照 2026-11-29 构建检查）：<code>/</code> 和 <code>DIVIDE()</code> 会降级为目标方言自身的除法。在整数除法方言——MSSQL、PostgreSQL、SQLite——中，两个整数相除会<strong>截断</strong>（<code>7/2</code> → <code>3</code>），因此 <code>DIVIDE({利润}, {净销售额})</code> 这类整数指标之比可能静默折叠为 <code>0</code>。DuckDB 和 MySQL 始终按实数除法，因此同一模型会随方言而变化。<code>DIVIDE</code> 只提供除零安全（<code>num / nullif(den, 0)</code>），不改变数值类型语义。比率指标请在公式中显式转换类型——这与系统宏（<code>yoy</code> / <code>pop</code> / <code>pot</code>）内部使用的写法相同：</p>
+<pre><code class="language-yaml">margin:
+    type: measure
+    formula: 'DIVIDE({利润} * 1.0, {净销售额})'
+</code></pre>
+<p><strong>除法遵循 SQL 方言语义</strong>（2026-11-29 构建实测）：<code>/</code> 与 <code>DIVIDE()</code> 按目标方言自身的除法规则下发。在整数除法方言（MSSQL、PostgreSQL、SQLite）上，两个整数相除会<strong>截断</strong>（<code>7/2</code> → <code>3</code>），整数指标的比率如 <code>DIVIDE({利润}, {净销售额})</code> 可能静默变为 <code>0</code>；DuckDB/MySQL 则始终为实数除法，因此同一模型跨方言结果不同。<code>DIVIDE</code> 只提供除零安全（<code>num / nullif(den, 0)</code>），不改变数值类型语义。比率类指标请在公式中显式 coercion——与系统宏（<code>yoy</code>/<code>pop</code>/<code>pot</code>）内部相同的写法：<code>DIVIDE({利润} * 1.0, {净销售额})</code>。</p>
 <p><strong>条件聚合示例</strong>：</p>
 <pre><code class="language-yaml"># In .dml
 已完成订单销售额:

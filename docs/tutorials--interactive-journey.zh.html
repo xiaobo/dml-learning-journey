@@ -40,7 +40,7 @@
 <p>要通过数据库连接检查键，请展开第 10 章中的<strong>用 dmlc 检出重复键</strong>。将其中用于查找经理的查询保存为 <code>lookup.sql</code>，与下载的模型放在同一目录。只有查询能够通过其依赖关系到达 <code>地区名录</code>，验证才会检查该维度。将 <code>default</code> 替换为包含示例表的连接，然后运行以下命令：</p>
 <pre><code class="language-powershell">dmlc.exe --validate lookup.sql --model=model.dml --connection=default --json
 </code></pre>
-<p>如果该连接中的 <code>TABLE_REGION</code> 同时包含两条 North 记录，则应看到针对 <code>地区名录</code> 的 <code>DIMENSION_NOT_UNIQUE</code>。修正数据集的维度声明或源数据，然后重新运行验证。浏览器中的开关只会更改本页虚构的示例数据。验证会读取连接中的数据，检查查询通过依赖关系到达的数据集维度，并用 EXPLAIN 检查主查询，而不会执行主查询来获取结果行。</p>
+<p>如果该连接中的 <code>TABLE_REGION</code> 同时包含两条 North 记录，则应看到针对 <code>地区名录</code> 的 <code>VALIDATION_ERROR</code>。修正数据集的维度声明或源数据，然后重新运行验证。浏览器中的开关只会更改本页虚构的示例数据。验证会读取连接中的数据，检查查询通过依赖关系到达的数据集维度，并用 EXPLAIN 检查主查询，而不会执行主查询来获取结果行。</p>
 <h2 id="11-make-missing-value-behavior-explicit">11. 明确如何处理缺失值 <a class="section-link" aria-label="本节链接" href="#11-make-missing-value-behavior-explicit">#</a></h2>
 <p>在第 11 章中，从<strong>保留 NULL</strong>切换到<strong>用字面量 0 填补</strong>。1 月的结果分组保持不变。只有上一期间的值从 NULL 变为 0。</p>
 <p>查看补全后的指标公式，检查 1 月的结果有何变化。备用值会在使用该指标的地方提供一个值。它不会生成新的日历行，也不会决定历史数据缺失在业务上意味着什么。</p>

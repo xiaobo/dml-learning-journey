@@ -29,9 +29,35 @@
 <p>Bei einem zusammengesetzten Schlüssel wie <code>(Region, channel)</code> wird <code>(NULL, 'online')</code> mit <code>(NULL, 'online')</code> zusammengeführt. <code>(NULL, 'retail')</code> bleibt eine eigene Gruppe. Periodenberechnungen verwenden dieselbe Regel für Gruppierungsschlüssel ohne Zeitbezug und behalten ihre Regeln für den Zeitabgleich bei.</p>
 <p>Wenn der Bericht eine Gruppe mit eigener Bezeichnung erfordert, verwenden Sie einen expliziten Gruppierungsausdruck wie <code>coalesce(Region, 'UNKNOWN')</code>. Der Ausdruck ordnet auch alle tatsächlich vorhandenen Werte <code>'UNKNOWN'</code> derselben Gruppe zu.</p>
 <h2 id="population-fill-and-densification">Grundgesamtheit, Ersatzwerte und Vervollständigung von Zeilen <a class="section-link" aria-label="Link zum Abschnitt" href="#population-fill-and-densification">#</a></h2>
-<p>Ein Filter, der auf einer Kennzahl zur Erkennung vorhandener Gruppen basiert, kann den Bericht auf Gruppen aus einer ausgewählten Quelle beschränken. Für diese Kennzahl werden keine Ersatzwerte eingesetzt. Eine Geschäftskennzahl, die fehlende Werte zulässt, kann auch dann NULL sein, wenn ihre Gruppe in der Quelle vorhanden ist.</p>
-<p>Beim Auffüllen fehlender Zeilen wird ein Ersatzwert für die Kennzahl eingesetzt. Die Vervollständigung ergänzt fehlende Zeilen für Entitäten oder Kalenderzeiträume. Keiner der beiden Vorgänge bestimmt, ob eine Gruppe zur Grundgesamtheit einer Quelle gehört.</p>
+<p><strong>Zeilenmenge</strong> bedeutet, welche Gruppierungsschlüssel im Ergebnis erscheinen. Bei der Schlüsselvereinigung ist die Standardzeilenmenge die Vereinigung der Schlüssel, die von den unabhängigen Kennzahlenquellen erzeugt werden. Das ist eine gültige Wahl, kein Fehler: Sie erhält Gruppen, die nur Verkäufe oder nur Erstattungen haben. Aktuelle Compiler können einen informativen Hinweis zur Schlüsselvereinigung ausgeben, damit der Autor bestätigt, dass dieser Standard beabsichtigt ist. Der Hinweis ist INFO, kein Fehler; <code>--strict</code> schlägt nicht allein deshalb fehl, weil eine beabsichtigte Schlüsselvereinigung vorliegt.</p>
+<p>Verwenden Sie eine Schutzbedingung für die Zeilenmenge, wenn der Bericht stattdessen einer Quelle folgen soll. Zwei Formen haben unterschiedliche Bedeutungen:</p>
+<table>
+<thead>
+<tr>
+<th>Schutzbedingung</th>
+<th>Bedeutung</th>
+<th>Verwenden, wenn</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Genaue Präsenz</td>
+<td>Eine dedizierte nicht aufgefüllte Kennzahl wie <code>COUNT(1)</code> ist für jede reale Quellgruppe nicht null und NULL, wenn diese Quelle keine Gruppe hat</td>
+<td>Die Quellzeilenmenge exakt beibehalten, einschließlich Gruppen, deren Geschäftswert NULL ist</td>
+</tr>
+<tr>
+<td>Strengere fachliche Schutzbedingung</td>
+<td>Eine nicht aufgefüllte fachliche Kennzahl wie <code>SUM(amount)</code> wird mit <code>IS NOT NULL</code> geprüft</td>
+<td>Nur Gruppen behalten, in denen dieser Geschäftswert vorhanden ist; dadurch werden auch reale Quellgruppen entfernt, deren Kennzahlwert NULL ist</td>
+</tr>
+</tbody></table>
+<p>Eine fachliche Kennzahl der treibenden Quelle kann eine gültige strengere Schutzbedingung sein, wenn ihr Nicht-Null-Wert nur auftreten kann, wenn diese Quelle die Gruppe erzeugt hat. Zum Beispiel:</p>
+<pre><code class="language-yaml">filters:
+  "sales_amount is not null":
+</code></pre>
+<p>Das ist strenger als exakte Präsenz. Es ist angemessen, wenn der Bericht tatsächlich „Gruppen mit einem nicht leeren Verkaufsbetrag“ und nicht nur „in Verkäufen vorhandene Gruppen“ meint. Der Beweis folgt aus der Outer-Join-Semantik, nicht aus der Formel der Kennzahl: Eine innerhalb der eigenen gruppierten Unterabfrage einer Quelle berechnete Kennzahl ist in jeder Zeile NULL, die diese Quelle nicht erzeugt hat — unabhängig von ihrer Formel, einschließlich Division, bedingter Ausdrücke und Umwandlungen. Eine quellenübergreifende Kennzahl, die nur aus NULL-propagierender Arithmetik (<code>+ - * / %</code>) besteht, erfüllt die Bedingung ebenfalls, weil ihr Nicht-Null-Wert jeden Operanden — und damit jede referenzierte Quelle — als vorhanden voraussetzt.</p>
+<p>Fill, <code>coalesce</code>, Kennzahlen der Sekundärquelle, zeitverschobene oder auf eine andere Ebene umgeschlüsselte Werte, Fenster und Kombinationen, die aus NULL-Eingaben einen Nicht-Null-Wert erzeugen können (bedingte oder skalare Formen, die nach dem Join ausgewertet werden), beweisen für sich genommen keine Quellzugehörigkeit: Das Auffüllen fehlender Zeilen ist bewusst eine Wertsubstitution nach dem Join, damit fehlende Zeilen weiterhin einen Wert anzeigen. Der Compiler behält den informativen Hinweis bei, wenn er die Schutzbedingung nicht beweisen kann.</p>
+<p>Das <strong>Auffüllen</strong> fehlender Zeilen liefert einen Ersatzwert, nachdem eine Zeile vorhanden ist. Es erzeugt oder beweist keine Ergebniszeilen. <strong>Verdichtung</strong> ist der davon getrennte Vorgang, fehlende Entitäts- oder Kalenderzeilen zu erzeugen. Verwenden Sie ein begrenztes Kalender- oder Entitätenraster, wenn die fachliche Anforderung ein vollständiger Kalender oder eine vollständige Entitätenliste ist; verwenden Sie Fill nicht als Ersatz für dieses Raster.</p>
 <h2 id="build-evidence">Prüfergebnisse zu Compiler-Builds <a class="section-link" aria-label="Link zum Abschnitt" href="#build-evidence">#</a></h2>
-<p>Diese Zusicherung gilt für Compiler-Builds, die die Änderung der Gruppierung vom 19. November 2026 enthalten. Der Build vom 16. Oktober 2026 verwendete im geprüften Beispiel für einen Join über mehrere Datenbestände den üblichen Gleichheitsoperator <code>=</code>. Wenn Sie einen Bericht prüfen, der mit einem älteren Build kompiliert wurde, untersuchen Sie das generierte Prädikat und vergleichen Sie die Ergebnisse anhand eines Beispiels mit NULL im Schlüssel. Auch bei einem später geprüften Beispiel generierte der Compiler einen gewöhnlichen Gleichheitsvergleich und die strikte Kompilierung war erfolgreich. Prüfen Sie das Ergebnis mit Ihrem Compiler und Ihren Daten.</p>
+<p>Dieser Vertrag gilt für Compiler-Builds, die die Gruppierungsänderung vom 19. 2026 enthalten. Der Build vom 16. 2026 verwendete im geprüften datensatzübergreifenden Beispiel gewöhnliches <code>=</code>. Prüfen Sie bei einem mit einem älteren Build kompilierten Bericht das generierte Prädikat und vergleichen Sie die Ergebnisse anhand eines NULL-Schlüsselbeispiels.</p>
 <p>Der Abschnitt <a href="reference--semantics.de.html#34-cross-dataset-auto-join">Automatische Joins zwischen Datenbeständen in der Kernspezifikation</a> definiert die Komposition. <a href="how-to--review-model.de.html">Modellprüfung</a> listet die Prüfschritte für geänderte Abfragen auf.</p>
 </main></body></html>

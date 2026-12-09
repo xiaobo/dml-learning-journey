@@ -89,6 +89,7 @@ avg_transaction_value:
 </tr>
 </tbody></table>
 <p>Consumer Model Query SQL does not directly accept JOIN, UNION or subqueries. That restriction does not prohibit preparing supported relations in dataset SQL. Filters built into source SQL remain part of its population; they do not automatically become rules that respond to every consumer context.</p>
+<p>Key-union population is a valid default, not a defect. If a report should follow one source instead, use an explicit population guard. Exact presence such as an unfilled <code>COUNT(1)</code> preserves all real driving-source groups. An unfilled driving-source business measure with <code>IS NOT NULL</code> is stronger: it also excludes real groups whose business value is NULL. Fill and <code>coalesce</code> only supply values on rows that exist; they neither prove source membership nor create missing calendar rows. A complete calendar requires a bounded time spine.</p>
 <p>Compound and effective-date lookups do not imply a general relationship graph with arbitrary path selection or automatic many-to-many allocation. Independent measure aggregation also does not repair duplicate lookup keys or a wrong alignment contract. Follow the <a href="examples--compound-key-en.html">compound-key</a> and <a href="examples--range-lookup-en.html">effective-date</a> examples for complete models, deliberate key failures and repair. See <a href="reference--semantics.html#34-cross-dataset-auto-join">composition semantics</a> for unmatched groups and NULL keys, and <a href="reference--model-structure.html#52-dataset-definition-type-dataset">dataset SQL</a> for source ownership and derived-relation validation.</p>
 <p><a id="2-dimension-roles-and-grain"></a></p>
 <h2 id="3-dimension-roles-and-grain">3. Dimension roles and grain <a class="section-link" aria-label="Link to section" href="#3-dimension-roles-and-grain">#</a></h2>
@@ -113,6 +114,10 @@ avg_transaction_value:
 <td>Result grouping</td>
 </tr>
 <tr>
+<td>Query <code>dataset:</code> <strong>with</strong> <code>columns.dimension</code></td>
+<td>Driving population for aggregate-on-drive (finer than or equal to result grouping)</td>
+</tr>
+<tr>
 <td>Materialize <code>dimension:</code></td>
 <td>Stored grouping and key</td>
 </tr>
@@ -128,7 +133,7 @@ avg_transaction_value:
 <p><a id="3-time-context-and-dim_dt"></a></p>
 <h2 id="4-time-context-and-dim_dt">4. Time context and <code>dim_dt</code> <a class="section-link" aria-label="Link to section" href="#4-time-context-and-dim_dt">#</a></h2>
 <p><code>dim_dt</code> represents the active time field of a measure&#39;s query context. It lets a formula refer to the current time grain without naming <code>dt_date</code>, <code>dt_month</code>, or <code>dt_quarter</code> directly. Macro prerequisites still limit which grains a macro accepts.</p>
-<p>A grouped time field or a time filter can supply the context. Read strict diagnostics and inspect generated joins separately from syntax acceptance. The presence of a time comparison or key-union join does not itself imply a strict warning.</p>
+<p>A grouped time field or a time filter can supply the context. Read diagnostics and inspect generated joins separately from syntax acceptance. A time comparison or key-union join does not itself imply a strict failure; key-union reminders are informational.</p>
 <p>Declaring a standard fine time field such as <code>dt_date</code> makes supported coarser fields available through the system calendar. These virtual fields do not require duplicate physical declarations. Editor go-to-definition for a derived <code>dt_month</code> resolves to the explicit source time column.</p>
 <p>A single KPI still needs an explicit cutoff. In the <a href="examples--time-context-en.html">runnable example</a>, a February filter gives YTD margin 20% over January and February, while ordinary sibling revenue is February-only. Without time context the query fails. Grouped calendar queries can also return months with cumulative values but NULL current revenue, so select output periods deliberately. The calendar must cover the intended dates on the executing connection.</p>
 <p>The <a href="reference--semantics.html">time context specification</a> defines <code>dim_dt</code> and standard time fields. <a href="02-syntax--system_macros.dml">System macros</a> provides a reference copy of time and formula macro definitions.</p>

@@ -161,11 +161,11 @@ measures:
 <p><a id="p73"></a></p>
 <h2 id="p73--df-rollup-composites-emit-partner-only-rows--and-can-fabricate-key-values">P73. <code>-df</code> で上位集計する複合指標は、結合相手にしかない行を出力し、欠けているキーに値を補って出力することがある <a class="section-link" aria-label="この節へのリンク" href="#p73--df-rollup-composites-emit-partner-only-rows--and-can-fabricate-key-values">#</a></h2>
 <p><strong>症状</strong>: 別のデータセットから上位の粒度に集計した指標は、コンパイル時に <code>FULL OUTER JOIN</code> を使う複合指標になります。集計された結合相手にしか存在しない行も出力されます。結合相手の一時結果では、粒度を定義するフィールドのうち、持っていないものを <code>max(&lt;col&gt;)</code> で補う場合があります。その結果、対応する行がない <code>(month, store, 商品)</code> 行が <code>left = right = 商品</code> として現れることがあります。単に NULL が出るだけでなく、同じ商品同士のペアが作られます。</p>
-<p><strong>修正</strong>: 結合相手にしか存在しない行で NULL になる主指標を出力項目に残し、式をキーにしたフィルターでクエリを絞り込みます。</p>
+<p><strong>修正</strong>：行集合を明示的に決めてください。業務値が NULL の場合でも有効な主グループを残す必要があるなら、<code>COUNT(1)</code> のような補完なしの主存在確認指標を定義してフィルターします。レポートが実際に「業務値が非 NULL の主グループ」を意味するなら、その補完なし駆動業務指標を選択したままにし、式キーを使ったフィルターでクエリをガードしてください:</p>
 <pre><code class="language-yaml">filters:
     '{同時購入注文数} is not null':      # formula as key, empty value
 </code></pre>
-<p>コンパイルすると、結合し直す箇所に <code>WHERE &lt;primary&gt; IS NOT NULL</code> が生成されます。主指標に値があると確認できるため、生成される <code>FULL OUTER JOIN</code> も <code>LEFT JOIN</code> に簡略化されます。最終的な結合タイプは、複合指標のテンプレートではなく、生成された SQL で確認してください。まず前提を確認してください。有効な主グループでは、主指標が NULL になることはありません。このフィルターが有効なのは、結合相手にしか存在しない行に主指標の値がない場合に限ります。（<a href="reference--modifiers.ja.html#23-dimension-modifiers">ディメンション修飾子</a>b の補足です。）</p>
+<p>証明された補完なし駆動指標は join-back <code>WHERE &lt;primary&gt; IS NOT NULL</code> にコンパイルされ、出力される <code>FULL OUTER JOIN</code> を <code>LEFT JOIN</code> に下げることがあります。最終的な結合種別は合成テンプレートではなく出力された SQL で判断してください。業務指標形式は厳密な存在確認より強く、値が NULL の有効な主グループも除外します。Fill、<code>coalesce</code>、および単純な算術を超えるクロスソース合成は主行集合を証明しません。主ソース内で計算された指標は式の形に関係なく条件を満たします。（<a href="reference--modifiers.ja.html#23-dimension-modifiers">ディメンション修飾子</a>b を補完します。）</p>
 <p><a id="p74"></a></p>
 <h2 id="p74-two-table-datasets-on-one-physical-table--merge-quirks-and-silent--df-grain-loss">P74. 1 つの物理テーブルを使う 2 つの <code>table:</code> データセット：マージ時の挙動と、警告なしに失われる <code>-df</code> の粒度 <a class="section-link" aria-label="この節へのリンク" href="#p74-two-table-datasets-on-one-physical-table--merge-quirks-and-silent--df-grain-loss">#</a></h2>
 <p><strong>症状</strong>：<code>warn during processing [dataset B]: similar dataset(s) [A] exist, consolidate?</code>。続いて、2 つのデータセットの列構成が異なる場合は <code>skip dimension column &lt;f&gt; for measure &lt;m&gt; which does not exist in dataset &lt;A&gt;</code> が出力され、ロールアップは追加の通知なしに<strong>より粗い</strong>粒度で集計します（例：<code>pk(店舗番号, left_id)</code> ではなく <code>pk(店舗番号)</code>）。</p>
@@ -192,9 +192,9 @@ measures:
 </ul>
 <p><a id="p79"></a></p>
 <h2 id="p79-same-dimension-d-with--d---df">P79. 同じディメンションに対する <code>+d</code> と <code>-d</code> / <code>-df</code> の併用 <a class="section-link" aria-label="この節へのリンク" href="#p79-same-dimension-d-with--d---df">#</a></h2>
-<p><strong>誤った挙動</strong>：<code>{销量: {+d: 门店, -d: 门店}}</code> または <code>{销量: {+d: 门店, -df: 门店}}</code> が受理され、それぞれ単純な <code>{销量}</code> または <code>{-f: 门店}</code> に書き換えられます。</p>
+<p><strong>誤り</strong>：<code>{销量: {+d: 门店, -d: 门店}}</code> または <code>{销量: {+d: 门店, -df: 门店}}</code> — 2026-11-15 の修正以降拒否。以前のビルドは裸の <code>{销量}</code> または <code>{-f: 门店}</code> に黙って書き換えていました。</p>
 <p><strong>理由</strong>：暗黙の解釈は一意に定まりません。修飾子を相殺すると入力ミスが隠れます。<code>AVG</code> では、細かい粒度での評価と単純な参照では評価段階が異なります。出力の粒度にそのフィールドがすでに含まれる場合、<code>-df</code> ≠ <code>-f</code> です。</p>
-<p><strong>対処</strong>：意図する評価段階を 1 つ指定します。単純な参照、細かい粒度を明示した参照とその外側での集計、または除外用の修飾子を使います。対象フィールドが異なる場合は、引き続き修飾子を併用できます。今回確認したビルドは、検証した競合を診断メッセージなしで受理し、外側で合計する前に地域別の合計値を繰り返し出力します。これは、競合を拒否するという要件に違反します。<a href="reference--semantics.ja.html#45-modifier-composition">修飾子の組み合わせ</a>を参照してください。</p>
+<p><strong>修正</strong>：意図した1つの評価ステージを表現してください。裸の参照、外部集計を伴う明示的な細粒度参照、または除去修飾子を使用します。異なるフィールドは引き続き共存できます。コンパイラは現在これらの競合を <code>conflicting dimension modifiers +d and -d/-df for [fields]</code> で拒否します（2026-11-20、2026-11-23、2026-11-29 のビルドで検証済み）。<a href="reference--semantics.ja.html#45-modifier-composition">修飾子合成</a>を参照してください。</p>
 <p><a id="p80"></a></p>
 <h2 id="p80--f---df-drops-a-non-grain-query-filter-from-the-report-row-set">P80. <code>-f</code> / <code>-df</code> により、出力の粒度に含まれないフィールドのクエリフィルターがレポート行に適用されなくなる <a class="section-link" aria-label="この節へのリンク" href="#p80--f---df-drops-a-non-grain-query-filter-from-the-report-row-set">#</a></h2>
 <p><strong>誤った挙動</strong>：クエリフィルターが <code>{店舗番号}=1</code> で、指標が <code>{-f: 店舗番号}</code> を使い、<code>店舗番号</code> が出力の粒度に含まれない場合、フィルターが通知なしに省略され、フィルターが適用されていない側の FOJ の対応行が出力されます。</p>

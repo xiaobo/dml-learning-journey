@@ -126,6 +126,7 @@ GROUP BY dt_month, 商品番号
         純売上高: "{純売上高}"
 </code></pre>
 <p>グループ化しないクエリにはクエリディメンションがありません。指標が許容する場合は、総計のコンテキストで結果を返します。</p>
+<p>クエリが <code>dataset:</code><strong>と</strong><code>columns.dimension</code> を同時に指定する場合、そのデータセットは明細結果ではなく、結果粒度がクエリディメンションである集計の<strong>駆動母集団</strong>です。データセットの識別粒度はそのクエリディメンションと同じかそれより細かくなければなりません。<a href="explanation--aggregate-on-drive.ja.html">Aggregate-on-drive</a>を参照してください。</p>
 <p>互換性のある指標が異なるデータセットに由来する場合、コンパイラは各指標を個別にクエリの粒度まで集計し、その後、共通のディメンションフィールドを使って結果を結合します。これにより、明細行を先に結合した場合に起こりがちな、集計への重複計上を防ぎます。データセットディメンションは引き続き有効である必要があり、<code>pk(...)</code> の各ルックアップに一致する行は最大 1 行でなければなりません。</p>
 <p>クエリディメンションのフィールドには、<strong>ディメンションとしての指標</strong>も使えます。これは、指標の結果をクエリディメンションのフィールドとして使うもので、多くの場合は <code>{name: {+d: dim}}</code> でバインドします。このフィールドの役割は引き続きクエリディメンションであり、データセットの <code>dimension:</code> によるソース行の識別には使いません。定義方法の規則については、<a href="explanation--measure-as-dimension.ja.html">ディメンションとしての指標</a>を参照してください。</p>
 <h2 id="6-evaluation-dimension-one-measure-reference">6. 個々の指標参照の評価ディメンション <a class="section-link" aria-label="この節へのリンク" href="#6-evaluation-dimension-one-measure-reference">#</a></h2>
@@ -200,7 +201,7 @@ GROUP BY dt_month, 商品番号
 <li>時間修飾子に必要な有効な時間フィールドがある。</li>
 </ul>
 <p>コンパイル時には実データに接続しないため、データセットのディメンションの値が一意であることは確認できません。</p>
-<p>現在の状態を裏付ける検証結果がない場合や、既存の結果が古くなっている場合は、<code>validateOnly</code> を実行します。コンパイル済みクエリに対して生成されたデータセットキーのチェックを、選択した接続で実行します。また、<code>EXPLAIN</code> を使って、データベースがメインクエリを受け付け、実行計画を作成できるかどうかを確認します。結果行を取得するためにメインクエリを実行することはありません。</p>
+<p>現在の状態を裏付ける検証結果がない場合や、既存の結果が古くなっている場合は、<code>validate</code> を実行します。コンパイル済みクエリに対して生成されたデータセットキーのチェックを、選択した接続で実行します。また、<code>EXPLAIN</code> を使って、データベースがメインクエリを受け付け、実行計画を作成できるかどうかを確認します。結果行を取得するためにメインクエリを実行することはありません。</p>
 <p>検証結果が有効なのは、検証時に確認したモデルとクエリの取り決め、接続、データソースの状態に対してです。関連するモデルの変更、データソースの更新、キーの規則の変更、接続の変更のいずれかがあると、その検証結果は現在の状態を裏付けるものではなくなります。</p>
 <p>検証で <code>VALIDATION_ERROR</code> が報告された場合は、データソースのキー、データセットのディメンション、重複する範囲、またはソースデータを修正します。検証クエリを実行できない場合や、結果の形式が不正な場合は、<code>EXECUTION_ERROR</code> として別に対処します。このエラーはキーの重複を示すものではありません。</p>
 <p>検証では、業務上の正しさも、信頼できるレポートとの一致も証明できません。既存のクエリを移行する際は、同じフィルター、時間範囲、クエリのディメンションを使って両方の結果を比較してください。</p>
@@ -209,6 +210,7 @@ GROUP BY dt_month, 商品番号
 <h2 id="related-references">関連資料 <a class="section-link" aria-label="この節へのリンク" href="#related-references">#</a></h2>
 <ul>
 <li>概要：<a href="explanation--core-concepts.ja.html">DML、DMX、Model Query</a></li>
+<li>細かい駆動 + 粗い GROUPBY：<a href="explanation--aggregate-on-drive.ja.html">Aggregate-on-drive</a></li>
 <li>指標をディメンションとして使用する方法：<a href="explanation--measure-as-dimension.ja.html">ディメンションとしての指標</a></li>
 <li>言語仕様で定めるセマンティクス：<a href="reference--semantics.ja.html">DML の評価セマンティクス</a></li>
 <li>指標と許可されるディメンション：<a href="reference--measures.ja.html">指標の宣言</a></li>

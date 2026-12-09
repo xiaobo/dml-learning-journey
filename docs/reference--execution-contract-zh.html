@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>生成 SQL 的执行契约 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="本页说明编译产物是什么、各方言的产物形态差异，以及外部执行器必须满足的条件。把生成的 SQL 嵌入 BI 工具、调度器或 JDBC/DBAPI 集成前请先阅读。下列形态用 dmlc 0.3.16（构建时间 2026-11-29）对同一条聚合查询按各方言 strict 编译测得；依赖这些结论前请用你自己的构建复核。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract-zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="生成 SQL 的执行契约 · DML"><meta property="og:description" content="本页说明编译产物是什么、各方言的产物形态差异，以及外部执行器必须满足的条件。把生成的 SQL 嵌入 BI 工具、调度器或 JDBC/DBAPI 集成前请先阅读。下列形态用 dmlc 0.3.16（构建时间 2026-11-29）对同一条聚合查询按各方言 strict 编译测得；依赖这些结论前请用你自己的构建复核。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract-zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--execution-contract.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--execution-contract.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--execution-contract.html">English</a></header><main><h1 id="生成-sql-的执行契约">生成 SQL 的执行契约</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#1-产物不一定是单条语句">1. 产物不一定是单条语句</a></li><li><a href="#2-外部执行器必须满足的条件">2. 外部执行器必须满足的条件</a></li><li><a href="#3-系统日历是运行时依赖">3. 系统日历是运行时依赖</a></li><li><a href="#4-捕获机器可读输出">4. 捕获机器可读输出</a></li><li><a href="#5-校验覆盖范围因方言而异">5. 校验覆盖范围因方言而异</a></li></ul></details>
+<p>本页说明编译产物是什么、各方言的产物形态差异，以及外部执行器必须满足的条件。把生成的 SQL 嵌入 BI 工具、调度器或 JDBC/DBAPI 集成前请先阅读。下列形态用 dmlc 0.3.16（构建时间 2026-11-29）对同一条聚合查询按各方言 strict 编译测得；依赖这些结论前请用你自己的构建复核。</p>
+<p><a id="artifact-shape"></a></p>
+<h2 id="1-产物不一定是单条语句">1. 产物不一定是单条语句 <a class="section-link" aria-label="本节链接" href="#1-产物不一定是单条语句">#</a></h2>
+<p><code>--compile</code> 按目标方言生成 SQL 文本。根据方言和查询不同，产物可以是带公用表表达式（CTE）的单条 <code>SELECT</code>，也可以是一组有序的语句：先创建临时关系，最后才是查询结果的 <code>SELECT</code>。</p>
+<table>
+<thead>
+<tr>
+<th>方言</th>
+<th>实测产物形态</th>
+<th>单语句？</th>
+<th>临时对象</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>duckdb</code></td>
+<td>一条带 CTE 的 <code>SELECT</code></td>
+<td>是</td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>mysql</code></td>
+<td>一条带 CTE 的 <code>SELECT</code></td>
+<td>是</td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>sqlite</code></td>
+<td>一条带 CTE 的 <code>SELECT</code></td>
+<td>是</td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>postgres</code></td>
+<td>若干 <code>drop table if exists pg_temp....</code> + <code>create temporary table ... as</code> 语句对，然后才是最终 <code>SELECT</code></td>
+<td>否</td>
+<td><code>pg_temp</code> 临时表</td>
+</tr>
+<tr>
+<td><code>mssql</code></td>
+<td>创建带唯一聚集索引的 <code>#temp</code> 临时表，然后才是最终 <code>SELECT</code></td>
+<td>否</td>
+<td><code>#temp</code> 临时表</td>
+</tr>
+</tbody></table>
+<p>更复杂的查询在任何方言下都可能增加中间关系。不要假定固定的语句数量——以你实际编译出的产物为准。</p>
+<p><a id="external-execution"></a></p>
+<h2 id="2-外部执行器必须满足的条件">2. 外部执行器必须满足的条件 <a class="section-link" aria-label="本节链接" href="#2-外部执行器必须满足的条件">#</a></h2>
+<p>用 <code>dmlc -q</code> 执行查询时，运行时替你处理方言形态。直接消费产物的外部执行器则必须自己保证：</p>
+<ol>
+<li><strong>在同一个会话中按顺序执行全部语句。</strong> 临时表在同一数据库会话内创建并被读取。按分号拆开后用不同连接执行、或打乱顺序，都会丢失临时关系。</li>
+<li><strong>保持会话直到最终 <code>SELECT</code> 完成。</strong> <code>pg_temp</code> 和 <code>#temp</code> 对象在会话结束时自动删除。</li>
+<li><strong>提供被引用的永久关系。</strong> 产物引用物理源表和<a href="reference--model-structure.zh.html#system-calendar">系统日历</a>，但不会创建它们。见下文章日历一节。</li>
+<li><strong>使用权限足够的账号。</strong> 临时表形态要求创建临时对象的权限；校验和执行还可能要求日历已存在。权限模型以你的数据库为准。</li>
+</ol>
+<p>如果消费方工具只接受单条 <code>SELECT</code>——很多 BI 工具如此——多语句产物无法直接粘贴进去。此时用 <code>--embed</code> 编译出可嵌套为子查询的形态，并在目标数据库上验证结果后再用于生产。</p>
+<p><a id="calendar-dependency"></a></p>
+<h2 id="3-系统日历是运行时依赖">3. 系统日历是运行时依赖 <a class="section-link" aria-label="本节链接" href="#3-系统日历是运行时依赖">#</a></h2>
+<p>使用了时间选项或时间修饰符的产物会引用 <code>DML_CALENDAR</code> 表，但产物从不包含它的建表语句。单语句和多语句形态都是如此，<code>--embed</code> 输出也一样。执行 SQL 之前，日历必须已存在于目标 schema。初始化方式、固定的 2016–2036 覆盖范围、以及如何用特权账号预置，见<a href="reference--model-structure.zh.html#system-calendar">系统日历</a>。</p>
+<p><a id="output-capture"></a></p>
+<h2 id="4-捕获机器可读输出">4. 捕获机器可读输出 <a class="section-link" aria-label="本节链接" href="#4-捕获机器可读输出">#</a></h2>
+<p>用 <code>--output</code> 把结果和报告写入文件，编码由编译器控制。某些平台上用 shell 重定向 stdout 是有损的：</p>
+<ul>
+<li><strong>Windows PowerShell 5.1</strong> 用 <code>&gt;</code> 或 <code>Out-File</code> 写原生命令输出时默认使用 UTF-16LE——即使 JSON 全是 ASCII 也一样。期望 UTF-8 的解析器随后会失败或误读。这是 shell 的行为，不是编译器的编码选择。</li>
+<li>查询结果优先用 <code>--output=result.json --overwrite</code>。</li>
+<li>如果必须捕获 stdout，用 <code>cmd.exe</code> 重定向，或者启动进程并显式按 UTF-8 解码 stdout。<a href="how-to--compile-and-validate-zh.html">编译与校验</a>中的 Node.js 捕获脚本给出了两种做法。</li>
+</ul>
+<p><a id="validation-coverage"></a></p>
+<h2 id="5-校验覆盖范围因方言而异">5. 校验覆盖范围因方言而异 <a class="section-link" aria-label="本节链接" href="#5-校验覆盖范围因方言而异">#</a></h2>
+<p><code>--validate</code> 对照线上数据检查声明的数据集键，并用 <code>EXPLAIN</code> 探测查询。覆盖范围和失败形态因方言和构建而异；编译成功绝不意味着已通过线上校验。以校验报告中的 <code>checkedDatasets</code> 为实际检查范围，未检查项按未知对待，依赖结果前在目标数据库上验证生成的 SQL。按症状排查见<a href="reference--troubleshooting--README.zh.html">排查索引</a>。</p>
+<p>在 2026-11-29 构建上实测。SQL Server 行已对 Docker 中的 SQL Server 2022 做了线上验证（数据满足声明的数据集键）：</p>
+<table>
+<thead>
+<tr>
+<th>方言</th>
+<th>数据集键检查</th>
+<th>查询计划探测</th>
+<th><code>-q</code> 前的 <code>--with-validation</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DuckDB</td>
+<td>有</td>
+<td>有</td>
+<td>完整覆盖</td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td>有——线上实测：<code>checkedDatasets</code> 列出带键数据集</td>
+<td><code>unsupported_dialect:mssql</code>——该阶段报告 <code>not_checked</code></td>
+<td>实际不可用：探测不完整会导致校验失败并阻断执行</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>无法测量——见下方驱动说明</td>
+<td>无法测量</td>
+<td>无法测量</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>无法测量——见下方驱动说明</td>
+<td>无法测量</td>
+<td>无法测量</td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td>无——<code>unsupported_dialect:sqlite</code></td>
+<td>无</td>
+<td>无覆盖</td>
+</tr>
+</tbody></table>
+<p>同一构建上的 SQL Server 线上执行还补充两条正确性事实：</p>
+<ul>
+<li>普通聚合查询编译为单语句，<code>-q</code> 返回正确行。</li>
+<li>比较/累计型时间修饰符查询编译为多语句 <code>#temp</code> 脚本，对其执行 <code>-q</code> 返回成功但<strong>零行</strong>——是静默的错误空结果，而非报错。在 SQL Server 上，绝不要把时间修饰符查询的零行 <code>-q</code> 结果当作无数据；改用 <code>--embed</code> 单语句执行路径，或对照产物的直接执行核对行数。</li>
+</ul>
+<p>PostgreSQL 与 MySQL 两行仅为编译期测量。安装版编译器在连接时拒绝官方 PostgreSQL 和 MySQL JDBC 驱动（<code>No JDBC driver accepts the target URL</code>；多个驱动版本均失败，而 <code>mssql-jdbc</code> 可加载），因此该构建上两种方言都无法建立任何线上校验或执行覆盖。编译产物不需要连接；其形态仍因方言而异——比较型修饰符产物在 PostgreSQL 下是多语句 <code>CREATE TEMPORARY TABLE</code> 脚本，在 MySQL 下则是单条 <code>WITH</code> 语句。</p>
+<p>同一契约还有两条产物可移植性说明：</p>
+<ul>
+<li>编译产物是规范方言形态，不一定是引擎能原样执行的文本。SQLite 产物可能包含 <code>FULL OUTER JOIN</code> 和 <code>IS NOT DISTINCT FROM</code>，SQLite 会原样拒绝；<code>-q</code> 执行路径会改写它们。直接执行产物应当作验证步骤，而非理所当然。</li>
+<li>在实测构建上，SQL Server 的执行、校验和 <code>-s</code> 还要求 <code>CREATE PROCEDURE</code> 权限——只读账号无法使用它们。</li>
+</ul>
+</main></body></html>

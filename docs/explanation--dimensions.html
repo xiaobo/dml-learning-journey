@@ -122,6 +122,7 @@ GROUP BY dt_month, product_id
         net_sales: "{net_sales}"
 </code></pre>
 <p>A query without grouping has no query dimension and returns a grand-total context when its measures permit one.</p>
+<p>When the query also names <code>dataset:</code> <strong>and</strong> <code>columns.dimension</code>, the dataset is not a detail result — it is the <strong>driving population</strong> for an aggregate whose result grain is the query dimension. The dataset identity must be same or finer than that query dimension. See <a href="explanation--aggregate-on-drive.html">Aggregate-on-drive</a>.</p>
 <p>When compatible measures come from different datasets, the compiler aggregates each measure independently to the query grain and then combines the results using shared dimension fields. This avoids the usual aggregate fan-out caused by joining detail rows first. It does not remove the need for valid dataset dimensions or unique <code>pk(...)</code> lookups.</p>
 <p>A query-dimension field may also be a <strong>measure-as-dimension</strong>: a measure result used as a query-dimension field (often bound with <code>{name: {+d: dim}}</code>). That is still a query-dimension role, not dataset <code>dimension:</code> identity. Authoring contract: <a href="explanation--measure-as-dimension.html">Measure-as-dimension</a>.</p>
 <h2 id="6-evaluation-dimension-one-measure-reference">6. Evaluation dimension: one measure reference <a class="section-link" aria-label="Link to section" href="#6-evaluation-dimension-one-measure-reference">#</a></h2>
@@ -196,7 +197,7 @@ GROUP BY dt_month, product_id
 <li>time modifiers have the required active time field.</li>
 </ul>
 <p>Compilation does not connect to live data and cannot prove dataset dimension uniqueness.</p>
-<p>Run <code>validateOnly</code> when current evidence is missing or stale. For the compiled query, it runs the generated dataset-key checks on the selected connection and checks database acceptance and planning of the main query through <code>EXPLAIN</code>; it does not execute the main result rows.</p>
+<p>Run <code>validate</code> when current evidence is missing or stale. For the compiled query, it runs the generated dataset-key checks on the selected connection and checks database acceptance and planning of the main query through <code>EXPLAIN</code>; it does not execute the main result rows.</p>
 <p>Validation evidence covers the model and query contract, connection, and source state observed at validation time. A relevant model change, source refresh, key-policy change, or connection change makes that evidence stale.</p>
 <p>If validation reports <code>VALIDATION_ERROR</code>, fix the source key, dataset dimension, overlapping ranges, or source data. If a validation query cannot execute or returns a malformed result, handle <code>EXECUTION_ERROR</code> separately; it is not evidence of duplicate keys.</p>
 <p>Validation proves neither business correctness nor parity with a trusted report. When migrating an existing query, compare both results on the same filters, time window, and query dimension.</p>
@@ -205,6 +206,7 @@ GROUP BY dt_month, product_id
 <h2 id="related-references">Related references <a class="section-link" aria-label="Link to section" href="#related-references">#</a></h2>
 <ul>
 <li>Quick orientation: <a href="explanation--core-concepts.html">DML, DMX, and Model Query</a></li>
+<li>Finer drive + coarser GROUP BY: <a href="explanation--aggregate-on-drive.html">Aggregate-on-drive</a></li>
 <li>Measure-as-dimension: <a href="explanation--measure-as-dimension.html">Measure-as-dimension</a></li>
 <li>Normative language semantics: <a href="reference--semantics.html">DML evaluation semantics</a></li>
 <li>Measures and allowed dimensions: <a href="reference--measures.html">Measure declarations</a></li>

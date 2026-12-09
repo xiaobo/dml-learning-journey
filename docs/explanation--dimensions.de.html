@@ -126,6 +126,7 @@ GROUP BY dt_month, Produktnummer
         Nettoumsatz: "{Nettoumsatz}"
 </code></pre>
 <p>Eine Abfrage ohne Gruppierung hat keine Abfragedimension. Wenn ihre Kennzahlen es zulassen, liefert sie ein Ergebnis im Gesamtsummenkontext.</p>
+<p>Wenn die Abfrage zusätzlich <code>dataset:</code><strong>und</strong><code>columns.dimension</code> benennt, ist der Datensatz kein Detailergebnis — er ist die <strong>treibende Grundgesamtheit</strong> für ein Aggregat, dessen Ergebnisgranularität die Abfragedimension ist. Die Datensatz-Identität muss gleich oder feiner als diese Abfragedimension sein. Siehe <a href="explanation--aggregate-on-drive.de.html">Aggregate-on-drive</a>.</p>
 <p>Wenn kompatible Kennzahlen aus unterschiedlichen Datensätzen stammen, aggregiert der Compiler jede Kennzahl separat auf die Granularität der Abfrage und führt die Ergebnisse anschließend anhand gemeinsamer Dimensionsfelder zusammen. So vermeidet er die typische Vervielfachung von Beiträgen zu Aggregaten, die entsteht, wenn Detailzeilen zuerst verknüpft werden. Gültige Datensatzdimensionen und eindeutige Nachschlagevorgänge mit <code>pk(...)</code> sind weiterhin erforderlich.</p>
 <p>Ein Feld der Abfragedimension kann auch eine <strong>Kennzahl als Dimension</strong> sein. Dabei dient das Ergebnis einer Kennzahl als Feld der Abfragedimension und wird häufig mit <code>{name: {+d: dim}}</code> gebunden. Das Feld behält die Rolle einer Abfragedimension und legt die Identität der Quellzeilen über <code>dimension:</code> nicht fest. Die Regeln für die Definition finden Sie unter <a href="explanation--measure-as-dimension.de.html">Kennzahl als Dimension</a>.</p>
 <h2 id="6-evaluation-dimension-one-measure-reference">6. Auswertungsdimension einer einzelnen Kennzahlreferenz <a class="section-link" aria-label="Link zum Abschnitt" href="#6-evaluation-dimension-one-measure-reference">#</a></h2>
@@ -200,7 +201,7 @@ GROUP BY dt_month, Produktnummer
 <li>Für Zeitmodifikatoren ist das erforderliche aktive Zeitfeld vorhanden.</li>
 </ul>
 <p>Bei der Kompilierung wird keine Verbindung zu den aktuellen Daten hergestellt. Daher lässt sich dabei nicht nachweisen, dass die Datensatzdimension eindeutige Werte hat.</p>
-<p>Führen Sie <code>validateOnly</code> aus, wenn kein aktueller Validierungsnachweis vorliegt oder der vorhandene veraltet ist. Für die kompilierte Abfrage führt die Option die generierten Prüfungen der Datensatzschlüssel über die ausgewählte Verbindung aus. Mit <code>EXPLAIN</code> prüft sie, ob die Datenbank die Hauptabfrage akzeptiert und einen Ausführungsplan dafür erstellt. Die Hauptabfrage wird dabei nicht zur Ermittlung ihrer Ergebniszeilen ausgeführt.</p>
+<p>Führen Sie <code>validate</code> aus, wenn kein aktueller Validierungsnachweis vorliegt oder der vorhandene veraltet ist. Für die kompilierte Abfrage führt die Option die generierten Prüfungen der Datensatzschlüssel über die ausgewählte Verbindung aus. Mit <code>EXPLAIN</code> prüft sie, ob die Datenbank die Hauptabfrage akzeptiert und einen Ausführungsplan dafür erstellt. Die Hauptabfrage wird dabei nicht zur Ermittlung ihrer Ergebniszeilen ausgeführt.</p>
 <p>Der Validierungsnachweis gilt für die Modell- und Abfragevorgaben, die Verbindung und den Zustand der Quelle zum Zeitpunkt der Validierung. Eine relevante Modelländerung, eine Aktualisierung der Quelle oder eine Änderung der Schlüsselregeln oder der Verbindung macht den Nachweis ungültig.</p>
 <p>Wenn die Validierung <code>VALIDATION_ERROR</code> meldet, korrigieren Sie den Schlüssel der Quelle, die Datensatzdimension, die sich überschneidenden Bereiche oder die Quelldaten. Kann eine Validierungsabfrage nicht ausgeführt werden oder liefert sie ein fehlerhaft aufgebautes Ergebnis, behandeln Sie <code>EXECUTION_ERROR</code> separat. Diese Meldung weist keine doppelten Schlüssel nach.</p>
 <p>Die Validierung weist weder die fachliche Korrektheit noch die Übereinstimmung mit einem vertrauenswürdigen Bericht nach. Wenn Sie eine bestehende Abfrage migrieren, vergleichen Sie beide Ergebnisse mit denselben Filtern, demselben Zeitfenster und derselben Abfragedimension.</p>
@@ -209,6 +210,7 @@ GROUP BY dt_month, Produktnummer
 <h2 id="related-references">Weiterführende Dokumentation <a class="section-link" aria-label="Link zum Abschnitt" href="#related-references">#</a></h2>
 <ul>
 <li>Kurzer Überblick über <a href="explanation--core-concepts.de.html">DML, DMX und Model Query</a></li>
+<li>Feinere Treibermenge + gröberes GROUPBY: <a href="explanation--aggregate-on-drive.de.html">Aggregate-on-drive</a></li>
 <li>Kennzahl als Dimension: <a href="explanation--measure-as-dimension.de.html">Kennzahl als Dimension</a></li>
 <li>Verbindliche Sprachsemantik: <a href="reference--semantics.de.html">Auswertungssemantik von DML</a></li>
 <li>Kennzahlen und zulässige Dimensionen: <a href="reference--measures.de.html">Kennzahldeklarationen</a></li>

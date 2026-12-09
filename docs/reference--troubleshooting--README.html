@@ -101,7 +101,7 @@
 </tr>
 <tr>
 <td>Extra rows (or fake <code>left = right</code> rows) from a rollup composite</td>
-<td>Cross-dataset <code>-df</code> emits <code>FULL OUTER JOIN</code>; guard with <code>'{primary_measure} is not null':</code></td>
+<td>Cross-dataset <code>-df</code> uses key-union / <code>FULL OUTER</code> semantics; use exact driving presence, or a deliberately stronger unfilled driving business measure <code>'{primary_measure} is not null':</code></td>
 <td><a href="reference--troubleshooting--grain-and-joins.html#p73">P73</a></td>
 </tr>
 <tr>
@@ -258,7 +258,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--tooling.html#p34">P34</a></td>
-<td>Not running validateOnly before trusted use</td>
+<td>Not running validate before trusted use</td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--tooling.html#p35">P35</a></td>
@@ -302,7 +302,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--queries.html#p45">P45</a></td>
-<td>Measure in a detail query</td>
+<td>Measure in a detail query (vs aggregate-on-drive)</td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--queries.html#p46">P46</a></td>

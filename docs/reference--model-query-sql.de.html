@@ -47,7 +47,7 @@
 <td><code>FROM 渠道表现模型</code></td>
 </tr>
 </tbody></table>
-<p>So wirkt sich <code>--model=</code> bei Abfragen, beim Kompilieren und bei reiner Validierung auf die Auflösung dieses Namens aus.</p>
+<p>Wie <code>--model=</code> mit diesem Namen interagiert (query / compile / validate):</p>
 <table>
 <thead>
 <tr>
@@ -131,7 +131,7 @@ FROM acme.Claim
 </tr>
 </tbody></table>
 <p>Diese Einschränkungen für Abfragen auf dem Modell schließen den Einsatz von SQL in anderen Teilen von DML nicht aus. Im Datensatzfeld <code>sql:</code> können Sie unterstützte Joins, Vereinigungen und Unterabfragen vorbereiten. Referenzieren Sie deklarierte Datensätze als <code>{DATASET}</code> und beachten Sie die Zuständigkeit für physische Tabellen. Die Relation muss einen explizit definierten, korrekten Schlüssel haben. Die <a href="reference--model-structure.de.html#52-dataset-definition-type-dataset">Datensatzreferenz</a> beschreibt, wie die abgeleiteten Relationen validiert werden, die der Prüfung unterliegen. In den SQL-Code eingebaute Filter bestimmen weiterhin mit, welche Zeilen zum Datensatz gehören. Wenn Sie SQL in das Modell verlagern, passen sich die Regeln dadurch nicht automatisch alle an den jeweiligen Abfragekontext an. Siehe <a href="reference--model-structure.de.html#52-dataset-definition-type-dataset">Datensatzdefinitionen</a>.</p>
-<p>Fensterfunktionen (<code>OVER()</code>) sind in Modellabfragen mit SQL <strong>zulässig</strong>. Der Compiler übernimmt sie unverändert in den generierten SQL-Code. Verwenden Sie für häufige Anwendungsfälle vorzugsweise die Funktionsmakros aus <a href="02-syntax--system_macros.dml"><code>system_macros.dml</code></a> (<code>rank</code>, <code>rank_asc</code>, <code>pot</code>, <code>grand</code>). Siehe <a href="reference--modifiers.de.html#22-function-modifiers">Funktionsmodifikatoren</a>. Wo <code>OVER</code> in einem <code>.dml</code>-Modell steht (<strong>Platzierung von Fensterfunktionen</strong>), ist unter <a href="explanation--window-placement.de.html">Platzierung von Fensterfunktionen</a> beschrieben.</p>
+<p>Inline-Fensterfunktionen (<code>OVER()</code>) in einer Model-Query-<code>SELECT</code>-Liste sind im geprüften Build (2026-11-29) <strong>keine unterstützte Platzierung</strong>: Formen mit einfachen Spalten werden von der Gruppierungsdiagnose abgelehnt, und Formen mit geschweiften Verweisen wie <code>rank() over (partition by {dimension: dt_month} ...)</code> können ohne Diagnose beim Kompilieren fehlschlagen. Schreiben Sie das Fenster stattdessen in das Modell — als Detailfenster in einer berechneten Spalte oder als Post-Aggregationsfenster in einer Kennzahlenformel — und verweisen Sie in der Abfrage auf diese Kennzahl. Für häufige Muster bevorzugen Sie fn-Makros aus <a href="02-syntax--system_macros.dml"><code>system_macros.dml</code></a> (<code>rank</code>, <code>rank_asc</code>, <code>pot</code>, <code>grand</code>) — siehe <a href="reference--modifiers.de.html#22-function-modifiers">Funktionsmodifikatoren</a>. Die unterstützten Platzierungen beschreibt <a href="explanation--window-placement.de.html">Fensterplatzierung</a>.</p>
 <p><a id="32-select-rules"></a></p>
 <h3 id="select-rules">Regeln für SELECT <a class="section-link" aria-label="Link zum Abschnitt" href="#select-rules">#</a></h3>
 <ul>
@@ -293,7 +293,7 @@ HAVING AGG(Umsatz) &lt; AGG(Umsatz, 'pp')
 <td><code>SELECT AGG(Umsatz, '+f', Region = 'North') FROM MODEL</code></td>
 </tr>
 </tbody></table>
-<p>Die Syntax für Zeitvergleiche kann im geprüften Build strenge Diagnosemeldungen zu Joins auslösen, die auf der Vereinigung der Schlüssel beruhen. Die Beispiele zeigen mögliche Abfrageformen. Vor der Ausführung die Diagnosemeldungen lesen und die generierten Joins prüfen.</p>
+<p>Zeitvergleichssyntax kann unabhängige Quellen mit Schlüsselvereinigungssemantik kombinieren. Ein aktueller Compiler-Hinweis zu diesem Standard ist informativ und für sich genommen kein Strict-Fehler. Diese Beispiele zeigen Abfrageformen. Lesen Sie die Diagnosen und prüfen Sie die ausgegebenen Joins vor der Ausführung.</p>
 <p><a id="311-aggregation-lookup-table"></a></p>
 <h3 id="aggregation-lookup-table">Übersicht der Aggregationssyntax <a class="section-link" aria-label="Link zum Abschnitt" href="#aggregation-lookup-table">#</a></h3>
 <p>In Model Query SQL (<code>FROM MODEL</code>) müssen alle Aggregationen über <strong>Kennzahlen</strong> erfolgen, die in <code>model.dml</code> oder in Inline-Blöcken der Form <code>/** dml ... **/</code> definiert sind (<a href="#312-inline-measures--dml--">Inline-Kennzahlen</a>). Aggregationen direkt auf Rohspalten werden abgelehnt.</p>

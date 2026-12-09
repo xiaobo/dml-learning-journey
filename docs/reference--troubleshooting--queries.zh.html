@@ -48,7 +48,7 @@
 <h2 id="category-dml-model-design">类别：DML 模型设计 <a class="section-link" aria-label="本节链接" href="#category-dml-model-design">#</a></h2>
 <p><a id="p45"></a></p>
 <h2 id="p45-measure-in-a-detail-query">P45. 在明细查询中使用指标 <a class="section-link" aria-label="本节链接" href="#p45-measure-in-a-detail-query">#</a></h2>
-<p><strong>错误</strong>：在选择指标 <code>total_cost:</code> 的查询中指定 <code>dataset: DATASET_PRODUCTS</code>。<strong>修正</strong>：删除 <code>dataset:</code> 以使用聚合模式，或从明细查询中移除该指标。</p>
+<p><strong>错误</strong>：查询选择了 <code>total_cost:</code> 等普通聚合指标却只写 <code>dataset: DATASET_PRODUCTS</code>（无 <code>columns.dimension</code>）。<strong>修复</strong>：普通聚合报表去掉 <code>dataset:</code> 并设置 <code>columns.dimension</code>。需要更细驱动行集配更粗结果粒度时两者都保留（<code>aggregate-on-drive</code>）——见 <a href="explanation--aggregate-on-drive.zh.html">Aggregate-on-drive</a>。无 <code>columns.dimension</code> 的明细查询保持行保留语义，不会变成静默聚合。</p>
 <p><a id="p46"></a></p>
 <h2 id="p46-bare-column-name-in-aggregate-query">P46. 在聚合查询中使用未限定的列名 <a class="section-link" aria-label="本节链接" href="#p46-bare-column-name-in-aggregate-query">#</a></h2>
 <p><strong>错误</strong>：列属于 <code>DATASET_PRODUCTS</code> 时，直接写 <code>商品编号:</code> 而未指定 <code>dataset:</code>。<strong>修正</strong>：<code>商品编号: "{DATASET_PRODUCTS}.商品编号"</code>。</p>

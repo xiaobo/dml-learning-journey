@@ -40,7 +40,7 @@
 <p>データベース接続先のキーを検査するには、第 10 章の<strong>dmlc で重複キーを検出</strong>を展開します。そこにあるマネージャーを検索するクエリを、ダウンロードしたモデルと同じディレクトリに <code>lookup.sql</code> という名前で保存します。ディメンションが検査されるには、クエリが <code>地域一覧</code> に到達する必要があります。<code>default</code> をサンプルテーブルがある接続に置き換え、次のコマンドを実行します。</p>
 <pre><code class="language-powershell">dmlc.exe --validate lookup.sql --model=model.dml --connection=default --json
 </code></pre>
-<p>その接続先の <code>TABLE_REGION</code> に North のエントリが両方含まれている場合、<code>地域一覧</code> に対して <code>DIMENSION_NOT_UNIQUE</code> が返るはずです。データセットのディメンション宣言またはソースデータを修正し、検証を再実行します。ブラウザーの切り替えで変わるのは、このページ用に作成されたサンプルデータだけです。検証では接続先のデータを読み取り、クエリが到達するデータセットのディメンションを検査します。また、EXPLAIN でメインクエリを調べますが、結果行を取得するための実行は行いません。</p>
+<p>その接続先の <code>TABLE_REGION</code> に North のエントリが両方含まれている場合、<code>地域一覧</code> に対して <code>VALIDATION_ERROR</code> が返るはずです。データセットのディメンション宣言またはソースデータを修正し、検証を再実行します。ブラウザーの切り替えで変わるのは、このページ用に作成されたサンプルデータだけです。検証では接続先のデータを読み取り、クエリが到達するデータセットのディメンションを検査します。また、EXPLAIN でメインクエリを調べますが、結果行を取得するための実行は行いません。</p>
 <h2 id="11-make-missing-value-behavior-explicit">11. 欠損値の扱いを明示する <a class="section-link" aria-label="この節へのリンク" href="#11-make-missing-value-behavior-explicit">#</a></h2>
 <p>章 11 で、<strong>NULL を保持</strong>から<strong>定数 0 で補う</strong>に切り替えます。1月の結果のグループは変わりません。前の期間の値だけが NULL から 0 に変わります。</p>
 <p>補完後の指標の式を読み、1月の結果がどう変わるかを確認します。代替値は、その指標が使われる箇所に値を補います。カレンダーに新しい行を追加したり、過去データの欠損を業務上どう解釈するかを決めたりするものではありません。</p>

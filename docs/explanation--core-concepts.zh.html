@@ -92,6 +92,7 @@
 </tr>
 </tbody></table>
 <p>使用模型的 Model Query 中，SQL 不直接支持 JOIN、UNION 或子查询。这项限制并不妨碍在数据集的 SQL 中准备受支持的关系。源 SQL 中的筛选条件仍会限制源关系包含的行，不会自动变成能响应每个使用方上下文的规则。</p>
+<p>键并集行集是有效的默认行为，不是缺陷。如果报表应改为跟随某个来源，请使用明确的行集保护条件。严格的存在性判断，例如未填充的 <code>COUNT(1)</code>，会保留驱动来源中所有真实存在的分组。对驱动来源中未填充的业务指标使用 <code>IS NOT NULL</code> 则更强：它还会排除业务值为 NULL 的真实分组。Fill 和 <code>coalesce</code> 只为已经存在的行提供值；它们既不能证明分组属于某个来源，也不能创建缺失的日历行。完整日历需要有边界的时间骨架。</p>
 <p>支持复合键查找和按指定日期查找当日有效的值，并不意味着存在可以任意选择路径的通用关系图，也不意味着支持自动多对多分摊。独立聚合指标也无法修复重复的查找键或错误的对齐规则。<a href="examples--compound-key-zh.html">复合键查找</a>和<a href="examples--range-lookup-zh.html">按指定日期查找有效值</a>的示例提供了完整模型，并展示如何故意触发和修复键错误。有关未匹配的组和 NULL 键，请参阅<a href="reference--semantics.zh.html#34-cross-dataset-auto-join">组合语义</a>。有关源关系的归属和派生关系的验证，请参阅<a href="reference--model-structure.zh.html#52-dataset-definition-type-dataset">数据集 SQL</a>。</p>
 <p><a id="2-dimension-roles-and-grain"></a></p>
 <h2 id="3-dimension-roles-and-grain">3. 维度的作用与粒度 <a class="section-link" aria-label="本节链接" href="#3-dimension-roles-and-grain">#</a></h2>
@@ -116,6 +117,10 @@
 <td>结果分组</td>
 </tr>
 <tr>
+<td>查询 <code>dataset:</code><strong>带</strong><code>columns.dimension</code></td>
+<td>aggregate-on-drive 的驱动行集（粒度细于或等于结果分组）</td>
+</tr>
+<tr>
 <td>物化中的 <code>dimension:</code></td>
 <td>存储的分组和键</td>
 </tr>
@@ -131,7 +136,7 @@
 <p><a id="3-time-context-and-dim_dt"></a></p>
 <h2 id="4-time-context-and-dim_dt">4. 时间上下文与 <code>dim_dt</code> <a class="section-link" aria-label="本节链接" href="#4-time-context-and-dim_dt">#</a></h2>
 <p><code>dim_dt</code> 表示指标的查询上下文中当前生效的时间字段。公式可以用它引用当前时间粒度，无需直接指定 <code>dt_date</code>、<code>dt_month</code> 或 <code>dt_quarter</code>。宏接受的粒度仍受该宏的前置条件限制。</p>
-<p>用于分组的时间字段或时间筛选条件都可以提供上下文。请查看严格模式的诊断信息并检查生成的连接，这两项检查应独立于语法是否被接受。仅有时间比较或基于键并集的连接，并不意味着严格模式会发出警告。</p>
+<p>分组时间字段或时间筛选器可以提供上下文。请将诊断信息和生成的联接与语法是否被接受分开检查。时间比较或键并集联接本身并不意味着严格模式失败；键并集提醒只是信息提示。</p>
 <p>声明 <code>dt_date</code> 等细粒度的标准时间字段后，便可通过系统日历使用受支持的更粗粒度时间字段。这些虚拟字段无需另行声明为物理字段。在编辑器中对派生字段 <code>dt_month</code> 使用“转到定义”，会跳转到显式声明的源时间列。</p>
 <p>单个 KPI 仍需要明确指定统计截止点。在<a href="examples--time-context-zh.html">可运行示例</a>中，按二月筛选时，基于一月和二月数据计算的 YTD 利润率为 20%，而同一查询中的普通收入指标只计算二月。缺少时间上下文时，查询会失败。使用日历分组的查询也可能返回有累计值但当月收入为 NULL 的月份，因此请根据需要选择输出期间。执行查询的连接所使用的日历必须覆盖目标日期。</p>
 <p><a href="reference--semantics.zh.html">时间上下文规范</a>定义了 <code>dim_dt</code> 和标准时间字段。<a href="02-syntax--system_macros.dml">系统宏</a>提供时间宏和公式宏的定义供参考。</p>

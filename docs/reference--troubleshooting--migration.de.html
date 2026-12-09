@@ -18,6 +18,7 @@
 <hr>
 <h2 id="category-model-query-sql">Kategorie: Model Query SQL <a class="section-link" aria-label="Link zum Abschnitt" href="#category-model-query-sql">#</a></h2>
 <h2 id="sql-accepted-by-draft-conversion">SQL, für das sich Entwürfe erzeugen lassen <a class="section-link" aria-label="Link zum Abschnitt" href="#sql-accepted-by-draft-conversion">#</a></h2>
+<p><code>--to-dml</code> ist eine <strong>Entwurfswiederherstellungs</strong>hilfe, kein automatisches Migrationswerkzeug. Seine Ausgabe ist ein Ausgangspunkt für menschliche Modellierungsentscheidungen: Schlüssel, Measure-Zugehörigkeit, Zeitsemantik und Granularität werden unvollkommen oder gar nicht abgeleitet. Ein Entwurf, der lintet oder sogar kompiliert, ist kein Beleg für semantische Äquivalenz, und stille Divergenz ist gefährlicher als ein Konvertierungsfehler. Behandeln Sie jeden wiederhergestellten Entwurf als unverifiziert, bis er den Vergleichs-Workflow am Ende dieses Abschnitts besteht.</p>
 <p>Im Testlauf im November 2026 erzeugte <code>--to-dml</code> Entwürfe für standardkonformes <code>CAST(... AS type)</code>, <code>GROUP BY</code> mit <code>CASE</code>, <code>ROW_NUMBER()</code> in einem CTE, <code>LIMIT/OFFSET</code>, <code>EXTRACT</code>, <code>DATE_TRUNC</code>, <code>ILIKE</code>, <code>GENERATE_SERIES</code>, <code>NULLS LAST</code> und <code>EXCEPT</code>. Jeder Entwurf muss noch kompiliert werden. Anschließend müssen die Ergebnisse verglichen werden.</p>
 <table>
 <thead>
@@ -47,11 +48,42 @@
 <td>Passen Sie den Ausdruck an den vorgesehenen Parser und Dialekt an oder stellen Sie ihn als Spalte einer Quellansicht bereit. Prüfen Sie vor der Konvertierung die Sortierung, das Verhalten bei NULL und welche Zeilen im Ergebnis enthalten sind.</td>
 </tr>
 </tbody></table>
+<p>Manche Eingabeformen sind schlimmer als Konvertierungsfehler, weil sie einen plausiblen Entwurf mit falscher Semantik erzeugen können. Behandeln Sie diese als Migrationsblocker, die manuelle Modellierung erfordern, nicht als Entwurfseingabe:</p>
+<table>
+<thead>
+<tr>
+<th>Eingabeform</th>
+<th>Risiko</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Selbst-Joins mit Periodenverschiebung (dieselbe Faktentabelle mit einem verschobenen Datum mit sich selbst gejoint, z. B. Monat-über-Monat)</td>
+<td>Die Verschiebesemantik kann still verloren gehen oder verändert werden; ein wiederhergestellter Zeitmodifikator reproduziert die ursprüngliche Paarung nicht garantiert. Modellieren Sie den Vergleich mit expliziten Zeitmodifikatoren und verifizieren Sie gegen das ursprüngliche SQL.</td>
+</tr>
+<tr>
+<td><code>TOP n</code> / zeilenlimitierende Klauseln in Kombination mit Aggregation</td>
+<td>Das Limit kann fallen gelassen oder verschoben werden, wodurch sich ändert, welche Zeilen aggregiert werden. Bestätigen Sie, ob das Limit erhalten bleibt, bevor Sie irgendeiner Zahl vertrauen.</td>
+</tr>
+<tr>
+<td><code>ROLLUP</code>, <code>CUBE</code>, <code>GROUPING SETS</code></td>
+<td>Nicht Teil der wiederherstellbaren Eingabe; Zwischensummenzeilen haben kein DML-Measure-Äquivalent. Berechnen Sie Zwischensummen in der Berichtsschicht oder als separate Granularitätsabfragen.</td>
+</tr>
+<tr>
+<td>Dateien mit mehreren unabhängigen Abfragen</td>
+<td>Eine direkt kompilierte <code>.dml</code>-Datei enthält eine Abfrage, deren Name dem Dateinamenstamm entspricht; konvertieren Sie eine Abfrage pro Datei.</td>
+</tr>
+<tr>
+<td>Zuvor von dmlc selbst generiertes SQL</td>
+<td>Die Rückkonvertierung generierten SQL kumuliert verlustbehaftete Schritte; stellen Sie stattdessen aus dem ursprünglichen handgeschriebenen SQL wieder her.</td>
+</tr>
+</tbody></table>
 <p>Nach der Konvertierung</p>
 <ol>
 <li>Fügen Sie den Eintrag <code>dialect:</code> für die Zieldatenbank hinzu, falls er im Entwurf fehlt.</li>
 <li>Der Dateiname ohne Erweiterung und der in der Datei angegebene Abfragename müssen übereinstimmen. Wenn zwei Definitionen denselben Kennzahlnamen verwenden, behalten Sie eine Definition bei oder benennen Sie die abfragelokale Berechnung um und aktualisieren ihre Referenzen.</li>
 <li>Setzen Sie die Grenzen des Berichtszeitraums in der Abfrage. Stellen Sie sicher, dass der Kennzahl die von <code>pp</code>, <code>pop</code> oder <code>ytd</code> benötigten historischen Quelldaten zur Verfügung stehen.</li>
+<li>Prüfen Sie jeden abgeleiteten Schlüssel, Filter und jede Measure-Formel gegen das ursprüngliche SQL. Achten Sie besonders auf erhaltene oder fallengelassene <code>ORDER BY</code>/<code>LIMIT</code>/<code>TOP</code>-Klauseln, Zeitgrenzen und die NULL-Behandlung.</li>
+<li>Linten und strict-kompilieren Sie den bearbeiteten Entwurf. Eine saubere Kompilierung beweist nur, dass der Entwurf wohlgeformt ist, nicht, dass er dasselbe bedeutet.</li>
 </ol>
-<p>Prüfen Sie den bearbeiteten Entwurf mit dem Linter und kompilieren Sie ihn im strikten Modus. Vergleichen Sie anschließend seine Ergebnisse mit denen des ursprünglichen SQL auf denselben Daten.</p>
+<p>Vergleichen Sie die wiederhergestellte Abfrage auf derselben Quellmomentaufnahme mit dem ursprünglichen SQL: Zeilenanzahlen, Schlüssel, NULL-Zeilen, Summen und Grenzzeiträume. Übernehmen Sie den Entwurf erst, wenn der Vergleich übereinstimmt oder jede Differenz erklärt ist.</p>
 </main></body></html>

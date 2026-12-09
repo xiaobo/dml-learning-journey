@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aggregate-on-drive 查询 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="当行集比结果分组更细，且指标在汇总之前必须看到那些细粒度行时，使用此形态。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Aggregate-on-drive 查询 · DML"><meta property="og:description" content="当行集比结果分组更细，且指标在汇总之前必须看到那些细粒度行时，使用此形态。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="explanation--aggregate-on-drive.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="explanation--aggregate-on-drive.ja.html">日本語</a> <a lang="en" hreflang="en" href="explanation--aggregate-on-drive.html">English</a></header><main><h1 id="aggregate-on-drive-queries">Aggregate-on-drive 查询</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#1-three-query-shapes">1. 三种查询形态</a></li><li><a href="#2-why-it-exists">2. 为什么存在</a></li><li><a href="#3-pinning-the-fine-gate">3. 固定细粒度门槛</a></li><li><a href="#4-related-roles">4. 相关角色</a></li></ul></details>
+<p>当<strong>行集</strong>比<strong>结果分组</strong>更细，且指标在汇总之前必须看到那些细粒度行时，使用此形态。</p>
+<h2 id="1-three-query-shapes">1. 三种查询形态 <a class="section-link" aria-label="本节链接" href="#1-three-query-shapes">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>YAML</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>明细</td>
+<td>仅 <code>dataset:</code>（无 <code>columns.dimension</code>）</td>
+<td>每个数据集标识行对应一行输出</td>
+</tr>
+<tr>
+<td>聚合</td>
+<td>仅 <code>columns.dimension</code>（无 <code>dataset:</code>）</td>
+<td>每个列出的粒度一行输出；指标自带行集</td>
+</tr>
+<tr>
+<td><strong>Aggregate-on-drive</strong></td>
+<td><strong>同时有</strong><code>dataset:</code> 和 <code>columns.dimension</code></td>
+<td><code>dataset:</code> 提供驱动行集；<code>columns.dimension</code> 为 <code>GROUP BY</code></td>
+</tr>
+</tbody></table>
+<p>数据集标识粒度必须<strong>等于或细于</strong>查询粒度。编译器拒绝无法产生查询维度字段的驱动数据集。</p>
+<h2 id="2-why-it-exists">2. 为什么存在 <a class="section-link" aria-label="本节链接" href="#2-why-it-exists">#</a></h2>
+<p>经典聚合查询以键并集/FOJ 语义组合指标。当你需要一个<strong>特定驱动集</strong>的细粒度行——例如生命表中的每个 <code>(payment_id, merchant_id)</code>——然后在分组到 <code>merchant_id</code> 之前<strong>在该细粒度上</strong>计数或求和时，那是错误的。</p>
+<p>Aggregate-on-drive 使驱动显式化：</p>
+<pre><code class="language-yaml">DATASET_LIFE:
+    type: dataset
+    sql: |-
+        select distinct payment_id, merchant_id
+        from FACT_PAYMENT
+    dimension: [payment_id, merchant_id]
+    columns:
+        payment_id:
+        merchant_id:
+
+DATASET_DUP:
+    type: dataset
+    table: FACT_PAYMENT
+    columns:
+        payment_id:
+    measures:
+        payment_event_count: COUNT(1)
+
+merchant_duplicate_payments:
+    type: query
+    dataset: DATASET_LIFE
+    columns:
+        dimension:
+            - merchant_id
+        duplicate_payment_count: |-
+            COUNTIF({payment_event_count: {dimension: payment_id}} &gt; 2)
+</code></pre>
+<p>按 SQL 解读：</p>
+<pre><code class="language-sql">FROM life AS t1                                    -- drive: every payment×merchant
+LEFT JOIN (
+    SELECT payment_id, COUNT(*) AS payment_event_count
+    FROM FACT_PAYMENT
+    GROUP BY payment_id
+) AS t2
+  ON t2.payment_id = t1.payment_id
+GROUP BY t1.merchant_id
+-- measure ≈ COUNT(CASE WHEN t2.payment_event_count &gt; 2 THEN 1 END)
+</code></pre>
+<h2 id="3-pinning-the-fine-gate">3. 固定细粒度门槛 <a class="section-link" aria-label="本节链接" href="#3-pinning-the-fine-gate">#</a></h2>
+<p><code>{payment_event_count: {dimension: payment_id}}</code> 将该引用的计算粒度替换为 <code>[payment_id]</code>。与仍携带 <code>merchant_id</code> 的驱动结合时，<code>COUNTIF(… &gt; 2)</code> 统计<strong>通过门槛的支付</strong>，然后查询汇总到 <code>merchant_id</code>。</p>
+<p>当契约是「生命 LEFT JOIN 去重，再计数」时，<strong>不要</strong>用同粒度标量剥离（如 <code>isnull(iif({payment_event_count} &gt; 2, 1, 0), 0)</code> 加存在性筛选）替代。当存在未匹配的驱动行或 FOJ 致密化时，那种剥离会改变集合。</p>
+<p>推荐：</p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>推荐</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>来自命名行集的驱动行</td>
+<td><code>dataset:</code> + 更粗的 <code>columns.dimension</code></td>
+</tr>
+<tr>
+<td>统计通过谓词的细粒度组</td>
+<td>该驱动上的 <code>COUNTIF({m: {dimension: fine_key}} op n)</code></td>
+</tr>
+<tr>
+<td>无指定驱动的普通多数据集报表</td>
+<td>聚合查询（无 <code>dataset:</code>）</td>
+</tr>
+</tbody></table>
+<h2 id="4-related-roles">4. 相关角色 <a class="section-link" aria-label="本节链接" href="#4-related-roles">#</a></h2>
+<ul>
+<li>数据集 <code>dimension:</code> 仍是<strong>标识</strong>，而非报表 <code>GROUP BY</code>。</li>
+<li>查询 <code>columns.dimension</code> 仍是<strong>结果粒度</strong>。</li>
+<li>指标 <code>{dimension: …}</code>/<code>{+d: …}</code> 仍然只为单个引用改变<strong>计算粒度</strong>。</li>
+</ul>
+<p>见<a href="explanation--dimensions.zh.html">维度角色</a>、<a href="reference--query-yaml.zh.html#42-detail-vs-aggregation">YAML 查询</a>和<a href="reference--examples--aggregation.zh.html#count-gate-on-a-finer-drive">细粒度聚合</a>。</p>
+</main></body></html>

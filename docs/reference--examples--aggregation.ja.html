@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>細かい粒度での集計例 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="これらのパターンでは、中間の粒度で指標を評価し、その値を集計またはフィルタリングします。各コード断片には、追加で依存するモデル要素を明記しています。指定内容の構文は「指標の修飾子」を参照してください。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="細かい粒度での集計例 · DML"><meta property="og:description" content="これらのパターンでは、中間の粒度で指標を評価し、その値を集計またはフィルタリングします。各コード断片には、追加で依存するモデル要素を明記しています。指定内容の構文は「指標の修飾子」を参照してください。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--examples--aggregation.de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--examples--aggregation.html">English</a> <a lang="zh" hreflang="zh" href="reference--examples--aggregation.zh.html">中文</a></header><main><h1 id="fine-grain-aggregation-examples">細かい粒度での集計例</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#multi-level-aggregation-with-d"><code>+d</code>を使った多段階集計</a></li><li><a href="#fine-grain-filter-then-d-roll-up">細かい粒度でフィルタリングしてから <code>+d</code> で集約</a></li></ul></details>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>細かい粒度での集計例 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="これらのパターンでは、中間の粒度で指標を評価し、その値を集計またはフィルタリングします。各コード断片には、追加で依存するモデル要素を明記しています。指定内容の構文は「指標の修飾子」を参照してください。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="細かい粒度での集計例 · DML"><meta property="og:description" content="これらのパターンでは、中間の粒度で指標を評価し、その値を集計またはフィルタリングします。各コード断片には、追加で依存するモデル要素を明記しています。指定内容の構文は「指標の修飾子」を参照してください。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--examples--aggregation.de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--examples--aggregation.html">English</a> <a lang="zh" hreflang="zh" href="reference--examples--aggregation.zh.html">中文</a></header><main><h1 id="fine-grain-aggregation-examples">細かい粒度での集計例</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#multi-level-aggregation-with-d"><code>+d</code>を使った多段階集計</a></li><li><a href="#fine-grain-filter-then-d-roll-up">細かい粒度でフィルタリングしてから <code>+d</code> で集約</a></li><li><a href="#count-gate-on-a-finer-drive">より細かい駆動セットでのカウントゲート</a></li></ul></details>
 <p>これらのパターンでは、中間の粒度で指標を評価し、その値を集計またはフィルタリングします。各コード断片には、追加で依存するモデル要素を明記しています。指定内容の構文は「<a href="reference--modifiers.ja.html">指標の修飾子</a>」を参照してください。</p>
 <p><a id="26-multi-level-aggregation-with-d"></a></p>
 <h2 id="multi-level-aggregation-with-d"><code>+d</code>を使った多段階集計 <a class="section-link" aria-label="この節へのリンク" href="#multi-level-aggregation-with-d">#</a></h2>
@@ -126,6 +126,37 @@ report:
 <li><code>+d</code> だけでは、同じディメンションに独立した別名を 2 つ導入できません。完全な N×N の共起行列には、代わりに <code>sql:</code> を使ったデータセットを使用できます。宣言済みのソースを顧客で自己結合し、一意な <code>(顧客, brand_from, brand_to)</code> の組み合わせを選択します。そのフィールドの組み合わせ全体をキーとして宣言し、2 つのブランドフィールドでグループ化して顧客数を数えます。確認済みの 2 ブランドのテストデータは、コンパイルと検証に成功し、A–A: 2、A–B: 1、B–A: 1、B–B: 1 を返します。この方法には、ブランドの組を表すリレーションを明示的に定義する必要があります。<code>+d</code> による自動変換ではありません。</li>
 </ul>
 <p><code>+d</code> が<strong>クエリのディメンションバインディング</strong>（<code>columns.dimension: - name: '{m: {+d: K}}'</code>）にある場合は、上記の集約パターンではなく、<strong>指標をディメンションとして使う</strong>パターンです。「<a href="explanation--measure-as-dimension.ja.html">指標をディメンションとして使う</a>」を参照してください。</p>
+<p><a id="count-gate-on-a-finer-drive"></a></p>
+<h2 id="count-gate-on-a-finer-drive">より細かい駆動セットでのカウントゲート <a class="section-link" aria-label="この節へのリンク" href="#count-gate-on-a-finer-drive">#</a></h2>
+<p><strong>母集団</strong> がレポート粒度より細かい場合、細かいセットを <code>dataset:</code> に、レポート粒度を <code>columns.dimension</code> に置きます（<a href="explanation--aggregate-on-drive.ja.html">aggregate-on-drive</a>）。<code>COUNTIF</code> 内で <code>{dimension: fine_key}</code> を使ってゲートを固定します — それが意図的なバッグでない限り、同じ粒度の <code>isnull(iif…)</code> フラグに剥がさないでください。</p>
+<pre><code class="language-yaml">DATASET_LIFE:
+    type: dataset
+    sql: |-
+        select distinct payment_id, merchant_id
+        from FACT_PAYMENT
+    dimension: [payment_id, merchant_id]
+    columns:
+        payment_id:
+        merchant_id:
+
+DATASET_DUP:
+    type: dataset
+    table: FACT_PAYMENT
+    columns:
+        payment_id:
+    measures:
+        payment_event_count: COUNT(1)
+
+merchant_duplicate_payments:
+    type: query
+    dataset: DATASET_LIFE
+    columns:
+        dimension:
+            - merchant_id
+        duplicate_payment_count: |-
+            COUNTIF({payment_event_count: {dimension: payment_id}} &gt; 2)
+</code></pre>
+<p>同等の SQL 形式：支払いレベルの <code>dup</code> で <code>life</code>LEFTJOIN を駆動し、次に <code>COUNT(CASE WHEN payment_event_count &gt; 2 THEN 1 END)</code> で <code>GROUP BY merchant_id</code>。</p>
 <p><strong>共起分析（1×N パターン）</strong>：<code>+d</code>、<code>-d</code>、<code>+f</code> を使って、対象ブランドともう一方のブランドの両方を購入した顧客数を、他のブランドごとに集計します。</p>
 <pre><code class="language-sql">/** dml
 対象ブランド顧客数:

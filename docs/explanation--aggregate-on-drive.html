@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aggregate-on-drive queries · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Use this when the row population is finer than the result grouping, and measures must see those fine rows before rolling up."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Aggregate-on-drive queries · DML"><meta property="og:description" content="Use this when the row population is finer than the result grouping, and measures must see those fine rows before rolling up."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="explanation--aggregate-on-drive.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="explanation--aggregate-on-drive.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="explanation--aggregate-on-drive.zh.html">中文</a></header><main><h1 id="aggregate-on-drive-queries">Aggregate-on-drive queries</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#1-three-query-shapes">1. Three query shapes</a></li><li><a href="#2-why-it-exists">2. Why it exists</a></li><li><a href="#3-pinning-the-fine-gate">3. Pinning the fine gate</a></li><li><a href="#4-related-roles">4. Related roles</a></li></ul></details>
+<p>Use this when the <strong>row population</strong> is finer than the <strong>result grouping</strong>, and measures must see those fine rows before rolling up.</p>
+<h2 id="1-three-query-shapes">1. Three query shapes <a class="section-link" aria-label="Link to section" href="#1-three-query-shapes">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>YAML</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Detail</td>
+<td><code>dataset:</code> only (no <code>columns.dimension</code>)</td>
+<td>One output row per dataset identity row</td>
+</tr>
+<tr>
+<td>Aggregate</td>
+<td><code>columns.dimension</code> only (no <code>dataset:</code>)</td>
+<td>One output row per listed grain; measures bring their own populations</td>
+</tr>
+<tr>
+<td><strong>Aggregate-on-drive</strong></td>
+<td><strong>both</strong> <code>dataset:</code> and <code>columns.dimension</code></td>
+<td><code>dataset:</code> supplies the driving row set; <code>columns.dimension</code> is <code>GROUP BY</code></td>
+</tr>
+</tbody></table>
+<p>The dataset identity must be <strong>same or finer</strong> than the query grain. The compiler rejects a drive dataset that cannot produce the query dimension fields.</p>
+<h2 id="2-why-it-exists">2. Why it exists <a class="section-link" aria-label="Link to section" href="#2-why-it-exists">#</a></h2>
+<p>Classic aggregate queries compose measures with key-union / FOJ semantics. That is wrong when you need a <strong>specific driving set</strong> of fine rows — for example every <code>(payment_id, merchant_id)</code> from a life table — and then count or sum <strong>at that fine grain</strong> before grouping to <code>merchant_id</code>.</p>
+<p>Aggregate-on-drive makes the drive explicit:</p>
+<pre><code class="language-yaml">DATASET_LIFE:
+    type: dataset
+    sql: |-
+        select distinct payment_id, merchant_id
+        from FACT_PAYMENT
+    dimension: [payment_id, merchant_id]
+    columns:
+        payment_id:
+        merchant_id:
+
+DATASET_DUP:
+    type: dataset
+    table: FACT_PAYMENT
+    columns:
+        payment_id:
+    measures:
+        payment_event_count: COUNT(1)
+
+merchant_duplicate_payments:
+    type: query
+    dataset: DATASET_LIFE
+    columns:
+        dimension:
+            - merchant_id
+        duplicate_payment_count: |-
+            COUNTIF({payment_event_count: {dimension: payment_id}} &gt; 2)
+</code></pre>
+<p>Read it as SQL:</p>
+<pre><code class="language-sql">FROM life AS t1                                    -- drive: every payment×merchant
+LEFT JOIN (
+    SELECT payment_id, COUNT(*) AS payment_event_count
+    FROM FACT_PAYMENT
+    GROUP BY payment_id
+) AS t2
+  ON t2.payment_id = t1.payment_id
+GROUP BY t1.merchant_id
+-- measure ≈ COUNT(CASE WHEN t2.payment_event_count &gt; 2 THEN 1 END)
+</code></pre>
+<h2 id="3-pinning-the-fine-gate">3. Pinning the fine gate <a class="section-link" aria-label="Link to section" href="#3-pinning-the-fine-gate">#</a></h2>
+<p><code>{payment_event_count: {dimension: payment_id}}</code> replaces that reference&#39;s evaluation grain with <code>[payment_id]</code>. Combined with a drive that still carries <code>merchant_id</code>, <code>COUNTIF(… &gt; 2)</code> counts <strong>payments that pass the gate</strong>, then the query rolls to <code>merchant_id</code>.</p>
+<p>Do <strong>not</strong> substitute a same-grain scalar peel such as <code>isnull(iif({payment_event_count} &gt; 2, 1, 0), 0)</code> plus a presence filter when the contract is “life LEFT JOIN dup, then count”. That peel changes the bag when unmatched drive rows or FOJ densify appear.</p>
+<p>Prefer:</p>
+<table>
+<thead>
+<tr>
+<th>Intent</th>
+<th>Prefer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Drive rows from a named population</td>
+<td><code>dataset:</code> + coarser <code>columns.dimension</code></td>
+</tr>
+<tr>
+<td>Count fine groups that pass a predicate</td>
+<td><code>COUNTIF({m: {dimension: fine_key}} op n)</code> on that drive</td>
+</tr>
+<tr>
+<td>Ordinary multi-dataset report with no designated drive</td>
+<td>Aggregate query (no <code>dataset:</code>)</td>
+</tr>
+</tbody></table>
+<h2 id="4-related-roles">4. Related roles <a class="section-link" aria-label="Link to section" href="#4-related-roles">#</a></h2>
+<ul>
+<li>Dataset <code>dimension:</code> remains <strong>identity</strong>, not the report <code>GROUP BY</code>.</li>
+<li>Query <code>columns.dimension</code> remains <strong>result grain</strong>.</li>
+<li>Measure <code>{dimension: …}</code> / <code>{+d: …}</code> still change <strong>evaluation grain</strong> for one reference only.</li>
+</ul>
+<p>See <a href="explanation--dimensions.html">dimension roles</a>, <a href="reference--query-yaml.html#42-detail-vs-aggregation">YAML queries</a>, and <a href="reference--examples--aggregation.html#count-gate-on-a-finer-drive">fine-grain aggregation</a>.</p>
+</main></body></html>

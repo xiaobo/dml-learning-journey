@@ -1,0 +1,123 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>生成 SQL の実行契約 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="このページでは、コンパイル済みアーティファクトとは何か、その形状が方言によってどう異なるか、外部エグゼキュータが何を提供しなければならないかを説明します。生成された SQL を BI ツール、スケジューラ、JDBC/DBAPI 統合に埋め込む前に読んでください。以下の形状は dmlc 0.3.16（ビルド 2026-11-29）で、同じ集計クエリを方言ごとに strict コンパイルして測定したものです。依存する前に"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="生成 SQL の実行契約 · DML"><meta property="og:description" content="このページでは、コンパイル済みアーティファクトとは何か、その形状が方言によってどう異なるか、外部エグゼキュータが何を提供しなければならないかを説明します。生成された SQL を BI ツール、スケジューラ、JDBC/DBAPI 統合に埋め込む前に読んでください。以下の形状は dmlc 0.3.16（ビルド 2026-11-29）で、同じ集計クエリを方言ごとに strict コンパイルして測定したものです。依存する前に"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--execution-contract.de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--execution-contract.html">English</a> <a lang="zh" hreflang="zh" href="reference--execution-contract-zh.html">中文</a></header><main><h1 id="generated-sql-execution-contract">生成 SQL の実行契約</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#1-an-artifact-is-not-always-one-statement">1. アーティファクトは常に1つの文とは限りません</a></li><li><a href="#2-what-an-external-executor-must-provide">2. 外部エグゼキュータが提供しなければならないもの</a></li><li><a href="#3-the-system-calendar-is-a-runtime-dependency">3. システムカレンダーはランタイム依存</a></li><li><a href="#4-capturing-machine-readable-output">4. 機械可読出力のキャプチャ</a></li><li><a href="#5-validation-coverage-differs-by-dialect">5. 検証カバレッジは方言によって異なります</a></li></ul></details>
+<p>このページでは、コンパイル済みアーティファクトとは何か、その形状が方言によってどう異なるか、外部エグゼキュータが何を提供しなければならないかを説明します。生成された SQL を BI ツール、スケジューラ、JDBC/DBAPI 統合に埋め込む前に読んでください。以下の形状は dmlc 0.3.16（ビルド 2026-11-29）で、同じ集計クエリを方言ごとに strict コンパイルして測定したものです。依存する前に自分のビルドで検証してください。</p>
+<p><a id="artifact-shape"></a></p>
+<h2 id="1-an-artifact-is-not-always-one-statement">1. アーティファクトは常に1つの文とは限りません <a class="section-link" aria-label="この節へのリンク" href="#1-an-artifact-is-not-always-one-statement">#</a></h2>
+<p><code>--compile</code> はターゲット方言で形作られた SQL テキストを出力します。方言とクエリによって、アーティファクトは共通テーブル式を持つ単一の <code>SELECT</code> か、最終 <code>SELECT</code> の前に一時リレーションを作成する複数の順序付けられた文のスクリプトになります。</p>
+<table>
+<thead>
+<tr>
+<th>方言</th>
+<th>測定されたアーティファクト形状</th>
+<th>単一の文？</th>
+<th>一時オブジェクト</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>duckdb</code></td>
+<td>CTE を持つ1つの <code>SELECT</code></td>
+<td>はい</td>
+<td>なし</td>
+</tr>
+<tr>
+<td><code>mysql</code></td>
+<td>CTE を持つ1つの <code>SELECT</code></td>
+<td>はい</td>
+<td>なし</td>
+</tr>
+<tr>
+<td><code>sqlite</code></td>
+<td>CTE を持つ1つの <code>SELECT</code></td>
+<td>はい</td>
+<td>なし</td>
+</tr>
+<tr>
+<td><code>postgres</code></td>
+<td><code>drop table if exists pg_temp....</code> + <code>create temporary table ... as</code> ペア、次に最終 <code>SELECT</code></td>
+<td>いいえ</td>
+<td><code>pg_temp</code> テーブル</td>
+</tr>
+<tr>
+<td><code>mssql</code></td>
+<td>一意クラスタ化インデックスを持つ <code>#temp</code> テーブル作成、次に最終 <code>SELECT</code></td>
+<td>いいえ</td>
+<td><code>#temp</code> テーブル</td>
+</tr>
+</tbody></table>
+<p>より複雑なクエリは任意の方言で中間リレーションを追加できます。固定された文数を仮定しないでください。実際にコンパイルしたアーティファクトを検査してください。</p>
+<p><a id="external-execution"></a></p>
+<h2 id="2-what-an-external-executor-must-provide">2. 外部エグゼキュータが提供しなければならないもの <a class="section-link" aria-label="この節へのリンク" href="#2-what-an-external-executor-must-provide">#</a></h2>
+<p><code>dmlc -q</code> がクエリを実行する場合、ランタイムが方言形状を処理します。アーティファクトを直接消費する外部エグゼキュータは代わりに次を行う必要があります：</p>
+<ol>
+<li><strong>文を1つのセッションで順番に実行する。</strong> 一時テーブルは同じデータベースセッション内で作成・読み取りされます。スクリプトをセミコロンで分割し、別々の接続でまたは順序を変えて実行すると、一時リレーションが失われます。</li>
+<li><strong>最終 <code>SELECT</code> が完了するまでセッションを開いたままにする。</strong> <code>pg_temp</code> と <code>#temp</code> オブジェクトはセッション終了時に自動的に破棄されます。</li>
+<li><strong>参照される永続リレーションを提供する。</strong> アーティファクトは物理ソーステーブルと<a href="reference--model-structure.ja.html#system-calendar">システムカレンダー</a>を参照しますが、それらを作成しません。以下のカレンダーセクションを参照してください。</li>
+<li><strong>十分な権限を持つアカウントを使用する。</strong> 一時テーブル形状は一時オブジェクトの作成権限を必要とします。検証と実行はさらにカレンダーの存在を必要とする場合があります。データベースの権限モデルを参照してください。</li>
+</ol>
+<p>消費ツールが単一の <code>SELECT</code> のみを受け付ける場合 — 多くの BI ツールがそうです — 複数文のアーティファクトを直接貼り付けることはできません。サブクエリとしてネストすることを意図した形状のために <code>--embed</code> でコンパイルし、本番使用前にターゲットデータベースで結果を検証してください。</p>
+<p><a id="calendar-dependency"></a></p>
+<h2 id="3-the-system-calendar-is-a-runtime-dependency">3. システムカレンダーはランタイム依存 <a class="section-link" aria-label="この節へのリンク" href="#3-the-system-calendar-is-a-runtime-dependency">#</a></h2>
+<p>時間オプションまたは時間修飾子を使用するアーティファクトは <code>DML_CALENDAR</code> テーブルを参照しますが、その DDL を含むことはありません。これは単一文と複数文の両方の形状、および <code>--embed</code> 出力に適用されます。SQL が実行される前にカレンダーがターゲットスキーマに存在しなければなりません。初期化、固定された 2016–2036 のカバレッジ、特権アカウントでのプロビジョニングについては<a href="reference--model-structure.ja.html#system-calendar">システムカレンダー</a>を参照してください。</p>
+<p><a id="output-capture"></a></p>
+<h2 id="4-capturing-machine-readable-output">4. 機械可読出力のキャプチャ <a class="section-link" aria-label="この節へのリンク" href="#4-capturing-machine-readable-output">#</a></h2>
+<p><code>--output</code> を使用して結果とレポートをファイルに書き込みます。コンパイラがエンコーディングを制御します。stdout のシェルリダイレクトは一部のプラットフォームで損失があります：</p>
+<ul>
+<li><strong>Windows PowerShell 5.1</strong> は、<code>&gt;</code> または <code>Out-File</code> によるネイティブコマンド出力をデフォルトで UTF-16LE として書き込みます — JSON が純粋な ASCII であっても同様です。UTF-8 を期待するパーサーは失敗するかファイルを誤読します。これはコンパイラのエンコーディング選択ではなくシェルの動作です。</li>
+<li>クエリ結果には <code>--output=result.json --overwrite</code> を優先してください。</li>
+<li>stdout をキャプチャしなければならない場合は、<code>cmd.exe</code> リダイレクトを使用するか、プロセスを spawn して stdout を明示的に UTF-8 としてデコードしてください。<a href="how-to--compile-and-validate.ja.html#3-capture-json-without-changing-its-encoding">コンパイルと検証</a>の Node.js キャプチャスクリプトは両方を示しています。</li>
+</ul>
+<p><a id="validation-coverage"></a></p>
+<h2 id="5-validation-coverage-differs-by-dialect">5. 検証カバレッジは方言によって異なります <a class="section-link" aria-label="この節へのリンク" href="#5-validation-coverage-differs-by-dialect">#</a></h2>
+<p><code>--validate</code> は宣言されたデータセットキーをライブデータに対してチェックし、<code>EXPLAIN</code> でクエリをプローブします。カバレッジと失敗モードは方言とビルドによって異なります。コンパイルの成功はライブ検証を意味しません。検証レポートの <code>checkedDatasets</code> で実際のスコープを確認し、未チェックの項目を不明として扱い、依存する前に生成された SQL を意図したデータベースで検証してください。症状別のトラブルシューティングエントリについては<a href="reference--troubleshooting--README.ja.html">トラブルシューティング索引</a>を参照してください。</p>
+<p>2026-11-29 のビルドで実測。SQL Server の行は Docker 内の SQL Server 2022 に対してライブ検証済み（宣言されたデータセットキーがデータ内に存在する状態）：</p>
+<table>
+<thead>
+<tr>
+<th>方言</th>
+<th>データセットキーチェック</th>
+<th>クエリプランプローブ</th>
+<th><code>-q</code> の前の <code>--with-validation</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DuckDB</td>
+<td>はい</td>
+<td>はい</td>
+<td>完全なカバレッジ</td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td>あり — ライブ検証済み：<code>checkedDatasets</code> がキー付きデータセットを列挙</td>
+<td><code>unsupported_dialect:mssql</code> — ステージは <code>not_checked</code> と報告</td>
+<td>実質的に利用不可：不完全なプローブは検証を失敗させ実行をブロックします</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>測定不可 — 下記のドライバに関する注記を参照</td>
+<td>測定不可</td>
+<td>測定不可</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>測定不可 — 下記のドライバに関する注記を参照</td>
+<td>測定不可</td>
+<td>測定不可</td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td>なし — <code>unsupported_dialect:sqlite</code></td>
+<td>なし</td>
+<td>カバレッジなし</td>
+</tr>
+</tbody></table>
+<p>同一ビルドでの SQL Server のライブ実行により、正確性に関する事実がさらに 2 つ確認された：</p>
+<ul>
+<li>単純な集計クエリは単一ステートメントにコンパイルされ、<code>-q</code> は正しい行を返す。</li>
+<li>比較/累積型の時間修飾子クエリは複数ステートメントの <code>#temp</code> スクリプトにコンパイルされ、それに対する <code>-q</code> は <strong>ゼロ行</strong> で成功を返す。これはエラーではなく、サイレントに誤った空結果である。SQL Server 上で時間修飾子クエリのゼロ行 <code>-q</code> 結果をデータ不存在とみなしてはならない。<code>--embed</code> 単一ステートメント実行パスを使うか、行数をアーティファクトの直接実行と照合すること。</li>
+</ul>
+<p>PostgreSQL と MySQL の行はコンパイル時のみの測定である。インストール済みコンパイラは接続時に公式の PostgreSQL および MySQL JDBC ドライバを拒否する（<code>No JDBC driver accepts the target URL</code>。複数のドライババージョンが失敗する一方で <code>mssql-jdbc</code> はロードされる）。したがってこのビルドではいずれの方言についてもライブ検証または実行カバレッジを確立できない。コンパイルアーティファクトは接続を必要としない。それでも形状は方言ごとに異なり、比較修飾子アーティファクトは PostgreSQL では複数ステートメントの <code>CREATE TEMPORARY TABLE</code> スクリプトだが、MySQL では単一の <code>WITH</code> ステートメントである。</p>
+<p>2つのアーティファクト移植性に関する注記は同じ契約に属します：</p>
+<ul>
+<li>コンパイルアーティファクトは正規の方言形状であり、必ずしもエンジンがそのまま受け入れるテキストではありません。SQLite アーティファクトには <code>FULL OUTER JOIN</code> と <code>IS NOT DISTINCT FROM</code> が含まれる場合があり、SQLite はそのまま拒否します。<code>-q</code> 実行パスはそれらを書き換えます。アーティファクトの直接実行は検証ステップとして扱い、当然と考えないでください。</li>
+<li>SQL Server の実行、検証および <code>-s</code> には <code>CREATE PROCEDURE</code> 権限も必要 — 読み取り専用アカウントではチェック済みビルドでそれらを使用できない。</li>
+</ul>
+</main></body></html>

@@ -161,11 +161,11 @@ measures:
 <p><a id="p73"></a></p>
 <h2 id="p73--df-rollup-composites-emit-partner-only-rows--and-can-fabricate-key-values">P73. 使用 <code>-df</code> 汇总的复合指标会输出仅存在于连接另一侧的行，并可能生成原本不存在的键值 <a class="section-link" aria-label="本节链接" href="#p73--df-rollup-composites-emit-partner-only-rows--and-can-fabricate-key-values">#</a></h2>
 <p><strong>现象</strong>：从另一个数据集汇总的指标会编译成使用 <code>FULL OUTER JOIN</code> 的复合指标。仅存在于连接伙伴汇总结果中的行也会出现在输出中。连接伙伴的临时结果可能用 <code>max(&lt;col&gt;)</code> 填充缺失的粒度字段，导致没有匹配项的 <code>(month, store, 商品)</code> 行显示为 <code>left = right = 商品</code>。这会凭空生成一个商品与自身的配对，而不仅仅是产生 NULL 值。</p>
-<p><strong>修正方法</strong>：在查询的选择列表中保留一个主指标，使其在仅存在于连接另一侧的行上取值为 NULL，并使用以公式为键的筛选条件约束查询。</p>
+<p><strong>修复</strong>：显式确定行集。如果有效主分组在业务值为 NULL 时也必须保留，请定义一个未填充的主来源存在性指标，例如 <code>COUNT(1)</code>，并对它进行筛选。如果报表真正表示“业务值非空的主分组”，请保留所选的未填充驱动业务指标，并用公式键筛选器保护查询：</p>
 <pre><code class="language-yaml">filters:
     '{同时购买的订单数} is not null':      # formula as key, empty value
 </code></pre>
-<p>编译后，回连处会生成条件 <code>WHERE &lt;primary&gt; IS NOT NULL</code>。确认主指标有值后，生成的 <code>FULL OUTER JOIN</code> 也会简化为 <code>LEFT JOIN</code>。请以生成的 SQL 为准判断最终的连接类型，而不是依据复合指标的模板。请先验证前提条件。任何有效的主分组中，主指标都不得为 NULL，且只有在仅存在于连接另一侧的行没有主指标值时，该筛选条件才有效。（这是对<a href="reference--modifiers.zh.html#23-dimension-modifiers">维度修饰符</a>b 的补充。）</p>
+<p>已证明的未填充驱动指标会编译为回联 <code>WHERE &lt;primary&gt; IS NOT NULL</code>，并可能把输出的 <code>FULL OUTER JOIN</code> 收紧为 <code>LEFT JOIN</code>。最终联接类型应以输出的 SQL 为准，而不是以组合模板为准。业务指标形式比精确存在性更强：值为 NULL 的有效主分组也会被过滤掉。Fill、<code>coalesce</code> 以及超出简单算术的跨来源组合都不能证明主行集；在主来源内计算的指标无论公式如何都符合条件。（补充<a href="reference--modifiers.zh.html#23-dimension-modifiers">维度修饰符</a>b。）</p>
 <p><a id="p74"></a></p>
 <h2 id="p74-two-table-datasets-on-one-physical-table--merge-quirks-and-silent--df-grain-loss">P74. 同一物理表上的两个 <code>table:</code> 数据集：合并行为与 <code>-df</code> 粒度的无提示丢失 <a class="section-link" aria-label="本节链接" href="#p74-two-table-datasets-on-one-physical-table--merge-quirks-and-silent--df-grain-loss">#</a></h2>
 <p><strong>症状</strong>：<code>warn during processing [dataset B]: similar dataset(s) [A] exist, consolidate?</code>。随后，如果两个数据集的列集合不同，就会出现 <code>skip dimension column &lt;f&gt; for measure &lt;m&gt; which does not exist in dataset &lt;A&gt;</code>，且汇总会在没有进一步提示的情况下按<strong>更粗</strong>的粒度聚合（例如用 <code>pk(门店编号)</code> 代替 <code>pk(门店编号, left_id)</code>）。</p>
@@ -192,9 +192,9 @@ measures:
 </ul>
 <p><a id="p79"></a></p>
 <h2 id="p79-same-dimension-d-with--d---df">P79. 对同一维度同时使用 <code>+d</code> 和 <code>-d</code> / <code>-df</code> <a class="section-link" aria-label="本节链接" href="#p79-same-dimension-d-with--d---df">#</a></h2>
-<p><strong>错误行为</strong>：<code>{销量: {+d: 门店, -d: 门店}}</code> 或 <code>{销量: {+d: 门店, -df: 门店}}</code> 被接受，并分别改写为简化形式 <code>{销量}</code> 或 <code>{-f: 门店}</code>。</p>
+<p><strong>错误</strong>：<code>{销量: {+d: 门店, -d: 门店}}</code> 或 <code>{销量: {+d: 门店, -df: 门店}}</code>——自 2026-11-15 修复起被拒绝；更早的构建会静默改写为裸 <code>{销量}</code> 或 <code>{-f: 门店}</code>。</p>
 <p><strong>原因</strong>：不存在唯一的隐式解释。让修饰符相互抵消会掩盖拼写错误。对于 <code>AVG</code>，细粒度求值与直接引用所处的求值阶段不同。如果输出粒度已包含该字段，则 <code>-df</code> ≠ <code>-f</code>。</p>
-<p><strong>修复</strong>：明确指定一个预期的求值阶段。可以直接引用、显式指定细粒度引用并在外层聚合，或使用移除修饰符。作用于不同字段的修饰符仍可并用。本次检查的构建版本接受了所检查的冲突，未给出诊断信息，并在外层求和前重复输出各区域的总计。这违反了必须拒绝此类冲突的约定。请参阅<a href="reference--semantics.zh.html#45-modifier-composition">修饰符组合</a>。</p>
+<p><strong>修复</strong>：表达一个明确的计算阶段。用裸引用、带外层聚合的显式细粒度引用，或移除修饰符。不同字段仍可共存。编译器现在用 <code>conflicting dimension modifiers +d and -d/-df for [fields]</code> 拒绝这些冲突（在 2026-11-20、2026-11-23 和 2026-11-29 构建上验证）。见<a href="reference--semantics.zh.html#45-modifier-composition">修饰符组合</a>。</p>
 <p><a id="p80"></a></p>
 <h2 id="p80--f---df-drops-a-non-grain-query-filter-from-the-report-row-set">P80. <code>-f</code> / <code>-df</code> 导致引用输出粒度之外字段的查询筛选器不再应用于报表行 <a class="section-link" aria-label="本节链接" href="#p80--f---df-drops-a-non-grain-query-filter-from-the-report-row-set">#</a></h2>
 <p><strong>错误行为</strong>：查询使用筛选器 <code>{门店编号}=1</code>，某个指标使用 <code>{-f: 门店编号}</code>，且 <code>门店编号</code> 不在输出粒度中 → 筛选器被无提示地省略 → 未筛选分支中的 FOJ 对应行出现在结果中。</p>

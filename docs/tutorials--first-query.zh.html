@@ -52,7 +52,7 @@ GROUP BY 地区
 <pre><code class="language-powershell">&amp; $dmlc --compile --strict query.sql --model=model.dml --json --artifacts=gen
 $LASTEXITCODE
 </code></pre>
-<p>JSON 中会显示 <code>status: ok</code> 和 <code>exitCode: 0</code>，<code>diagnostics</code> 中没有错误或警告。在 <code>data.sql</code> 中可以看到查询怎样按地区汇总销售额、计算平均值。输出列为 <code>地区</code>、<code>销售额</code> 和 <code>每笔平均销售额</code>。</p>
+<p>JSON 报告 <code>status: ok</code>、<code>exitCode: 0</code>，且 <code>diagnostics</code> 中没有错误或警告。<code>data.sql</code> 包含 <code>SUM(amount)</code>、<code>COUNT(1)</code> 和 <code>GROUP BY 地区</code>。最终投影包含 <code>地区</code>、<code>销售额</code> 和 <code>每笔平均销售额</code>。</p>
 <p>编译器可能会输出信息级诊断消息 <code>DATASET_GRAIN_UNVERIFIED</code>。我们编译了已声明的模型，但没有检查物理表 <code>TABLE_SALES</code>。</p>
 <h2 id="inspect-the-result">检查结果 <a class="section-link" aria-label="本节链接" href="#inspect-the-result">#</a></h2>
 <p>打开生成的 SQL 文件，该文件位于 <code>gen</code> 目录下。找到聚合表达式和按 <code>地区</code> 分组的子句。现在，模型和使用该模型的查询都已完整，生成的 SQL 也可供检查。</p>

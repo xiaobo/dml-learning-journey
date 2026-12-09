@@ -16,8 +16,16 @@
 <td>Keep the exit code and JSON; <a href="reference--error-codes.html">error code reference</a></td>
 </tr>
 <tr>
+<td>DELIVERY_ERROR or output file not written</td>
+<td>Check the destination, permissions, and exact artifact identity; <a href="reference--error-codes.html#delivery_error">delivery errors</a></td>
+</tr>
+<tr>
 <td>VALIDATION_ERROR</td>
 <td>Fix the keys or the data and retest; <a href="guide--duplicate-lookup-en.html">duplicate-key validation</a></td>
+</tr>
+<tr>
+<td>Aggregate/type error appears only during database validation</td>
+<td>Offline compile is type-agnostic; use database-aware validation and read its limits in <a href="how-to--compile-and-validate.html#4-validate-source-keys-and-database-acceptance">compile and validate</a></td>
 </tr>
 <tr>
 <td>Totals, shares, or historical values look wrong</td>
@@ -32,4 +40,5 @@
 <p>Save <code>dmlc --version</code>, the command, the exit code, the complete diagnostics, a minimal model/query, sanitized inputs, and the expected result. Remove passwords, tokens, real connection strings, and personal information. Give feedback through your existing product contact; this site does not list a public support channel yet, so do not submit private data to unrelated repositories.</p>
 <h2 id="versions-and-known-limits">Versions and known limits <a class="section-link" aria-label="Link to section" href="#versions-and-known-limits">#</a></h2>
 <p>Observations of a specific build apply only to that recorded build and its fixtures. Historical issues are not a defect list for the current version. When you see a difference, reproduce it with the current compiler and keep the generated SQL. Start with the <a href="checked-exercise-en.html">sales exercise</a> for its validation status; mark other dialects or unexecuted scenarios as &quot;not verified&quot;.</p>
+<p>One Windows literal-path mutation report remains unconfirmed: probes with ordinary backslash and forward-slash forms did not reproduce it, and the original launcher, exact arguments, and quoting evidence are missing. Treat that report as unresolved evidence, not as a confirmed path defect.</p>
 </main></body></html>

@@ -1,0 +1,101 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aggregate-on-drive クエリ · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="行母集団が結果グループ化より細かく、メジャーがロールアップ前にそれらの細かい行を見る必要がある場合に使用します。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Aggregate-on-drive クエリ · DML"><meta property="og:description" content="行母集団が結果グループ化より細かく、メジャーがロールアップ前にそれらの細かい行を見る必要がある場合に使用します。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="explanation--aggregate-on-drive.de.html">Deutsch</a> <a lang="en" hreflang="en" href="explanation--aggregate-on-drive.html">English</a> <a lang="zh" hreflang="zh" href="explanation--aggregate-on-drive.zh.html">中文</a></header><main><h1 id="aggregate-on-drive-queries">Aggregate-on-drive クエリ</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#1-three-query-shapes">1. 3つのクエリ形状</a></li><li><a href="#2-why-it-exists">2. 存在理由</a></li><li><a href="#3-pinning-the-fine-gate">3. 細かいゲートの固定</a></li><li><a href="#4-related-roles">4. 関連する役割</a></li></ul></details>
+<p><strong>行母集団</strong>が<strong>結果グループ化</strong>より細かく、メジャーがロールアップ前にそれらの細かい行を見る必要がある場合に使用します。</p>
+<h2 id="1-three-query-shapes">1. 3つのクエリ形状 <a class="section-link" aria-label="この節へのリンク" href="#1-three-query-shapes">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>記述形式</th>
+<th>YAML</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>明細</td>
+<td><code>dataset:</code> のみ（<code>columns.dimension</code> なし）</td>
+<td>データセット識別行ごとに1つの出力行</td>
+</tr>
+<tr>
+<td>集計</td>
+<td><code>columns.dimension</code> のみ（<code>dataset:</code> なし）</td>
+<td>リストされた粒度ごとに1つの出力行。メジャーは独自の母集団をもたらす</td>
+</tr>
+<tr>
+<td><strong>Aggregate-on-drive</strong></td>
+<td><strong>両方</strong><code>dataset:</code> と <code>columns.dimension</code></td>
+<td><code>dataset:</code> が駆動行セットを供給し、<code>columns.dimension</code> は <code>GROUP BY</code></td>
+</tr>
+</tbody></table>
+<p>データセット識別はクエリ粒度と<strong>同じかそれより細かく</strong>なければなりません。コンパイラはクエリディメンションフィールドを生成できない駆動データセットを拒否します。</p>
+<h2 id="2-why-it-exists">2. 存在理由 <a class="section-link" aria-label="この節へのリンク" href="#2-why-it-exists">#</a></h2>
+<p>古典的な集計クエリはキーユニオン/FOJ セマンティクスでメジャーを合成します。生命表のすべての <code>(payment_id, merchant_id)</code> など、細かい行の<strong>特定の駆動セット</strong>が必要で、<code>merchant_id</code> にグループ化する前に<strong>その細かい粒度で</strong>カウントまたは合計する場合、それは間違っています。</p>
+<p>Aggregate-on-drive は駆動を明示化します：</p>
+<pre><code class="language-yaml">DATASET_LIFE:
+    type: dataset
+    sql: |-
+        select distinct payment_id, merchant_id
+        from FACT_PAYMENT
+    dimension: [payment_id, merchant_id]
+    columns:
+        payment_id:
+        merchant_id:
+
+DATASET_DUP:
+    type: dataset
+    table: FACT_PAYMENT
+    columns:
+        payment_id:
+    measures:
+        payment_event_count: COUNT(1)
+
+merchant_duplicate_payments:
+    type: query
+    dataset: DATASET_LIFE
+    columns:
+        dimension:
+            - merchant_id
+        duplicate_payment_count: |-
+            COUNTIF({payment_event_count: {dimension: payment_id}} &gt; 2)
+</code></pre>
+<p>SQL と読みます：</p>
+<pre><code class="language-sql">FROM life AS t1                                    -- drive: every payment×merchant
+LEFT JOIN (
+    SELECT payment_id, COUNT(*) AS payment_event_count
+    FROM FACT_PAYMENT
+    GROUP BY payment_id
+) AS t2
+  ON t2.payment_id = t1.payment_id
+GROUP BY t1.merchant_id
+-- measure ≈ COUNT(CASE WHEN t2.payment_event_count &gt; 2 THEN 1 END)
+</code></pre>
+<h2 id="3-pinning-the-fine-gate">3. 細かいゲートの固定 <a class="section-link" aria-label="この節へのリンク" href="#3-pinning-the-fine-gate">#</a></h2>
+<p><code>{payment_event_count: {dimension: payment_id}}</code> はその参照の評価粒度を <code>[payment_id]</code> に置き換えます。<code>merchant_id</code> をまだ保持する駆動と組み合わせると、<code>COUNTIF(… &gt; 2)</code> は<strong>ゲートを通過する支払い</strong>をカウントし、クエリは <code>merchant_id</code> にロールアップします。</p>
+<p>契約が「生命 LEFT JOIN dup、その後カウント」の場合、<code>isnull(iif({payment_event_count} &gt; 2, 1, 0), 0)</code> に存在フィルタを加えた同粒度スカラーピールで置き換えては<strong>いけません</strong>。 マッチしない駆動行や FOJ デンシファイがある場合、そのピールはバッグを変更します。</p>
+<p>推奨：</p>
+<table>
+<thead>
+<tr>
+<th>目的</th>
+<th>推奨</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>名前付き母集団からの駆動行</td>
+<td><code>dataset:</code> + より粗い <code>columns.dimension</code></td>
+</tr>
+<tr>
+<td>述語を通過する細かいグループをカウント</td>
+<td>その駆動上の <code>COUNTIF({m: {dimension: fine_key}} op n)</code></td>
+</tr>
+<tr>
+<td>指定された駆動のない通常のマルチデータセットレポート</td>
+<td>集計クエリ（<code>dataset:</code> なし）</td>
+</tr>
+</tbody></table>
+<h2 id="4-related-roles">4. 関連する役割 <a class="section-link" aria-label="この節へのリンク" href="#4-related-roles">#</a></h2>
+<ul>
+<li>データセット <code>dimension:</code> はレポート <code>GROUP BY</code> ではなく<strong>識別</strong>のままです。</li>
+<li>クエリ <code>columns.dimension</code> は<strong>結果粒度</strong>のままです。</li>
+<li>メジャー <code>{dimension: …}</code>/<code>{+d: …}</code> は引き続き1つの参照のみの<strong>評価粒度</strong>を変更します。</li>
+</ul>
+<p><a href="explanation--dimensions.ja.html">ディメンションの役割</a>、<a href="reference--query-yaml.ja.html#42-detail-vs-aggregation">YAML クエリ</a>、<a href="reference--examples--aggregation.ja.html#count-gate-on-a-finer-drive">細粒度集計</a>を参照してください。</p>
+</main></body></html>

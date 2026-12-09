@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YAML query declarations · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="This page owns type: query, columns, filters, materialization selection, and after:. The query consumes the same model measures as Model Query SQL."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="YAML query declarations · DML"><meta property="og:description" content="This page owns type: query, columns, filters, materialization selection, and after:. The query consumes the same model measures as Model Query SQL."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--query-yaml.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--query-yaml.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--query-yaml.zh.html">中文</a></header><main><h1 id="yaml-query-declarations">YAML query declarations</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#basic-structure">Basic structure</a></li><li><a href="#detail-vs-aggregation">Detail vs aggregation</a></li><li><a href="#auto-join-of-multi-dataset-measures">Auto-join of multi-dataset measures</a></li><li><a href="#column-references-in-dml-format">Column references in DML format</a></li><li><a href="#auto-aliasing-and-direct-reference">Auto-aliasing and direct reference</a></li><li><a href="#visibility-hidden"><code>visibility: hidden</code></a></li><li><a href="#query-dimension-format">Query dimension format</a></li><li><a href="#filter-placement-hierarchy">Filter placement hierarchy</a></li><li><a href="#pk-chaining"><code>pk</code> chaining</a></li><li><a href="#after-clause"><code>after:</code> clause</a></li><li><a href="#allows-all"><code>allows: ALL</code></a></li><li><a href="#yaml-syntax-pitfalls">YAML syntax pitfalls</a></li><li><a href="#yaml-查询速查">YAML 查询速查</a></li></ul></details>
 <p>This page owns <code>type: query</code>, columns, filters, materialization selection, and <code>after:</code>. The query consumes the same model measures as <a href="reference--model-query-sql.html">Model Query SQL</a>.</p>
 <blockquote>
-<p><strong>Filename constraint:</strong> When compiling a <code>.dml</code> file with <code>dmlc -c</code>, the <code>type: query</code> block name must match the filename (without <code>.dml</code>). For example, a file named <code>my_report.dml</code> must contain <code>my_report: type: query</code>, not <code>some_other_name: type: query</code>. The compiler rejects mismatches with: <code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code>.</p>
+<p><strong>Filename constraint:</strong> When compiling a <code>.dml</code> file with <code>dmlc -c</code>, the <code>type: query</code> block name must match the filename (without <code>.dml</code>). For example, a file named <code>my_report.dml</code> must contain <code>my_report: type: query</code>, not <code>some_other_name: type: query</code>. The compiler rejects mismatches with: <code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code>. A <code>.dml</code> file holds <strong>one</strong> <code>type: query</code> block: compile and execute reject multi-query files with <code>only one model query is allowed. found: [...]</code>. Note that <code>--lint</code> checks syntax and schema only and does <strong>not</strong> report this constraint (checked build 2026-11-29), so a lint-only CI gate can pass a file that compilation later rejects — compile in CI rather than lint-only.</p>
 </blockquote>
 <p><a id="41-basic-structure"></a></p>
 <h2 id="basic-structure">Basic structure <a class="section-link" aria-label="Link to section" href="#basic-structure">#</a></h2>
@@ -17,7 +17,7 @@
         sales_yoy:
             formula: '{sales: yoy}'
 </code></pre>
-<p><code>columns:</code> is required. Its non-dimension keys name output columns; their values are formulas or direct measure references. An optional <code>dataset:</code> selects the dataset-query form and cannot be combined with <code>columns.dimension</code>.</p>
+<p><code>columns:</code> is required. Its non-dimension keys name output columns; their values are formulas or direct measure references. An optional <code>dataset:</code> selects a driving dataset. Alone it is a detail query; together with <code>columns.dimension</code> it is <a href="explanation--aggregate-on-drive.html">aggregate-on-drive</a> (dataset grain must be same or finer than the query grain).</p>
 <p>Query filters have these forms. Each key names a filter that measure-reference modifiers can address.</p>
 <table>
 <thead>
@@ -60,27 +60,44 @@
 </thead>
 <tbody><tr>
 <td>Aggregation</td>
-<td>No <code>dataset:</code> key</td>
-<td>Measures allowed; compiler aggregates</td>
+<td><code>columns.dimension</code> only (no <code>dataset:</code>)</td>
+<td>Measures allowed; each measure brings its population</td>
 </tr>
 <tr>
 <td>Detail</td>
-<td><code>dataset: DATASET_NAME</code></td>
-<td>No measures; raw columns only</td>
+<td><code>dataset: DATASET_NAME</code> only (no <code>columns.dimension</code>)</td>
+<td>Row-preserving; raw columns (and detail measure bindings when used)</td>
+</tr>
+<tr>
+<td>Aggregate-on-drive</td>
+<td><strong>both</strong> <code>dataset:</code> and <code>columns.dimension</code></td>
+<td>Dataset is the driving row set; must be same or finer than query grain; measures roll to <code>columns.dimension</code></td>
 </tr>
 </tbody></table>
-<pre><code class="language-yaml"># Detail query
+<pre><code class="language-yaml"># Detail query — one row per dataset identity
 product_list:
     type: query
     dataset: DATASET_PRODUCTS
     columns:
+        product:
+        product_name:
+
+# Aggregate-on-drive — finer drive, coarser GROUP BY
+# (see explanation/aggregate-on-drive.md)
+merchant_duplicate_payments:
+    type: query
+    dataset: DATASET_LIFE          # identity [payment_id, merchant_id]
+    columns:
         dimension:
-            - product
+            - merchant_id
+        duplicate_payment_count: |-
+            COUNTIF({payment_event_count: {dimension: payment_id}} &gt; 2)
 </code></pre>
 <p><a id="43-auto-join-of-multi-dataset-measures"></a></p>
 <h2 id="auto-join-of-multi-dataset-measures">Auto-join of multi-dataset measures <a class="section-link" aria-label="Link to section" href="#auto-join-of-multi-dataset-measures">#</a></h2>
 <p>When an aggregate query references measures from <strong>different datasets</strong>, they compose through <strong>FULL OUTER JOIN</strong> semantics on the shared dimension fields: rows that exist in only one dataset still appear, with NULL for the other dataset&#39;s measures.</p>
-<p>The <strong>emitted</strong> join type follows the proven population contract. The compiler starts from <code>FULL OUTER JOIN</code> and reduces each join to the strongest type proven by query filters: <code>"{primary_measure} is not null":</code> in <code>filters:</code> both prunes secondary-only rows and lowers the emitted join to <code>LEFT JOIN</code>; presence guards on both sides yield <code>INNER JOIN</code>. The guard matches a golden SQL <code>LEFT JOIN</code> only when valid primary groups cannot have a NULL primary measure. Prove that NULL/empty-group contract and inspect generated join types and output; otherwise the filter also deletes valid groups. Keep the guard out of <code>after:</code> so it remains visible to lineage, review, and reuse.</p>
+<p>The <strong>emitted</strong> join type follows the population contract the compiler can prove. The composition template starts from key-union / <code>FULL OUTER JOIN</code> semantics. A positive conjunctive filter such as <code>"{primary_measure} is not null":</code> can prune secondary-only rows when the measure is an unfilled driving-source measure whose non-null value cannot be manufactured on a missing row. If the compiler proves that shape, the key-union informational reminder is quiet and the emitted join can reduce toward <code>LEFT JOIN</code>; proven guards on both sides can reduce it toward <code>INNER JOIN</code>.</p>
+<p>Choose the guard deliberately. A dedicated presence measure such as an unfilled <code>COUNT(1)</code> preserves the primary population exactly. A business measure such as <code>SUM(amount)</code> is a stronger filter: it also removes real primary groups whose value is NULL. That stronger result is often intended, but it is not the same contract as exact presence. Fill, <code>coalesce</code>, time-shifted or grain-re-keyed values, windows, secondary-source measures, and cross-source compositions beyond plain NULL-propagating arithmetic do not prove driving population. A measure computed within one source qualifies whatever its formula, because the absent side of an outer join is NULL regardless of how the column was computed. The informational reminder remains when the compiler cannot prove the guard. The INFO reminder itself does not fail <code>--strict</code>. Keep population guards out of <code>after:</code> so they remain visible to lineage, review, and reuse.</p>
 <p>The formula-as-key shape is required: <code>"{expr}":</code> with an empty value. <code>name: {condition: …}</code> is schema-invalid.</p>
 <p><a id="44-column-references-in-dml-format"></a></p>
 <h2 id="column-references-in-dml-format">Column references in DML format <a class="section-link" aria-label="Link to section" href="#column-references-in-dml-format">#</a></h2>
@@ -147,7 +164,7 @@ product_list:
 </tbody></table>
 <p><strong>Key behaviors:</strong></p>
 <ul>
-<li><code>dmlc -c</code> does not validate dataset column existence against the table schema — a mismatched name compiles but produces runtime SQL errors. Use <code>validateOnly</code> (requires database connection) to catch mismatched names.</li>
+<li><code>dmlc -c</code> does not validate dataset column existence against the table schema — a mismatched name compiles but produces runtime SQL errors. Use <code>validate</code> (requires database connection) to catch mismatched names.</li>
 <li>When a query column name matches neither a measure nor a derivable dataset column, it errors as <code>not defined, add formula?</code>.</li>
 <li>When the query column name differs from the measure name, add an explicit formula (<code>display_name: '{measure_name}'</code>) or rename the measure with <code>abbr:</code>.</li>
 <li>A dataset column that is <strong>not derivable</strong> from the query dimension (e.g., a raw fact column with no dimension-field dependency) errors with <code>cannot be derived from dimension [store_id]</code>.</li>
@@ -318,7 +335,7 @@ measure/expression order, or TOP/LIMIT differs from the default. Don&#39;t re-ag
         sales:
     after: 'select * from {QUERY} ORDER BY sales DESC LIMIT 10'
 </code></pre>
-<p>When <code>after:</code> is present, <code>{QUERY}</code> is mandatory: it names the compiled query result consumed by the post-query statement. “Ordering only” means no business logic beyond this wrapper plus ORDER BY/TOP/LIMIT. The upstream compiler emits a <code>redundant ORDER BY</code> warning when an authored order matches the query&#39;s default output order. Follow its contextual hint: remove only the redundant <code>ORDER BY</code> clause when other important <code>after:</code> processing remains; remove the entire block only when nothing else remains.</p>
+<p>When <code>after:</code> is present, <code>{QUERY}</code> is mandatory: it names the compiled query result consumed by the post-query statement. “Ordering only” means no business logic beyond this wrapper plus ORDER BY/TOP/LIMIT. The compiler emits <code>redundant ORDER BY</code> when <code>after:</code> just selects all rows and columns from <code>{QUERY}</code> and repeats the default ascending order. Remove the entire block to use the default order. Keep explicit NULL placement and sorting used by pagination or other <code>after:</code> processing.</p>
 <p><strong>Wrong</strong>: Re-aggregating with <code>group by</code> in <code>after:</code> on a standard measure query. Let the query block aggregate measures.</p>
 <p><a id="411-allows-all"></a></p>
 <h2 id="allows-all"><code>allows: ALL</code> <a class="section-link" aria-label="Link to section" href="#allows-all">#</a></h2>

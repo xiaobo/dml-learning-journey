@@ -147,7 +147,7 @@ window.SmallJourneyLocales=window.SmallJourneyLocales||{};window.SmallJourneyLoc
     "capstone.text13": "预览只计算本页虚构数据，不能执行任意 DML。只有已记录的配套查询带有编译器证据，其他组合仍需单独编译检查。本页不连接数据库。",
     "capstone.text14": "下载已检查的项目",
     "capstone.text15": "查看本地编译命令",
-    "capstone.text16": "这些编译命令无需数据库连接。项目还含有示例数据和 SQL Server 建表脚本，供独立数据库练习使用。预期关联警告已记录在编译快照中；预期警告不代表严格检查通过。",
+    "capstone.text16": "编译无需数据库连接。执行并校验时，将 default 改为练习库的连接 ID。键并集诊断是信息提示。请确认只在对比月份出现的地区是否应纳入报表。",
     "capstone.text17": "进入编译器教程",
     "capstone.text18": "探索语言参考",
     "capstone.mazExtension": "使用 SQL Server Maz：数据就绪与 runner 进展",

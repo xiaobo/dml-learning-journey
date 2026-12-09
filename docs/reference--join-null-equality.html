@@ -29,9 +29,35 @@
 <p>For a composite key such as <code>(region, channel)</code>, <code>(NULL, 'online')</code> aligns with <code>(NULL, 'online')</code>. <code>(NULL, 'retail')</code> remains a separate group. Period calculations use the same rule for non-time grouping keys and keep their time matching rules.</p>
 <p>Use an explicit grouping expression such as <code>coalesce(region, 'UNKNOWN')</code> when the report calls for a labeled bucket. The expression adds any real <code>'UNKNOWN'</code> values to that same bucket.</p>
 <h2 id="population-fill-and-densification">Population, fill, and densification <a class="section-link" aria-label="Link to section" href="#population-fill-and-densification">#</a></h2>
-<p>A presence filter based on an unfilled presence measure can restrict the report to groups from a chosen source. A nullable business measure can be NULL even when its source group exists.</p>
-<p>Missing-row fill supplies a fallback measure value. Densification supplies missing entity or calendar rows. Neither operation establishes membership in a source population.</p>
+<p><strong>Population</strong> means which grouping keys appear in the result. In key-union composition the default population is the union of the keys produced by the independent measure sources. That is a valid choice, not an error: it preserves sales-only and refund-only groups alike. Current compilers may emit an informational key-union reminder so the author can confirm that this default was intended. The reminder is INFO, not a failure; <code>--strict</code> does not fail solely because intentional key-union composition is present.</p>
+<p>Use a population guard when the report should instead follow one source. Two forms have different meanings:</p>
+<table>
+<thead>
+<tr>
+<th>Guard</th>
+<th>Meaning</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Exact presence</td>
+<td>A dedicated unfilled measure such as <code>COUNT(1)</code> is non-null for every real source group and NULL when that source has no group</td>
+<td>Preserve the source population exactly, including groups whose business value is NULL</td>
+</tr>
+<tr>
+<td>Stronger business guard</td>
+<td>An unfilled business measure such as <code>SUM(amount)</code> is tested with <code>IS NOT NULL</code></td>
+<td>Keep only groups where that business value exists; this also removes real source groups whose measure value is NULL</td>
+</tr>
+</tbody></table>
+<p>A driving-source business measure can be a valid stronger guard when its non-null value cannot appear unless that source produced the group. For example:</p>
+<pre><code class="language-yaml">filters:
+  "sales_amount is not null":
+</code></pre>
+<p>This is stronger than exact presence. It is appropriate when the report genuinely means “groups with a non-null sales amount”, not merely “groups present in sales”. The proof comes from outer-join semantics rather than the measure&#39;s formula: a measure computed inside one source&#39;s own grouped subquery is NULL on every row that source did not produce, whatever its formula — division, conditional expressions, and casts included. A cross-source measure composed only with NULL-propagating arithmetic (<code>+ - * / %</code>) also qualifies, because its non-null value requires every operand — hence every source it references — to be present.</p>
+<p>Fill, <code>coalesce</code>, secondary-source measures, time-shifted or grain-re-keyed values, windows, and compositions that can manufacture a non-null value from NULL inputs (conditional or scalar shapes evaluated after the join) do not by themselves prove source membership: missing-row fill is post-join value substitution precisely so that absent rows still show a value. The compiler keeps the informational reminder when it cannot prove the guard.</p>
+<p>Missing-row <strong>fill</strong> supplies a fallback value after a row exists. It neither creates nor proves result rows. <strong>Densification</strong> is the separate operation of creating missing entity or calendar rows. Use a bounded calendar or entity spine when the business requirement is a complete calendar or entity list; do not use fill as a substitute for that spine.</p>
 <h2 id="build-evidence">Build evidence <a class="section-link" aria-label="Link to section" href="#build-evidence">#</a></h2>
-<p>This contract applies to compiler builds that include the November 19, 2026 grouping change. The October 16, 2026 build used ordinary <code>=</code> in the checked cross-dataset example. When checking a report compiled with an older build, inspect the generated predicate and compare results using a NULL-key example. A later checked example also emitted ordinary equality and passed strict compilation. Check the result with your compiler and data.</p>
+<p>This contract applies to compiler builds that include the November 19, 2026 grouping change. The October 16, 2026 build used ordinary <code>=</code> in the checked cross-dataset example. When checking a report compiled with an older build, inspect the generated predicate and compare results using a NULL-key example.</p>
 <p>The <a href="reference--semantics.html#34-cross-dataset-auto-join">core specification, cross-dataset auto-join</a> defines composition. <a href="how-to--review-model.html">Model review</a> lists the checks for changed queries.</p>
 </main></body></html>

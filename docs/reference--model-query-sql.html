@@ -47,7 +47,7 @@
 <td><code>FROM 渠道表现模型</code></td>
 </tr>
 </tbody></table>
-<p>How <code>--model=</code> interacts with that name (query / compile / validate-only):</p>
+<p>How <code>--model=</code> interacts with that name (query / compile / validate):</p>
 <table>
 <thead>
 <tr>
@@ -131,7 +131,7 @@ FROM acme.Claim
 </tr>
 </tbody></table>
 <p>These consumer-query restrictions do not prohibit SQL throughout DML. Dataset <code>sql:</code> can prepare supported joins, unions and subqueries; reference declared datasets as <code>{DATASET}</code> and respect physical table ownership. That relation must have an explicit correct key. The <a href="reference--model-structure.html#52-dataset-definition-type-dataset">dataset reference</a> describes validation of the checked derived relations. Filters baked into its SQL remain part of its population; moving SQL to the model does not automatically make every rule responsive to consumer context. See <a href="reference--model-structure.html#52-dataset-definition-type-dataset">dataset definitions</a>.</p>
-<p>Window functions (<code>OVER()</code>) are <strong>allowed</strong> in Model Query SQL — the compiler passes them through to generated SQL. For common patterns, prefer fn-macros from <a href="02-syntax--system_macros.dml"><code>system_macros.dml</code></a> (<code>rank</code>, <code>rank_asc</code>, <code>pot</code>, <code>grand</code>) — see <a href="reference--modifiers.html#22-function-modifiers">Function modifiers</a>. Where <code>OVER</code> belongs in a <code>.dml</code> model (<strong>window placement</strong>): <a href="explanation--window-placement.html">Window placement</a>.</p>
+<p>Inline window functions (<code>OVER()</code>) in a Model Query <code>SELECT</code> list are <strong>not a supported placement</strong> on the checked build (2026-11-29): plain-column forms are rejected by the grouping diagnostic, and brace-reference forms such as <code>rank() over (partition by {dimension: dt_month} ...)</code> can fail compilation without a diagnostic. Write the window in the model instead — a detail window as a calculated column, or a post-aggregation window in a measure formula — and reference that measure from the query. For common patterns, prefer fn-macros from <a href="02-syntax--system_macros.dml"><code>system_macros.dml</code></a> (<code>rank</code>, <code>rank_asc</code>, <code>pot</code>, <code>grand</code>) — see <a href="reference--modifiers.html#22-function-modifiers">Function modifiers</a>. The supported placements are described in <a href="explanation--window-placement.html">Window placement</a>.</p>
 <p><a id="32-select-rules"></a></p>
 <h3 id="select-rules">SELECT rules <a class="section-link" aria-label="Link to section" href="#select-rules">#</a></h3>
 <ul>
@@ -304,7 +304,7 @@ HAVING AGG(sales) &lt; AGG(sales, 'pp')
 <td><code>SELECT AGG(sales, '+f', region = 'North') FROM MODEL</code></td>
 </tr>
 </tbody></table>
-<p>Time-comparison syntax can produce strict findings for key-union joins on the checked build. These examples show query forms. Read the diagnostics and inspect the emitted joins before executing.</p>
+<p>Time-comparison syntax can compose independent sources with key-union semantics. A current compiler reminder about that default is informational rather than a strict failure by itself. These examples show query forms. Read the diagnostics and inspect the emitted joins before executing.</p>
 <p><a id="311-aggregation-lookup-table"></a></p>
 <h3 id="aggregation-lookup-table">Aggregation lookup table <a class="section-link" aria-label="Link to section" href="#aggregation-lookup-table">#</a></h3>
 <p>Model Query SQL (<code>FROM MODEL</code>) requires all aggregations to go through <strong>measures</strong> defined in <code>model.dml</code> or inline <code>/** dml ... **/</code> blocks (<a href="#312-inline-measures--dml--">inline measures</a>). Raw-column aggregations are rejected.</p>

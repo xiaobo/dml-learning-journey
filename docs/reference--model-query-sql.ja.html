@@ -47,7 +47,7 @@
 <td><code>FROM 渠道表现模型</code></td>
 </tr>
 </tbody></table>
-<p>クエリ、コンパイル、検証のみの場合に、<code>--model=</code> がこの名前の解決にどう影響するかを示します。</p>
+<p><code>--model=</code> がその名前とどう相互作用するか（query / compile / validate）：</p>
 <table>
 <thead>
 <tr>
@@ -131,7 +131,7 @@ FROM acme.Claim
 </tr>
 </tbody></table>
 <p>利用側のクエリに適用されるこれらの制約は、DML 全体で SQL の使用を禁止するものではありません。データセットの <code>sql:</code> では、サポートされている結合、UNION、サブクエリを使ってリレーションを用意できます。宣言済みのデータセットは <code>{DATASET}</code> として参照し、物理テーブルの所有関係に従ってください。そのリレーションには正しいキーを明示する必要があります。<a href="reference--model-structure.ja.html#52-dataset-definition-type-dataset">データセットリファレンス</a>では、検査対象となる派生リレーションの検証方法を説明します。データセットの SQL に組み込んだフィルターは、引き続きデータセットに含まれる行を決める条件になります。SQL をモデルに移しても、すべてのルールが利用側のコンテキストに自動で対応するわけではありません。<a href="reference--model-structure.ja.html#52-dataset-definition-type-dataset">データセット定義</a>を参照してください。</p>
-<p>モデルクエリの SQL では、ウィンドウ関数（<code>OVER()</code>）を<strong>使用できます</strong>。コンパイラーはウィンドウ関数を変更せず、生成する SQL に含めます。よく使うパターンでは、<a href="02-syntax--system_macros.dml"><code>system_macros.dml</code></a> の関数マクロ（<code>rank</code>、<code>rank_asc</code>、<code>pot</code>、<code>grand</code>）を優先してください。詳しくは<a href="reference--modifiers.ja.html#22-function-modifiers">関数修飾子</a>を参照してください。<code>.dml</code> モデルのどこに <code>OVER</code> を記述するか（<strong>ウィンドウ関数の配置</strong>）については、<a href="explanation--window-placement.ja.html">ウィンドウ関数の配置</a>を参照してください。</p>
+<p>Model Query の <code>SELECT</code> リスト内のインラインウィンドウ関数（<code>OVER()</code>）は、確認済みビルド（2026-11-29）では<strong>サポートされる配置ではありません</strong>。単純な列形式はグループ化診断で拒否され、<code>rank() over (partition by {dimension: dt_month} ...)</code> のようなブレース参照形式は診断なしでコンパイルに失敗することがあります。代わりに、明細ウィンドウは計算列として、集計後ウィンドウは指標式としてモデルに記述し、その指標をクエリから参照してください。一般的なパターンには、<a href="02-syntax--system_macros.dml"><code>system_macros.dml</code></a> の fn マクロ（<code>rank</code>、<code>rank_asc</code>、<code>pot</code>、<code>grand</code>）を優先してください。<a href="reference--modifiers.ja.html#22-function-modifiers">関数修飾子</a>を参照してください。サポートされる配置は <a href="explanation--window-placement.ja.html">ウィンドウ配置</a> で説明されています。</p>
 <p><a id="32-select-rules"></a></p>
 <h3 id="select-rules">SELECT のルール <a class="section-link" aria-label="この節へのリンク" href="#select-rules">#</a></h3>
 <ul>
@@ -293,7 +293,7 @@ HAVING AGG(売上高) &lt; AGG(売上高, 'pp')
 <td><code>SELECT AGG(売上高, '+f', 地域 = 'North') FROM MODEL</code></td>
 </tr>
 </tbody></table>
-<p>検証したビルドでは、期間比較の構文を使うと、キーの和集合に基づく結合について厳格な診断が出ることがあります。これらの例はクエリの記述形式を示しています。実行前に診断メッセージを読み、生成された結合を確認してください。</p>
+<p>時間比較構文では、独立したソースをキーの和集合セマンティクスで合成できます。この既定動作に関する現在のコンパイラ通知は、それだけでは strict 失敗ではなく情報提供です。これらの例はクエリ形式を示しています。実行前に診断を読み、出力された結合を確認してください。</p>
 <p><a id="311-aggregation-lookup-table"></a></p>
 <h3 id="aggregation-lookup-table">集計の早見表 <a class="section-link" aria-label="この節へのリンク" href="#aggregation-lookup-table">#</a></h3>
 <p>Model Query SQL（<code>FROM MODEL</code>）では、すべての集計を、<code>model.dml</code> またはインラインの <code>/** dml ... **/</code> ブロック（<a href="#312-inline-measures--dml--">インライン指標</a>）で定義した<strong>指標</strong>を使って行う必要があります。元の列を直接集計するクエリは拒否されます。</p>

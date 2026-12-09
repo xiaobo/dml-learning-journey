@@ -101,7 +101,7 @@
 </tr>
 <tr>
 <td>ロールアップする複合指標から余分な行や、本来存在しない <code>left = right</code> の行が出力される</td>
-<td>データセットをまたぐ <code>-df</code> は <code>FULL OUTER JOIN</code> を生成する。<code>'{primary_measure} is not null':</code> で結果を絞り込む。</td>
+<td>データセットをまたぐ <code>-df</code> はキーの和集合 / <code>FULL OUTER</code> セマンティクスを使用します。厳密な駆動存在確認、または意図的に強い駆動ソースの補完なし業務指標 <code>'{primary_measure} is not null':</code> を使用してください</td>
 <td><a href="reference--troubleshooting--grain-and-joins.ja.html#p73">P73</a></td>
 </tr>
 <tr>
@@ -258,7 +258,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--tooling.ja.html#p34">P34</a></td>
-<td>結果を信頼して利用する前に validateOnly を実行しない</td>
+<td>信頼した使用の前に validate を実行していない</td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--tooling.ja.html#p35">P35</a></td>
@@ -302,7 +302,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--queries.ja.html#p45">P45</a></td>
-<td>明細クエリで指標を使う</td>
+<td>明細クエリのメジャー（aggregate-on-drive との対比）</td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--queries.ja.html#p46">P46</a></td>

@@ -16,8 +16,16 @@
 <td>Speichern Sie den Exitcode und die JSON-Ausgabe. Siehe <a href="reference--error-codes.de.html">Referenz der Fehlercodes</a>.</td>
 </tr>
 <tr>
+<td>DELIVERY_ERROR oder Ausgabedatei nicht geschrieben</td>
+<td>Prüfen Sie Ziel, Berechtigungen und genaue Artefaktidentität; <a href="reference--error-codes.de.html#delivery_error">Bereitstellungsfehler</a></td>
+</tr>
+<tr>
 <td>VALIDATION_ERROR</td>
 <td>Korrigieren Sie die Schlüssel oder die Daten und testen Sie erneut. Siehe <a href="guide--duplicate-lookup.de.html">Prüfung auf doppelte Schlüssel</a>.</td>
+</tr>
+<tr>
+<td>Aggregat-/Typfehler tritt nur bei der Datenbankvalidierung auf</td>
+<td>Die Offline-Kompilierung ist typunabhängig; verwenden Sie die datenbankbewusste Validierung und lesen Sie ihre Grenzen unter <a href="how-to--compile-and-validate.de.html#4-validate-source-keys-and-database-acceptance">Kompilieren und Validieren</a></td>
 </tr>
 <tr>
 <td>Summen, Anteile oder historische Werte erscheinen fehlerhaft</td>
@@ -32,4 +40,5 @@
 <p>Speichern Sie die Ausgabe von <code>dmlc --version</code>, den Befehl, den Exitcode, die vollständigen Diagnoseinformationen, ein minimales Modell bzw. eine minimale Abfrage, bereinigte Eingabedaten und das erwartete Ergebnis. Entfernen Sie Passwörter, Token, echte Verbindungszeichenfolgen und personenbezogene Daten. Geben Sie Feedback über Ihren bestehenden Produktkontakt. Auf dieser Website ist noch kein öffentlicher Supportkanal aufgeführt. Übermitteln Sie daher keine privaten Daten an projektfremde Repositorys.</p>
 <h2 id="versions-and-known-limits">Versionen und bekannte Einschränkungen <a class="section-link" aria-label="Link zum Abschnitt" href="#versions-and-known-limits">#</a></h2>
 <p>Beobachtungen zu einem bestimmten Build gelten nur für den dokumentierten Build und seine Testdaten. Frühere Probleme sind keine Fehlerliste für die aktuelle Version. Wenn Sie eine Abweichung feststellen, reproduzieren Sie sie mit dem aktuellen Compiler und speichern Sie den generierten SQL-Code. Prüfen Sie zuerst den Validierungsstatus der <a href="checked-exercise-de.html">Vertriebsübung</a>. Kennzeichnen Sie andere Dialekte oder nicht ausgeführte Szenarien als „not verified“.</p>
+<p>Ein Bericht über veränderte literale Windows-Pfade ist weiterhin unbestätigt: Tests mit gewöhnlichen Schrägstrich- und umgekehrten Schrägstrichformen reproduzierten ihn nicht, und Nachweise zu ursprünglichem Starter, genauen Argumenten und Anführungszeichen fehlen. Behandeln Sie den Bericht als ungeklärten Hinweis, nicht als bestätigten Pfadfehler.</p>
 </main></body></html>

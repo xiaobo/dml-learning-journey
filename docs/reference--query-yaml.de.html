@@ -1,7 +1,7 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abfragedeklarationen in YAML · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Diese Seite beschreibt type: query, Spalten, Filter, die Auswahl der Materialisierung und after:. Die Abfrage verwendet dieselben Modellkennzahlen wie die Modellabfrage in SQL."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Abfragedeklarationen in YAML · DML"><meta property="og:description" content="Diese Seite beschreibt type: query, Spalten, Filter, die Auswahl der Materialisierung und after:. Die Abfrage verwendet dieselben Modellkennzahlen wie die Modellabfrage in SQL."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--query-yaml.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--query-yaml.html">English</a> <a lang="zh" hreflang="zh" href="reference--query-yaml.zh.html">中文</a></header><main><h1 id="yaml-query-declarations">Abfragedeklarationen in YAML</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#basic-structure">Grundstruktur</a></li><li><a href="#detail-vs-aggregation">Detail und Aggregation</a></li><li><a href="#auto-join-of-multi-dataset-measures">Automatische Joins für Kennzahlen aus mehreren Datasets</a></li><li><a href="#column-references-in-dml-format">Spaltenreferenzen im DML-Format</a></li><li><a href="#auto-aliasing-and-direct-reference">Automatische Aliaszuordnung und direkte Referenz</a></li><li><a href="#visibility-hidden"><code>visibility: hidden</code></a></li><li><a href="#query-dimension-format">Format für Abfragedimensionen</a></li><li><a href="#filter-placement-hierarchy">Ebenen für die Platzierung von Filtern</a></li><li><a href="#pk-chaining">Verkettung mit <code>pk</code></a></li><li><a href="#after-clause"><code>after:</code>-Klausel</a></li><li><a href="#allows-all"><code>allows: ALL</code></a></li><li><a href="#yaml-syntax-pitfalls">Häufige Fehler in der YAML-Syntax</a></li><li><a href="#yaml-查询速查">Kurzreferenz für YAML-Abfragen</a></li></ul></details>
 <p>Diese Seite beschreibt <code>type: query</code>, Spalten, Filter, die Auswahl der Materialisierung und <code>after:</code>. Die Abfrage verwendet dieselben Modellkennzahlen wie <a href="reference--model-query-sql.de.html">die Modellabfrage in SQL</a>.</p>
 <blockquote>
-<p><strong>Vorgabe für Dateinamen:</strong> Beim Kompilieren einer <code>.dml</code>-Datei mit <code>dmlc -c</code> muss der Name des <code>type: query</code>-Blocks mit dem Dateinamen ohne die Endung <code>.dml</code> übereinstimmen. Die Datei <code>my_report.dml</code> muss zum Beispiel <code>my_report: type: query</code> statt <code>some_other_name: type: query</code> enthalten. Bei abweichenden Namen bricht der Compiler mit folgender Meldung ab: <code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code>.</p>
+<p><strong>Dateinamensbeschränkung:</strong> Beim Kompilieren einer <code>.dml</code>-Datei mit <code>dmlc -c</code> muss der <code>type: query</code>-Blockname dem Dateinamen (ohne <code>.dml</code>) entsprechen. Beispielsweise muss eine Datei namens <code>my_report.dml</code> <code>my_report: type: query</code> enthalten, nicht <code>some_other_name: type: query</code>. Der Compiler weist Abweichungen zurück mit: <code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code>. Eine <code>.dml</code>-Datei enthält <strong>nur einen</strong> <code>type: query</code>-Block: Compile und Execute weisen Mehrabfragedateien mit <code>only one model query is allowed. found: [...]</code> zurück. Beachten Sie, dass <code>--lint</code> nur Syntax und Schema prüft und diese Beschränkung <strong>nicht</strong> meldet (geprüfter Build 2026-11-29), sodass ein reines Lint-CI-Gate eine Datei passieren lassen kann, die die Kompilierung später zurückweist — kompilieren Sie in CI statt nur zu linten.</p>
 </blockquote>
 <p><a id="41-basic-structure"></a></p>
 <h2 id="basic-structure">Grundstruktur <a class="section-link" aria-label="Link zum Abschnitt" href="#basic-structure">#</a></h2>
@@ -17,7 +17,7 @@
         UmsatzZumVorjahr:
             formula: '{Umsatz: yoy}'
 </code></pre>
-<p><code>columns:</code> ist erforderlich. Die Schlüssel, die keine Dimension angeben, benennen die Ausgabespalten. Ihre Werte sind Formeln oder direkte Kennzahlreferenzen. Der optionale Schlüssel <code>dataset:</code> wählt die Dataset-Abfrageform und kann nicht mit <code>columns.dimension</code> kombiniert werden.</p>
+<p><code>columns:</code> ist erforderlich. Seine Nicht-Dimensionsschlüssel benennen Ausgabespalten; ihre Werte sind Formeln oder direkte Measure-Referenzen. Ein optionales <code>dataset:</code> wählt einen treibenden Datensatz. Allein ist es eine Detailabfrage; zusammen mit <code>columns.dimension</code> ist es <a href="explanation--aggregate-on-drive.de.html">aggregate-on-drive</a> (die Datensatzgranularität muss gleich oder feiner als die Abfragegranularität sein).</p>
 <p>Abfragefilter haben die folgenden Formen. Jeder Schlüssel benennt einen Filter, den Modifikatoren in Kennzahlreferenzen ansprechen können.</p>
 <table>
 <thead>
@@ -60,27 +60,44 @@
 </thead>
 <tbody><tr>
 <td>Aggregation</td>
-<td>Kein Schlüssel <code>dataset:</code></td>
-<td>Kennzahlen sind zulässig. Der Compiler aggregiert sie.</td>
+<td>nur <code>columns.dimension</code> (kein <code>dataset:</code>)</td>
+<td>Measures erlaubt; jedes Measure bringt seine Grundgesamtheit mit</td>
 </tr>
 <tr>
 <td>Detail</td>
-<td><code>dataset: DATASET_NAME</code></td>
-<td>Keine Kennzahlen. Nur unverarbeitete Spalten sind zulässig.</td>
+<td>nur <code>dataset: DATASET_NAME</code> (kein <code>columns.dimension</code>)</td>
+<td>Zeilenerhaltend; rohe Spalten (und Detail-Measure-Bindungen bei Verwendung)</td>
+</tr>
+<tr>
+<td>Aggregate-on-drive</td>
+<td><strong>sowohl</strong> <code>dataset:</code> als auch <code>columns.dimension</code></td>
+<td>Der Datensatz ist die treibende Zeilenmenge; muss gleich oder feiner als die Abfragegranularität sein; Measures rollen auf <code>columns.dimension</code> hoch</td>
 </tr>
 </tbody></table>
-<pre><code class="language-yaml"># Detail query
+<pre><code class="language-yaml"># Detail query — one row per dataset identity
 Produktliste:
     type: query
     dataset: DATASET_PRODUCTS
     columns:
+        Produkt:
+        product_name:
+
+# Aggregate-on-drive — finer drive, coarser GROUP BY
+# (see explanation/aggregate-on-drive.md)
+merchant_duplicate_payments:
+    type: query
+    dataset: DATASET_LIFE          # identity [payment_id, merchant_id]
+    columns:
         dimension:
-            - Produkt
+            - merchant_id
+        duplicate_payment_count: |-
+            COUNTIF({payment_event_count: {dimension: payment_id}} &gt; 2)
 </code></pre>
 <p><a id="43-auto-join-of-multi-dataset-measures"></a></p>
 <h2 id="auto-join-of-multi-dataset-measures">Automatische Joins für Kennzahlen aus mehreren Datasets <a class="section-link" aria-label="Link zum Abschnitt" href="#auto-join-of-multi-dataset-measures">#</a></h2>
 <p>Wenn eine Aggregatabfrage Kennzahlen aus <strong>verschiedenen Datasets</strong> referenziert, werden diese nach den Regeln eines <strong>FULL OUTER JOIN</strong> über die gemeinsamen Dimensionsfelder zusammengeführt. Zeilen, die nur in einem Dataset vorkommen, erscheinen ebenfalls. Die Kennzahlen des jeweils anderen Datasets haben den Wert NULL.</p>
-<p>Der <strong>generierte</strong> Join-Typ richtet sich danach, welche Zeilen nachweislich im Ergebnis bleiben müssen. Der Compiler geht von <code>FULL OUTER JOIN</code> aus und verwendet für jeden Join den restriktivsten Typ, der sich aus den Abfragefiltern ableiten lässt. <code>"{primary_measure} is not null":</code> unter <code>filters:</code> entfernt Zeilen, die nur auf der Sekundärseite vorkommen, und ändert den generierten Join-Typ zu <code>LEFT JOIN</code>. Wenn Filterbedingungen auf beiden Seiten einen vorhandenen Wert verlangen, ergibt sich <code>INNER JOIN</code>. Die Bedingung liefert nur dann dasselbe Ergebnis wie ein <code>LEFT JOIN</code> in der SQL-Referenzabfrage, wenn die primäre Kennzahl in gültigen Primärgruppen nie NULL sein kann. Weisen Sie diese Annahme für NULL und leere Gruppen nach und prüfen Sie die generierten Join-Typen und die Ausgabe. Andernfalls entfernt der Filter auch gültige Gruppen. Platzieren Sie die Bedingung außerhalb von <code>after:</code>, damit sie bei der Analyse der Datenherkunft, bei der Prüfung und bei der Wiederverwendung sichtbar bleibt.</p>
+<p>Der <strong>ausgegebene</strong> Join-Typ folgt dem Zeilenmengenvertrag, den der Compiler beweisen kann. Die Kompositionsvorlage beginnt mit Schlüsselvereinigungs- / <code>FULL OUTER JOIN</code>-Semantik. Ein positiver konjunktiver Filter wie <code>"{primary_measure} is not null":</code> kann nur in der Sekundärquelle vorhandene Zeilen entfernen, wenn die Kennzahl eine nicht aufgefüllte Kennzahl der treibenden Quelle ist, deren Nicht-Null-Wert auf einer fehlenden Zeile nicht erzeugt werden kann. Wenn der Compiler diese Form beweist, bleibt der informative Hinweis zur Schlüsselvereinigung aus, und der ausgegebene Join kann in Richtung <code>LEFT JOIN</code> reduziert werden; bewiesene Schutzbedingungen auf beiden Seiten können ihn in Richtung <code>INNER JOIN</code> reduzieren.</p>
+<p>Wählen Sie die Schutzbedingung bewusst. Eine dedizierte Präsenzkennzahl wie ein nicht aufgefülltes <code>COUNT(1)</code> behält die primäre Zeilenmenge exakt bei. Eine fachliche Kennzahl wie <code>SUM(amount)</code> ist ein strengerer Filter: Sie entfernt auch reale Primärgruppen, deren Wert NULL ist. Dieses strengere Ergebnis ist häufig beabsichtigt, aber nicht derselbe Vertrag wie exakte Präsenz. Fill, <code>coalesce</code>, zeitverschobene oder auf eine andere Ebene umgeschlüsselte Werte, Fenster, Kennzahlen der Sekundärquelle und quellenübergreifende Kombinationen jenseits einfacher NULL-propagierender Arithmetik beweisen die treibende Zeilenmenge nicht. Eine innerhalb einer Quelle berechnete Kennzahl erfüllt die Bedingung unabhängig von ihrer Formel, weil die fehlende Seite eines Outer Joins NULL ist, wie die Spalte auch berechnet wurde. Der informative Hinweis bleibt bestehen, wenn der Compiler die Schutzbedingung nicht beweisen kann. Der INFO-Hinweis selbst lässt <code>--strict</code> nicht fehlschlagen. Halten Sie Schutzbedingungen für die Zeilenmenge aus <code>after:</code> heraus, damit sie für Herkunft, Prüfung und Wiederverwendung sichtbar bleiben.</p>
 <p>Der Ausdruck muss als Schlüssel angegeben werden: <code>"{expr}":</code> mit leerem Wert. <code>name: {condition: …}</code> entspricht nicht dem Schema.</p>
 <p><a id="44-column-references-in-dml-format"></a></p>
 <h2 id="column-references-in-dml-format">Spaltenreferenzen im DML-Format <a class="section-link" aria-label="Link zum Abschnitt" href="#column-references-in-dml-format">#</a></h2>
@@ -147,7 +164,7 @@ Produktliste:
 </tbody></table>
 <p><strong>Verhalten im Detail:</strong></p>
 <ul>
-<li><code>dmlc -c</code> prüft nicht anhand des Tabellenschemas, ob Dataset-Spalten vorhanden sind. Die Kompilierung gelingt auch bei einem abweichenden Namen, bei der Ausführung treten jedoch SQL-Fehler auf. Verwenden Sie <code>validateOnly</code>, um abweichende Namen zu erkennen. Dazu ist eine Datenbankverbindung erforderlich.</li>
+<li><code>dmlc -c</code> prüft nicht anhand des Tabellenschemas, ob Dataset-Spalten vorhanden sind. Die Kompilierung gelingt auch bei einem abweichenden Namen, bei der Ausführung treten jedoch SQL-Fehler auf. Verwenden Sie <code>validate</code>, um abweichende Namen zu erkennen. Dazu ist eine Datenbankverbindung erforderlich.</li>
 <li>Wenn der Name einer Abfragespalte weder mit einer Kennzahl noch mit einer ableitbaren Dataset-Spalte übereinstimmt, wird der Fehler <code>not defined, add formula?</code> ausgegeben.</li>
 <li>Wenn sich der Name der Abfragespalte vom Namen der Kennzahl unterscheidet, geben Sie eine explizite Formel an (<code>display_name: '{measure_name}'</code>) oder benennen Sie die Kennzahl mit <code>abbr:</code> um.</li>
 <li>Eine Dataset-Spalte, die sich <strong>nicht aus der Abfragedimension ableiten lässt</strong>, führt zum Fehler <code>cannot be derived from dimension [Filialnummer]</code>. Dies betrifft beispielsweise eine unverarbeitete Faktenspalte ohne Abhängigkeit von einem Dimensionsfeld.</li>
@@ -310,7 +327,7 @@ columns:
         Umsatz:
     after: 'select * from {QUERY} ORDER BY Umsatz DESC LIMIT 10'
 </code></pre>
-<p>Wenn <code>after:</code> vorhanden ist, ist <code>{QUERY}</code> erforderlich. Damit wird das Ergebnis der kompilierten Abfrage bezeichnet, das die nachgelagerte Anweisung verwendet. „Nur Sortierung“ bedeutet, dass der Block außer dieser Klammerung und ORDER BY/TOP/LIMIT keine fachliche Logik enthält. Der vorgelagerte Compiler gibt die Warnung <code>redundant ORDER BY</code> aus, wenn die angegebene Sortierung der Standardreihenfolge der Abfrageausgabe entspricht. Beachten Sie den Hinweis zur jeweiligen Stelle. Entfernen Sie nur die redundante <code>ORDER BY</code>-Klausel, wenn unter <code>after:</code> noch andere wichtige Verarbeitungsschritte stehen. Entfernen Sie den gesamten Block nur, wenn keine weiteren Verarbeitungsschritte übrig bleiben.</p>
+<p>Wenn <code>after:</code> vorhanden ist, ist <code>{QUERY}</code> verpflichtend: Es benennt das kompilierte Abfrageergebnis, das von der Post-Query-Anweisung konsumiert wird. „Nur Sortierung“ bedeutet keine Geschäftslogik über diesen Wrapper plus ORDER BY/TOP/LIMIT hinaus. Der Compiler gibt <code>redundant ORDER BY</code> aus, wenn <code>after:</code> nur alle Zeilen und Spalten aus <code>{QUERY}</code> auswählt und die standardmäßige aufsteigende Reihenfolge wiederholt. Entfernen Sie den gesamten Block, um die Standardreihenfolge zu verwenden. Behalten Sie explizite NULL-Platzierung und Sortierung bei, die von Paginierung oder anderer <code>after:</code>-Verarbeitung verwendet wird.</p>
 <p><strong>Falsch</strong>: Bei einer Standardabfrage für Kennzahlen unter <code>after:</code> mit <code>group by</code> erneut aggregieren. Lassen Sie die Kennzahlen im Abfrageblock aggregieren.</p>
 <p><a id="411-allows-all"></a></p>
 <h2 id="allows-all"><code>allows: ALL</code> <a class="section-link" aria-label="Link zum Abschnitt" href="#allows-all">#</a></h2>

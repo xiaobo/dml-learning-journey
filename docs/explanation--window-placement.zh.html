@@ -61,7 +61,7 @@
 </code></pre>
 <p>当查询行按 <code>[地区, 客户]</code> 的粒度定义时，分区表达式保留查询中的其他字段，此处为 <code>地区</code>。经验证的 SQL 先按地区和客户分组，再在每个地区内对 <code>SUM(amount)</code> 进行排名。排名的输入不包括物理事实行。</p>
 <p><code>+d</code> 建立一个粒度更细的聚合阶段。它不会将分组值变成明细窗口的属性。源数据过滤器、窗口结果过滤器和最终报表过滤器可能会选出不同的行集合。</p>
-<p>Model Query 也接受经过验证的直接编写窗口表达式的形式。<a href="reference--model-query-sql.zh.html">查询参考</a>介绍了可用的查询接口。接受其中一种写法，并不代表支持任意窗口帧或方言。</p>
+<p>Model Query 也接受经过检查的原始窗口形式。<a href="reference--model-query-sql.zh.html">查询参考</a>描述了查询表面。接受一种形式不等于支持任意帧或方言。在 Model Query 的 <code>SELECT</code> 列表中内联窗口调用不是受支持的形态：裸列形式会被 pick-one 分组诊断拒绝，<code>rank() over (partition by {dimension: dt_month} ...)</code> 等花括号引用形式在实测构建（2026-11-29）上编译失败且无诊断。应把窗口写进指标公式，在 <code>PARTITION BY</code> 中使用 <code>{dimension: &lt;dim&gt;}</code> 或 <code>{-d: &lt;dim&gt;}</code>；<code>PARTITION BY</code> 中的直接列引用会被拒绝并给出放置提示。</p>
 <h2 id="row-windows-and-calendar-periods">行窗口与日历期间 <a class="section-link" aria-label="本节链接" href="#row-windows-and-calendar-periods">#</a></h2>
 <p>聚合后的行窗口使用在其计算阶段仍保留的行，并按顺序处理这些行。如果在窗口计算前将累计销售额查询筛选为仅包含二月，一月的数据就会被排除。<a href="examples--running-total-zh.html">使用命名查询计算累计总额的示例</a>验证了这种筛选情况和一个可复用的窗口指标。</p>
 <p>如果业务定义采用截至明确截止日期的日历期间，请使用 <code>ytd</code> 等时间宏。如果定义采用所选行按顺序排列后的窗口帧，请使用行窗口。月份缺失、过滤器的应用阶段以及并列行的排序方式都可能改变行窗口帧。SUM 窗口可以运行，并不能证明累计去重计数或累计比率也能运行，请分别测试这些定义。</p>

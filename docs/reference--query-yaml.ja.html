@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YAML でのクエリ宣言 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="このページでは、type: query、列、フィルター、マテリアライズ方式の選択、after:を扱います。このクエリでは、SQL でのモデルクエリと同じモデル指標を使用します。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="YAML でのクエリ宣言 · DML"><meta property="og:description" content="このページでは、type: query、列、フィルター、マテリアライズ方式の選択、after:を扱います。このクエリでは、SQL でのモデルクエリと同じモデル指標を使用します。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--query-yaml.de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--query-yaml.html">English</a> <a lang="zh" hreflang="zh" href="reference--query-yaml.zh.html">中文</a></header><main><h1 id="yaml-query-declarations">YAML でのクエリ宣言</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#basic-structure">基本構造</a></li><li><a href="#detail-vs-aggregation">明細と集計</a></li><li><a href="#auto-join-of-multi-dataset-measures">複数のデータセットの指標の自動結合</a></li><li><a href="#column-references-in-dml-format">DML 形式での列参照</a></li><li><a href="#auto-aliasing-and-direct-reference">自動エイリアスと直接参照</a></li><li><a href="#visibility-hidden"><code>visibility: hidden</code></a></li><li><a href="#query-dimension-format">クエリディメンションの形式</a></li><li><a href="#filter-placement-hierarchy">フィルターを配置する階層</a></li><li><a href="#pk-chaining"><code>pk</code> の連鎖</a></li><li><a href="#after-clause"><code>after:</code> 句</a></li><li><a href="#allows-all"><code>allows: ALL</code></a></li><li><a href="#yaml-syntax-pitfalls">YAML 構文でよくある間違い</a></li><li><a href="#yaml-查询速查">YAML クエリ早見表</a></li></ul></details>
 <p>このページでは、<code>type: query</code>、列、フィルター、マテリアライズ方式の選択、<code>after:</code>を扱います。このクエリでは、<a href="reference--model-query-sql.ja.html">SQL でのモデルクエリ</a>と同じモデル指標を使用します。</p>
 <blockquote>
-<p><strong>ファイル名の制約：</strong><code>.dml</code> ファイルを <code>dmlc -c</code> でコンパイルする場合、<code>type: query</code> ブロックの名前はファイル名から拡張子 <code>.dml</code> を除いた部分と一致する必要があります。たとえば、<code>my_report.dml</code> には <code>my_report: type: query</code> を記述する必要があり、<code>some_other_name: type: query</code> は使用できません。名前が一致しない場合、コンパイラは次のエラーを返します：<code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code>。</p>
+<p><strong>ファイル名制約：</strong><code>dmlc -c</code> で <code>.dml</code> ファイルをコンパイルする場合、<code>type: query</code> ブロック名はファイル名（<code>.dml</code> を除く）と一致しなければなりません。例えば <code>my_report.dml</code> という名前のファイルは <code>some_other_name: type: query</code> ではなく <code>my_report: type: query</code> を含む必要があります。コンパイラは不一致を <code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code> で拒否します。<code>.dml</code> ファイルは<strong>1つ</strong>の <code>type: query</code> ブロックのみを保持します：compile と execute は複数クエリファイルを <code>only one model query is allowed. found: [...]</code> で拒否します。<code>--lint</code> は構文とスキーマのみをチェックし、この制約を報告<strong>しません</strong>（チェック済みビルド 2026-11-29）。そのため lint のみの CI ゲートは、後でコンパイルに拒否されるファイルを通す可能性があります — lint のみではなく CI でコンパイルしてください。</p>
 </blockquote>
 <p><a id="41-basic-structure"></a></p>
 <h2 id="basic-structure">基本構造 <a class="section-link" aria-label="この節へのリンク" href="#basic-structure">#</a></h2>
@@ -17,7 +17,7 @@
         売上高前年同期比:
             formula: '{売上高: yoy}'
 </code></pre>
-<p><code>columns:</code> は必須です。ディメンションを指定するキー以外は出力列の名前を表し、その値には式または指標への直接参照を指定します。オプションの <code>dataset:</code> はデータセットクエリ形式を選択するもので、<code>columns.dimension</code> とは併用できません。</p>
+<p><code>columns:</code> は必須です。その非ディメンションキーは出力列を命名し、値は数式または直接のメジャー参照です。オプションの <code>dataset:</code> は駆動データセットを選択します。単独では明細クエリであり、<code>columns.dimension</code> と組み合わせると <a href="explanation--aggregate-on-drive.ja.html">aggregate-on-drive</a> になります（データセット粒度はクエリ粒度と同じかそれより細かくなければなりません）。</p>
 <p>クエリフィルターには次の形式があります。各キーはフィルターの名前を表し、指標参照の修飾子からその名前で指定できます。</p>
 <table>
 <thead>
@@ -60,27 +60,44 @@
 </thead>
 <tbody><tr>
 <td>集計</td>
-<td><code>dataset:</code> キーなし</td>
-<td>指標を使用できます。コンパイラが集計を行います。</td>
+<td><code>columns.dimension</code> のみ（<code>dataset:</code> なし）</td>
+<td>メジャー可。各メジャーはその母集団をもたらす</td>
 </tr>
 <tr>
 <td>明細</td>
-<td><code>dataset: DATASET_NAME</code></td>
-<td>指標は使用できず、元の列のみ使用できます。</td>
+<td><code>dataset: DATASET_NAME</code> のみ（<code>columns.dimension</code> なし）</td>
+<td>行保持。生の列（および使用時の明細メジャーバインディング）</td>
+</tr>
+<tr>
+<td>Aggregate-on-drive</td>
+<td><strong>両方</strong><code>dataset:</code> と <code>columns.dimension</code></td>
+<td>データセットは駆動行セット。クエリ粒度と同じかそれより細かくなければならない。メジャーは <code>columns.dimension</code> にロールアップする</td>
 </tr>
 </tbody></table>
-<pre><code class="language-yaml"># Detail query
+<pre><code class="language-yaml"># Detail query — one row per dataset identity
 商品一覧:
     type: query
     dataset: DATASET_PRODUCTS
     columns:
+        商品:
+        product_name:
+
+# Aggregate-on-drive — finer drive, coarser GROUP BY
+# (see explanation/aggregate-on-drive.md)
+merchant_duplicate_payments:
+    type: query
+    dataset: DATASET_LIFE          # identity [payment_id, merchant_id]
+    columns:
         dimension:
-            - 商品
+            - merchant_id
+        duplicate_payment_count: |-
+            COUNTIF({payment_event_count: {dimension: payment_id}} &gt; 2)
 </code></pre>
 <p><a id="43-auto-join-of-multi-dataset-measures"></a></p>
 <h2 id="auto-join-of-multi-dataset-measures">複数のデータセットの指標の自動結合 <a class="section-link" aria-label="この節へのリンク" href="#auto-join-of-multi-dataset-measures">#</a></h2>
 <p>集計クエリが<strong>異なるデータセット</strong>の指標を参照する場合、共通のディメンションフィールドを使い、<strong>FULL OUTER JOIN</strong>の規則に従って結合します。一方のデータセットにしか存在しない行も結果に含まれ、もう一方のデータセットの指標は NULL になります。</p>
-<p><strong>生成される</strong>結合タイプは、結果に残ることが保証される行に応じて決まります。コンパイラは <code>FULL OUTER JOIN</code> を起点として、クエリフィルターから導ける最も制約の強い結合タイプを各結合に適用します。<code>filters:</code> に <code>"{primary_measure} is not null":</code> を指定すると、副側にしか存在しない行が除外され、生成される結合は <code>LEFT JOIN</code> になります。両側で値の存在を要求する条件がある場合は <code>INNER JOIN</code> になります。この条件を適用した結果が、基準となる SQL の <code>LEFT JOIN</code> の結果と一致するのは、有効な主側グループで主指標が NULL になり得ない場合に限ります。NULL と空グループに関するこの前提が成り立つことを確認し、生成された結合タイプと出力を検証してください。前提が成り立たない場合、フィルターは有効なグループも除外します。データリネージ、レビュー、再利用時にこの条件を確認できるよう、<code>after:</code> の外に記述してください。</p>
+<p><strong>出力される</strong>結合種別は、コンパイラが証明できる行集合契約に従います。合成テンプレートはキーの和集合 / <code>FULL OUTER JOIN</code> セマンティクスから始まります。<code>"{primary_measure} is not null":</code> のような肯定の連言フィルターは、指標が補完なしの駆動ソース指標であり、その非 NULL 値が欠落行で作り出せない場合に、副ソースだけの行を除去できます。コンパイラがこの形を証明できれば、キーの和集合に関する情報通知は表示されず、出力結合は <code>LEFT JOIN</code> に近づくことがあります。両側のガードが証明されれば <code>INNER JOIN</code> に近づくことがあります。</p>
+<p>ガードは意図的に選択してください。補完なしの <code>COUNT(1)</code> のような専用存在確認指標は、主行集合を厳密に保持します。<code>SUM(amount)</code> のような業務指標はより強いフィルターで、値が NULL の実在する主グループも除外します。この強い結果は意図どおりのことが多い一方、厳密な存在確認とは同じ契約ではありません。Fill、<code>coalesce</code>、時間シフトまたは粒度キー変更された値、ウィンドウ、副ソースの指標、および単純な NULL 伝播算術を超えるクロスソース合成は、駆動行集合を証明しません。1 つのソース内で計算される指標は、外部結合で欠けている側が列の計算方法に関係なく NULL になるため、式の形に関係なく条件を満たします。コンパイラがガードを証明できない場合、情報通知は残ります。INFO 通知自体で <code>--strict</code> は失敗しません。行集合ガードは <code>after:</code> に入れず、リネージ、レビュー、再利用から見えるようにしてください。</p>
 <p>式をキーにする形式が必須です。<code>"{expr}":</code> と記述し、値は空にします。<code>name: {condition: …}</code> はスキーマに適合しません。</p>
 <p><a id="44-column-references-in-dml-format"></a></p>
 <h2 id="column-references-in-dml-format">DML 形式での列参照 <a class="section-link" aria-label="この節へのリンク" href="#column-references-in-dml-format">#</a></h2>
@@ -147,7 +164,7 @@
 </tbody></table>
 <p><strong>主な動作：</strong></p>
 <ul>
-<li><code>dmlc -c</code> は、データセットの列がテーブルスキーマに存在するかどうかを検証しません。列名が一致していなくてもコンパイルは成功しますが、実行時に SQL エラーが発生します。列名の不一致を検出するには <code>validateOnly</code> を使用してください。データベース接続が必要です。</li>
+<li><code>dmlc -c</code> は、データセットの列がテーブルスキーマに存在するかどうかを検証しません。列名が一致していなくてもコンパイルは成功しますが、実行時に SQL エラーが発生します。列名の不一致を検出するには <code>validate</code> を使用してください。データベース接続が必要です。</li>
 <li>クエリ列の名前が指標名にも導出可能なデータセットの列名にも一致しない場合、<code>not defined, add formula?</code> エラーが発生します。</li>
 <li>クエリ列の名前が指標名と異なる場合は、式（<code>display_name: '{measure_name}'</code>）を明示的に指定するか、<code>abbr:</code> で指標名を変更してください。</li>
 <li>クエリのディメンションから<strong>導出できない</strong>データセットの列を参照すると、<code>cannot be derived from dimension [店舗番号]</code> エラーが発生します。たとえば、ディメンションフィールドに依存しない元のファクト列がこれに該当します。</li>
@@ -310,7 +327,7 @@ columns:
         売上高:
     after: 'select * from {QUERY} ORDER BY 売上高 DESC LIMIT 10'
 </code></pre>
-<p><code>after:</code> を指定する場合は、<code>{QUERY}</code> が必須です。これは、クエリ後の文が参照する、コンパイル済みクエリの結果を表します。「並べ替えのみ」とは、このラッパーと ORDER BY/TOP/LIMIT 以外に業務ロジックがないことを意味します。明示した並べ替え順がクエリの既定の出力順と一致すると、前段のコンパイラが <code>redundant ORDER BY</code> 警告を出します。該当箇所のヒントに従ってください。<code>after:</code> にほかの重要な処理が残る場合は、冗長な <code>ORDER BY</code> 句だけを削除します。ブロック全体を削除するのは、ほかに処理が残らない場合だけです。</p>
+<p><code>after:</code> が存在する場合、<code>{QUERY}</code> は必須です：ポストクエリ文が消費するコンパイル済みクエリ結果を命名します。「順序付けのみ」とは、このラッパーと ORDER BY/TOP/LIMIT を超えるビジネスロジックがないことを意味します。<code>after:</code> が <code>{QUERY}</code> からすべての行と列を選択し、デフォルトの昇順を繰り返すだけの場合、コンパイラは <code>redundant ORDER BY</code> を発行します。デフォルトの順序を使用するにはブロック全体を削除します。ページネーションやその他の <code>after:</code> 処理で使用される明示的な NULL の配置とソートは維持してください。</p>
 <p><strong>誤り</strong>：標準の指標クエリで、<code>after:</code> 内の <code>group by</code> を使って再集計する。指標の集計はクエリブロックで行います。</p>
 <p><a id="411-allows-all"></a></p>
 <h2 id="allows-all"><code>allows: ALL</code> <a class="section-link" aria-label="この節へのリンク" href="#allows-all">#</a></h2>
