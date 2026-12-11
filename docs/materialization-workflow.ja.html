@@ -6,9 +6,10 @@
 <h2 id="2-declare-and-install">2. 宣言してインストールする <a class="section-link" aria-label="この節へのリンク" href="#2-declare-and-install">#</a></h2>
 <p><a href="reference--materialization.ja.html">宣言のリファレンス</a>に従い、粒度（行や集計値を定義するレベル）、指標、許可するマテリアライズを選びます。現在のバージョンのヘルプを確認してから、隔離された練習用データベースで次を実行します。</p>
 <pre><code class="language-powershell">dmlc --advanced-help
-dmlc --setup model.dml --connection=default
+dmlc --init --connection=default             # runtime (calendar + Maz catalog/shared procedures), once per database
+dmlc --setup model.dml --connection=default   # this model's materialize definitions (target tables, writers, dependencies)
 </code></pre>
-<p>セットアップはデータベースにマテリアライズ用のプロシージャをインストールする書き込み操作です。診断出力をすべて確認します。通常のクエリでも、必要に応じてプロシージャがインストールまたは更新される場合があります。実際の動作は、現在のバージョンと接続によって異なります。</p>
+<p><code>init</code>はモデルに依存しないランタイムをインストールし、<code>setup</code>はこのモデルの materialize 定義だけを登録します。どちらも書き込み操作なので、診断出力をすべて確認してください。セットアップはランタイムが存在することが前提で、存在しない場合は「run dmlc init first」というヒントとともに即座に失敗します。特権アカウントでオフラインにプロビジョニングするには、<code>dmlc --init --output-dir=DIR --dialect=&lt;dialect&gt;</code>で冪等なスクリプトを出力してください。新しいデータベースでは、通常のクエリが必要に応じてマテリアライゼーションに先立ってランタイムをインストールします。実際の動作は現在のバージョンと接続によって異なります。</p>
 <h2 id="3-confirm-hits-and-compare-results">3. マテリアライズの利用を確認し、結果を比較する <a class="section-link" aria-label="この節へのリンク" href="#3-confirm-hits-and-compare-results">#</a></h2>
 <pre><code class="language-powershell">dmlc --validate query.sql --model=model.dml --connection=default --json
 dmlc query.sql --model=model.dml --connection=default --output=optimized.json --overwrite

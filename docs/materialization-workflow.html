@@ -6,9 +6,10 @@
 <h2 id="2-声明与安装">2. 声明与安装 <a class="section-link" aria-label="本节链接" href="#2-声明与安装">#</a></h2>
 <p>按<a href="reference--materialization.zh.html">声明参考</a>选择粒度、指标和允许的物化。查看当前版本帮助后，在隔离练习库执行：</p>
 <pre><code class="language-powershell">dmlc --advanced-help
-dmlc --setup model.dml --connection=default
+dmlc --init --connection=default             # 运行时（日历 + Maz catalog/共享过程），每个数据库装一次
+dmlc --setup model.dml --connection=default   # 本模型的物化定义（目标表、writer、依赖）
 </code></pre>
-<p>setup 会安装数据库物化过程，属于写操作。检查完整诊断。常规查询可能按需安装或刷新所需过程，实际行为以当前版本和连接为准。</p>
+<p><code>init</code> 安装模型无关的运行时，<code>setup</code> 只注册本模型的物化定义——两者都是写操作，检查完整诊断。setup 要求运行时已就位，缺失时快速失败并提示先执行 init；给特权账号离线预置可用 <code>dmlc --init --output-dir=DIR --dialect=&lt;dialect&gt;</code> 产出幂等脚本。新库上常规查询会按需先补装运行时再安装物化，实际行为以当前版本和连接为准。</p>
 <h2 id="3-确认命中并比较结果">3. 确认命中并比较结果 <a class="section-link" aria-label="本节链接" href="#3-确认命中并比较结果">#</a></h2>
 <pre><code class="language-powershell">dmlc --validate query.sql --model=model.dml --connection=default --json
 dmlc query.sql --model=model.dml --connection=default --output=optimized.json --overwrite

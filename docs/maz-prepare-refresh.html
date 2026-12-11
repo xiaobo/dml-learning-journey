@@ -1,5 +1,5 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>选择 Maz prepare 与 refresh · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="prepare 为本次查询准备所需数据，refresh 处理源数据变化。部署时执行 setup_sql，Query 的准备执行单元检查就绪后再查询，运维时通过 DML_MAZ_PROGRESS 查看全局进展。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/maz-prepare-refresh.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/maz-prepare-refresh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/maz-prepare-refresh-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/maz-prepare-refresh.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/maz-prepare-refresh.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="选择 Maz prepare 与 refresh · DML"><meta property="og:description" content="prepare 为本次查询准备所需数据，refresh 处理源数据变化。部署时执行 setup_sql，Query 的准备执行单元检查就绪后再查询，运维时通过 DML_MAZ_PROGRESS 查看全局进展。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/maz-prepare-refresh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="maz-prepare-refresh.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="maz-prepare-refresh.ja.html">日本語</a> <a lang="en" hreflang="en" href="maz-prepare-refresh-en.html">English</a></header><main><h1 id="选择-maz-prepare-与-refresh">选择 Maz prepare 与 refresh</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#根据任务选择入口">根据任务选择入口</a></li><li><a href="#准备好本次数据再查询">准备好本次数据再查询</a></li><li><a href="#prepare-参数">prepare 参数</a></li><li><a href="#refresh-参数与全匹配">refresh 参数与全匹配</a></li><li><a href="#从-maz-或源表选择变化范围">从 Maz 或源表选择变化范围</a></li><li><a href="#查看全局-runner-进展">查看全局 runner 进展</a></li><li><a href="#中断与重试">中断与重试</a></li><li><a href="#执行条件与结果边界">执行条件与结果边界</a></li></ul></details>
-<p>prepare 为本次查询准备所需数据，refresh 处理源数据变化。部署时执行 <code>setup_sql</code>，Query 的准备执行单元检查就绪后再查询，运维时通过 <code>DML_MAZ_PROGRESS</code> 查看全局进展。</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>选择 Maz prepare 与 refresh · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="prepare 为本次查询准备所需数据，refresh 处理源数据变化。部署时先 dmlc --init 安装共享 runtime，再执行模型生成的 setup_sql，Query 的准备执行单元检查就绪后再查询，运维时通过 DML_MAZ_PROGRESS 查看全局进展。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/maz-prepare-refresh.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/maz-prepare-refresh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/maz-prepare-refresh-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/maz-prepare-refresh.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/maz-prepare-refresh.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="选择 Maz prepare 与 refresh · DML"><meta property="og:description" content="prepare 为本次查询准备所需数据，refresh 处理源数据变化。部署时先 dmlc --init 安装共享 runtime，再执行模型生成的 setup_sql，Query 的准备执行单元检查就绪后再查询，运维时通过 DML_MAZ_PROGRESS 查看全局进展。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/maz-prepare-refresh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="maz-prepare-refresh.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="maz-prepare-refresh.ja.html">日本語</a> <a lang="en" hreflang="en" href="maz-prepare-refresh-en.html">English</a></header><main><h1 id="选择-maz-prepare-与-refresh">选择 Maz prepare 与 refresh</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#根据任务选择入口">根据任务选择入口</a></li><li><a href="#准备好本次数据再查询">准备好本次数据再查询</a></li><li><a href="#prepare-参数">prepare 参数</a></li><li><a href="#refresh-参数与全匹配">refresh 参数与全匹配</a></li><li><a href="#从-maz-或源表选择变化范围">从 Maz 或源表选择变化范围</a></li><li><a href="#查看全局-runner-进展">查看全局 runner 进展</a></li><li><a href="#中断与重试">中断与重试</a></li><li><a href="#执行条件与结果边界">执行条件与结果边界</a></li></ul></details>
+<p>prepare 为本次查询准备所需数据，refresh 处理源数据变化。部署时先 <code>dmlc --init</code> 安装共享 runtime，再执行模型生成的 <code>setup_sql</code>，Query 的准备执行单元检查就绪后再查询，运维时通过 <code>DML_MAZ_PROGRESS</code> 查看全局进展。</p>
 <h2 id="根据任务选择入口">根据任务选择入口 <a class="section-link" aria-label="本节链接" href="#根据任务选择入口">#</a></h2>
 <table>
 <thead>
@@ -47,7 +47,7 @@
 <p>同一数据库最多一个 runner 执行实际构建。runner 负责依赖顺序、writer 调用和逐片提交。默认实现无需 Service Broker、SQL Server Agent 或后台应用服务；它不承诺调用返回或连接断开后继续在后台工作。</p>
 <p>按同一请求及其参数执行以下顺序：</p>
 <ol>
-<li>部署时执行 <code>setup_sql</code>，安装共享 runtime 和各 Maz 的 writer。</li>
+<li>部署时先 <code>dmlc --init --connection=&lt;id&gt;</code> 安装共享 runtime（catalog、共享过程、进展视图；或用 <code>--output-dir</code> 产出脚本），再执行模型生成的 <code>setup_sql</code> 注册各 Maz 的 writer 与依赖。setup 在 runtime 缺失时快速失败并提示先 init。</li>
 <li>查询时执行生成的 <code>prepare_sql</code>。它集中完成普通准备、实际就绪检查和必要的重试，正常返回一行 <code>data_ready=1</code>。</li>
 <li>正常返回后执行业务 <code>sql</code>。准备错误或等待超时后停止本次查询，排除原因后重试。</li>
 </ol>
@@ -165,7 +165,7 @@ EXEC dbo.DML_REFRESH_MAZ
 <p>日期分片不支持附带非日期值参数；整表只有一个当前参数绑定证明。</p>
 <p><a id="runner-progress"></a></p>
 <h2 id="查看全局-runner-进展">查看全局 runner 进展 <a class="section-link" aria-label="本节链接" href="#查看全局-runner-进展">#</a></h2>
-<p>执行当前构建生成的 <code>setup_sql</code> 后，查询共享视图：</p>
+<p>共享进展视图属于 runtime（<code>dmlc --init</code> 安装；历史版本由 <code>setup_sql</code> 安装）。就位后查询：</p>
 <pre><code class="language-sql">SELECT pending_partitions, runner_running, estimated_seconds
 FROM dbo.DML_MAZ_PROGRESS;
 </code></pre>
@@ -289,7 +289,7 @@ EXEC dbo.DML_REFRESH_MAZ;
 <td>共享全局进展视图</td>
 </tr>
 </tbody></table>
-<p>日历及其维护例程由系统安装负责。重新部署前停止新请求并确认 runner 已退出，再执行生成的 setup。</p>
+<p>日历及其维护例程由系统安装负责（<code>dmlc --init</code> 预置脚本；dmlc 建连时的 ensure 按滚动窗口自愈维护）。重新部署前停止新请求并确认 runner 已退出，再执行生成的 setup。</p>
 </details>
 
 <p>用同一份销售数据查看<a href="maz-sqlserver.html">月汇总到季度汇总的练习</a>。</p>

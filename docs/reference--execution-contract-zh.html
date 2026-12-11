@@ -56,7 +56,7 @@
 <p>如果消费方工具只接受单条 <code>SELECT</code>——很多 BI 工具如此——多语句产物无法直接粘贴进去。此时用 <code>--embed</code> 编译出可嵌套为子查询的形态，并在目标数据库上验证结果后再用于生产。</p>
 <p><a id="calendar-dependency"></a></p>
 <h2 id="3-系统日历是运行时依赖">3. 系统日历是运行时依赖 <a class="section-link" aria-label="本节链接" href="#3-系统日历是运行时依赖">#</a></h2>
-<p>使用了时间选项或时间修饰符的产物会引用 <code>DML_CALENDAR</code> 表，但产物从不包含它的建表语句。单语句和多语句形态都是如此，<code>--embed</code> 输出也一样。执行 SQL 之前，日历必须已存在于目标 schema。初始化方式、固定的 2016–2036 覆盖范围、以及如何用特权账号预置，见<a href="reference--model-structure.zh.html#system-calendar">系统日历</a>。</p>
+<p>使用了时间选项或时间修饰符的产物会引用 <code>DML_CALENDAR</code> 表，但产物从不包含它的建表语句。单语句和多语句形态都是如此，<code>--embed</code> 输出也一样。执行 SQL 之前，日历必须已存在于目标 schema。预置方式：<code>dmlc init --connection=&lt;id&gt;</code> 直接安装，或 <code>dmlc init --output-dir=DIR --dialect=&lt;dialect&gt;</code> 产出幂等脚本交给特权账号执行。日历是<strong>滚动的 21 年窗口</strong> [当前年−10, 当前年+11)——2016–2036 只是 2026 年的快照；初始化脚本在执行时锚定窗口，跨年后需重跑一次（新一年首次 dmlc 建连会自动滚动刷新）。</p>
 <p><a id="output-capture"></a></p>
 <h2 id="4-捕获机器可读输出">4. 捕获机器可读输出 <a class="section-link" aria-label="本节链接" href="#4-捕获机器可读输出">#</a></h2>
 <p>用 <code>--output</code> 把结果和报告写入文件，编码由编译器控制。某些平台上用 shell 重定向 stdout 是有损的：</p>

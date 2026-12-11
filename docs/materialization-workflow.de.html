@@ -6,9 +6,10 @@
 <h2 id="2-declare-and-install">2. Deklarieren und installieren <a class="section-link" aria-label="Link zum Abschnitt" href="#2-declare-and-install">#</a></h2>
 <p>Legen Sie anhand der <a href="reference--materialization.de.html">Referenz zur Deklaration</a> die Ebene fest, auf der Zeilen oder Summen definiert sind. Wählen Sie die Kennzahlen und legen Sie fest, welche Materialisierungen zulässig sind. Prüfen Sie die Hilfe zur aktuellen Version und führen Sie anschließend Folgendes in einer isolierten Übungsdatenbank aus:</p>
 <pre><code class="language-powershell">dmlc --advanced-help
-dmlc --setup model.dml --connection=default
+dmlc --init --connection=default             # runtime (calendar + Maz catalog/shared procedures), once per database
+dmlc --setup model.dml --connection=default   # this model's materialize definitions (target tables, writers, dependencies)
 </code></pre>
-<p>Das Setup installiert die Datenbankprozeduren für die Materialisierung und führt dabei einen Schreibvorgang aus. Prüfen Sie sämtliche Diagnoseausgaben. Reguläre Abfragen können benötigte Prozeduren bei Bedarf installieren oder aktualisieren. Das tatsächliche Verhalten hängt von der aktuellen Version und der Verbindung ab.</p>
+<p><code>init</code> installiert die modellunabhängige Laufzeitumgebung; <code>setup</code> registriert nur die Materialize-Definitionen dieses Modells — beides sind Schreibvorgänge, prüfen Sie daher die vollständige Diagnose. Setup setzt eine vorhandene Laufzeitumgebung voraus und schlägt andernfalls mit dem Hinweis „run dmlc init first“ sofort fehl; zur Offline-Bereitstellung mit einem privilegierten Konto erzeugen Sie idempotente Skripte über <code>dmlc --init --output-dir=DIR --dialect=&lt;dialect&gt;</code>. Auf einer leeren Datenbank installieren reguläre Abfragen die Laufzeitumgebung bei Bedarf vor der Materialisierung; das tatsächliche Verhalten hängt von der aktuellen Version und der Verbindung ab.</p>
 <h2 id="3-confirm-hits-and-compare-results">3. Nutzung der Materialisierung prüfen und Ergebnisse vergleichen <a class="section-link" aria-label="Link zum Abschnitt" href="#3-confirm-hits-and-compare-results">#</a></h2>
 <pre><code class="language-powershell">dmlc --validate query.sql --model=model.dml --connection=default --json
 dmlc query.sql --model=model.dml --connection=default --output=optimized.json --overwrite

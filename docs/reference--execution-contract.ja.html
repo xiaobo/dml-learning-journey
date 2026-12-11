@@ -56,7 +56,7 @@
 <p>消費ツールが単一の <code>SELECT</code> のみを受け付ける場合 — 多くの BI ツールがそうです — 複数文のアーティファクトを直接貼り付けることはできません。サブクエリとしてネストすることを意図した形状のために <code>--embed</code> でコンパイルし、本番使用前にターゲットデータベースで結果を検証してください。</p>
 <p><a id="calendar-dependency"></a></p>
 <h2 id="3-the-system-calendar-is-a-runtime-dependency">3. システムカレンダーはランタイム依存 <a class="section-link" aria-label="この節へのリンク" href="#3-the-system-calendar-is-a-runtime-dependency">#</a></h2>
-<p>時間オプションまたは時間修飾子を使用するアーティファクトは <code>DML_CALENDAR</code> テーブルを参照しますが、その DDL を含むことはありません。これは単一文と複数文の両方の形状、および <code>--embed</code> 出力に適用されます。SQL が実行される前にカレンダーがターゲットスキーマに存在しなければなりません。初期化、固定された 2016–2036 のカバレッジ、特権アカウントでのプロビジョニングについては<a href="reference--model-structure.ja.html#system-calendar">システムカレンダー</a>を参照してください。</p>
+<p>時間オプションや時間修飾子を使用するアーティファクトは<code>DML_CALENDAR</code>テーブルを参照しますが、そのDDLは含みません。これは単一ステートメントと複数ステートメントの両方の形態、および<code>--embed</code>出力に適用されます。SQLを実行する前に、カレンダーがターゲットスキーマに存在している必要があります。<code>dmlc init --connection=&lt;id&gt;</code>でプロビジョニングします(または<code>dmlc init --output-dir=DIR --dialect=&lt;dialect&gt;</code>で冪等なスクリプトを出力し、特権アカウントで実行します)。カレンダーは21年のローリングウィンドウ<code>[current year − 10, current year + 11)</code>で、2016–2036は2026時点のスナップショットです。プロビジョニングスクリプトは実行日を基準にウィンドウを固定するため、年をまたいだら再実行してください(新しい年の最初のdmlc接続で自動的に更新されます)</p>
 <p><a id="output-capture"></a></p>
 <h2 id="4-capturing-machine-readable-output">4. 機械可読出力のキャプチャ <a class="section-link" aria-label="この節へのリンク" href="#4-capturing-machine-readable-output">#</a></h2>
 <p><code>--output</code> を使用して結果とレポートをファイルに書き込みます。コンパイラがエンコーディングを制御します。stdout のシェルリダイレクトは一部のプラットフォームで損失があります：</p>

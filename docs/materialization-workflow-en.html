@@ -6,9 +6,10 @@
 <h2 id="2-declare-and-install">2. Declare and install <a class="section-link" aria-label="Link to section" href="#2-declare-and-install">#</a></h2>
 <p>Pick the grain, measures, and allowed materializations following the <a href="reference--materialization.html">declaration reference</a>. Check the current version&#39;s help, then run in an isolated practice database:</p>
 <pre><code class="language-powershell">dmlc --advanced-help
-dmlc --setup model.dml --connection=default
+dmlc --init --connection=default             # runtime (calendar + Maz catalog/shared procedures), once per database
+dmlc --setup model.dml --connection=default   # this model's materialize definitions (target tables, writers, dependencies)
 </code></pre>
-<p>Setup installs the database materialization procedures and is a write operation. Check the complete diagnostics. Regular queries may install or refresh required procedures on demand; actual behavior depends on the current version and connection.</p>
+<p><code>init</code> installs the model-independent runtime; <code>setup</code> registers only this model&#39;s materialize definitions — both are write operations, so check the complete diagnostics. Setup requires the runtime to be present and fails fast with a &quot;run dmlc init first&quot; hint otherwise; to provision offline with a privileged account, emit idempotent scripts via <code>dmlc --init --output-dir=DIR --dialect=&lt;dialect&gt;</code>. On a fresh database, regular queries install the runtime before the materialization on demand; actual behavior depends on the current version and connection.</p>
 <h2 id="3-confirm-hits-and-compare-results">3. Confirm hits and compare results <a class="section-link" aria-label="Link to section" href="#3-confirm-hits-and-compare-results">#</a></h2>
 <pre><code class="language-powershell">dmlc --validate query.sql --model=model.dml --connection=default --json
 dmlc query.sql --model=model.dml --connection=default --output=optimized.json --overwrite

@@ -116,7 +116,7 @@ INSERT INTO monthly_sales VALUES
 <p>如果手头已有查询，可以从 SQL 生成模型和查询草稿。</p>
 <pre><code class="language-powershell">dmlc --to-dml raw.sql --output=recovered.dml
 </code></pre>
-<p>CSV、Excel 和 Parquet 数据文件也可以作为输入，但在实测构建上输出是<strong>仅含数据集的骨架，不是模型草稿</strong>：列名取自文件首行，没有类型、没有数据集键、没有 measure 和 query。没有表头的文件会把首行数据值当作列名，请先补表头再转换。把骨架当作手工填写的基础——先核对列清单与文件一致，再自行补类型、键和 measure，然后走下面的审查流程。</p>
+<p>CSV、Excel 和 Parquet 数据文件也可以作为输入，但在实测构建上输出是<strong>仅含数据集的骨架，不是模型草稿</strong>：只列出列名，没有数据集键、measure 和 query。列类型不出现，因为 DML 列从不声明存储类型——物理类型属于数据库。多工作表的 Excel 工作簿按每个工作表生成一个数据集骨架。没有表头的文件会把首行数据值当作列名，请先补表头再转换。把骨架当作手工填写的基础——先核对列清单与文件一致，再自行补键、measure 和 query，然后走下面的审查流程。</p>
 <pre><code class="language-powershell">dmlc --to-dml sales.csv --output=staging/sales.dml --overwrite
 </code></pre>
 <p>为草稿指定新的输出路径，并保留生成时的警告。以上命令已用 dmlc 0.3.16 核对。各操作支持的参数不同，运行转换命令前请查看对应帮助。检查推断出的键、公式、参与计算的记录和警告，再编译并验证查询。在同一份源数据上分别运行原查询和恢复出的查询，对比结果后再决定是否采用草稿。</p>
