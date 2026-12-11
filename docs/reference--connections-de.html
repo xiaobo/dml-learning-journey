@@ -1,0 +1,117 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verbindungskonfiguration (connections.json) · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Eine Verbindung teilt dem Compiler mit, wo Validierung und Abfragen ausgeführt werden. Die Datei liegt unter .dmlc/connections.json im Workspace-Stammverzeichnis. Das Stammverzeichnis wird in dieser Reihenfolge"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--connections.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Verbindungskonfiguration (connections.json) · DML"><meta property="og:description" content="Eine Verbindung teilt dem Compiler mit, wo Validierung und Abfragen ausgeführt werden. Die Datei liegt unter .dmlc/connections.json im Workspace-Stammverzeichnis. Das Stammverzeichnis wird in dieser Reihenfolge"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--connections-de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--connections-ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--connections.html">English</a> <a lang="zh" hreflang="zh" href="reference--connections-zh.html">中文</a></header><main><h1 id="verbindungskonfiguration-connectionsjson">Verbindungskonfiguration (connections.json)</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#felder">Felder</a></li><li><a href="#url-formen">URL-Formen</a></li><li><a href="#anmeldedaten">Anmeldedaten</a></li><li><a href="#mindestberechtigungen">Mindestberechtigungen</a></li></ul></details>
+<p>Eine Verbindung teilt dem Compiler mit, wo Validierung und Abfragen ausgeführt werden. Die Datei liegt unter <code>.dmlc/connections.json</code> im Workspace-Stammverzeichnis. Das Stammverzeichnis wird in dieser Reihenfolge aufgelöst: <code>--workspace</code>-Argument &gt; Umgebungsvariable <code>WORKSPACE_FOLDER</code> &gt; nächstgelegenes <code>.dmlc</code>-Verzeichnis, aufwärts vom aktuellen Verzeichnis gesucht. Wird kein Workspace gefunden, schlägt der Befehl mit <code>NO_PROJECT_CONFIG</code> fehl.</p>
+<h2 id="felder">Felder <a class="section-link" aria-label="Link zum Abschnitt" href="#felder">#</a></h2>
+<pre><code class="language-json">{
+  "connections": [
+    {
+      "id": "local",
+      "type": "duckdb",
+      "url": "jdbc:dmlc:duckdb:local.db",
+      "modelPath": ".",
+      "readOnly": true,
+      "autoClose": true,
+      "user": "app",
+      "password": "env:DB_PASSWORD",
+      "properties": {"duckdb.read_only": "true"},
+      "description": "Local DuckDB file"
+    }
+  ],
+  "defaultConnection": "local"
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>VerkaufspositionID</code></td>
+<td>Name der Verbindung; <code>--connection=&lt;id&gt;</code> und Werkzeugaufrufe verweisen darauf</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>Exakte Dialektkennung: <code>duckdb</code>, <code>sqlite</code>, <code>mssql</code>, <code>postgres</code>, <code>mysql</code>. Ein Tippfehler (z. B. <code>sqlserver</code>) schlägt vor jeder Netzwerkaktivität fehl</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td><code>jdbc:dmlc:&lt;target JDBC URL&gt;</code> — die URL des zugrunde liegenden Treibers mit dem Präfix <code>jdbc:dmlc:</code> versehen</td>
+</tr>
+<tr>
+<td><code>modelPath</code></td>
+<td>Suchstamm für semantische Modelldateien; von den semantischen Werkzeugen benötigt (Measure-Suche, Katalogeinsicht)</td>
+</tr>
+<tr>
+<td><code>driverPath</code></td>
+<td>Pfad zu einem externen JDBC-Treiber-Jar; für die fünf eingebauten Dialekte nicht nötig</td>
+</tr>
+<tr>
+<td><code>user</code> / <code>username</code></td>
+<td>Anmeldebenutzer; Anmeldedaten können auch in der URL eingebettet werden</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>Anmeldekennwort; akzeptiert <code>"env:VAR_NAME"</code>, um das Geheimnis aus einer Umgebungsvariable zu lesen, statt es in der Datei zu speichern</td>
+</tr>
+<tr>
+<td><code>properties</code></td>
+<td>Zusätzliche Schlüssel-Wert-Paare für den zugrunde liegenden Treiber (z. B. DuckDB <code>duckdb.read_only: true</code>)</td>
+</tr>
+<tr>
+<td><code>readOnly</code></td>
+<td>Standardmäßig <code>true</code>. Beschränkt ad-hoc natives SQL auf schreibgeschützte Anweisungsformen; auf <code>false</code> setzen bei Verbindungen, die Schreibanweisungen oder Materialisierungsskripte ausführen müssen. Es ersetzt keine Datenbankberechtigungen</td>
+</tr>
+<tr>
+<td><code>autoClose</code></td>
+<td>Standardmäßig <code>true</code> für dateibasiertes DuckDB: Jeder Befehl schließt die Verbindung und gibt die Dateisperre frei, sodass mehrere Prozesse abwechselnd auf dieselbe Datei zugreifen können</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>Freitext, der in der <code>--connections</code>-Auflistung angezeigt wird</td>
+</tr>
+<tr>
+<td><code>defaultConnection</code> (oberste Ebene)</td>
+<td>Rückfallverbindung, wenn ein Aufruf keine Verbindung nennt</td>
+</tr>
+</tbody></table>
+<h2 id="url-formen">URL-Formen <a class="section-link" aria-label="Link zum Abschnitt" href="#url-formen">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Dialekt</th>
+<th>Beispiel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DuckDB-Datei</td>
+<td><code>jdbc:dmlc:duckdb:path/to/file.duckdb</code></td>
+</tr>
+<tr>
+<td>SQLite-Datei</td>
+<td><code>jdbc:dmlc:sqlite:path/to/file.db</code></td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td><code>jdbc:dmlc:sqlserver://host:1433;databaseName=db;encrypt=false</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td><code>jdbc:dmlc:postgresql://host:5432/db</code></td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td><code>jdbc:dmlc:mysql://host:3306/db</code></td>
+</tr>
+</tbody></table>
+<p>Treiber für die fünf eingebauten Dialekte sind in der Distribution enthalten; für andere Datenbanken legen Sie das Treiber-Jar ins Workspace-Stammverzeichnis oder verweisen mit <code>driverPath</code> darauf.</p>
+<h2 id="anmeldedaten">Anmeldedaten <a class="section-link" aria-label="Link zum Abschnitt" href="#anmeldedaten">#</a></h2>
+<p>Beide Stellen funktionieren: URL-Parameter oder die Felder <code>user</code>/<code>password</code>. <code>password: "env:DB_PASSWORD"</code> belässt das Geheimnis in einer Umgebungsvariable — die Konfigurationsdatei kann committet werden, das Kennwort nicht.</p>
+<h2 id="mindestberechtigungen">Mindestberechtigungen <a class="section-link" aria-label="Link zum Abschnitt" href="#mindestberechtigungen">#</a></h2>
+<ul>
+<li>Die Kompilierung (<code>-c</code>, <code>--to-dml</code>, <code>--lint</code>) öffnet keine Verbindung und benötigt keine Berechtigungen.</li>
+<li>Die Abfrageausführung benötigt <code>SELECT</code> auf den Quelltabellen. Werden Zeitoptionen oder Zeitmodifikatoren verwendet, pflegt der Standard-Abfragepfad <code>DML_CALENDAR</code> automatisch und benötigt daher Schreib-Lese-Berechtigungen auf dieser Tabelle — ein schreibgeschütztes Datenbankkonto schlägt bei solchen Abfragen fehl (eine bekannte Einschränkung). Die Bereitstellung beschreibt der <a href="reference--execution-contract.de.html#calendar-dependency">Ausführungsvertrag für generiertes SQL</a>.</li>
+<li>Materialisierung (maz) prepare und refresh benötigen DDL/DML auf den Materialisierungsobjekten; eine Verbindung mit <code>readOnly: true</code> kann keine Schreibskripte ausführen.</li>
+</ul>
+<p><code>dmlc --connections</code> listet die konfigurierten Verbindungen mit ihrem Status; verwenden Sie es, um vor dem Verbinden zu bestätigen, dass die Konfiguration erkannt wurde.</p>
+</main></body></html>

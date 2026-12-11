@@ -1,0 +1,117 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>接続設定 (connections.json) · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="接続は、コンパイラが検証とクエリをどこで実行するかを指定します。ファイルはワークスペースルートの .dmlc/connections.json に置きます。ワークスペースルートは次の順序で解決されます: --workspace 引数 &gt; 環境変数 WORKSPACE_FOLDER &gt; 現在のディレクトリから上位へ辿った最寄りの .dmlc ディレクトリ。ワークスペースが見つからない場合、コマンドは NO_PROJEC"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--connections.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="接続設定 (connections.json) · DML"><meta property="og:description" content="接続は、コンパイラが検証とクエリをどこで実行するかを指定します。ファイルはワークスペースルートの .dmlc/connections.json に置きます。ワークスペースルートは次の順序で解決されます: --workspace 引数 &gt; 環境変数 WORKSPACE_FOLDER &gt; 現在のディレクトリから上位へ辿った最寄りの .dmlc ディレクトリ。ワークスペースが見つからない場合、コマンドは NO_PROJEC"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--connections-ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--connections-de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--connections.html">English</a> <a lang="zh" hreflang="zh" href="reference--connections-zh.html">中文</a></header><main><h1 id="接続設定-connectionsjson">接続設定 (connections.json)</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#フィールド">フィールド</a></li><li><a href="#url-形式">URL 形式</a></li><li><a href="#資格情報">資格情報</a></li><li><a href="#最小権限">最小権限</a></li></ul></details>
+<p>接続は、コンパイラが検証とクエリをどこで実行するかを指定します。ファイルはワークスペースルートの <code>.dmlc/connections.json</code> に置きます。ワークスペースルートは次の順序で解決されます: <code>--workspace</code> 引数 &gt; 環境変数 <code>WORKSPACE_FOLDER</code> &gt; 現在のディレクトリから上位へ辿った最寄りの <code>.dmlc</code> ディレクトリ。ワークスペースが見つからない場合、コマンドは <code>NO_PROJECT_CONFIG</code> で失敗します。</p>
+<h2 id="フィールド">フィールド <a class="section-link" aria-label="この節へのリンク" href="#フィールド">#</a></h2>
+<pre><code class="language-json">{
+  "connections": [
+    {
+      "id": "local",
+      "type": "duckdb",
+      "url": "jdbc:dmlc:duckdb:local.db",
+      "modelPath": ".",
+      "readOnly": true,
+      "autoClose": true,
+      "user": "app",
+      "password": "env:DB_PASSWORD",
+      "properties": {"duckdb.read_only": "true"},
+      "description": "Local DuckDB file"
+    }
+  ],
+  "defaultConnection": "local"
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>売上明細番号</code></td>
+<td>接続名。<code>--connection=&lt;id&gt;</code> やツール呼び出しが参照します</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>厳密な方言識別子: <code>duckdb</code>、<code>sqlite</code>、<code>mssql</code>、<code>postgres</code>、<code>mysql</code>。綴り違い（例 <code>sqlserver</code>）はネットワーク処理の前に失敗します</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td><code>jdbc:dmlc:&lt;target JDBC URL&gt;</code> — 基底ドライバの URL に <code>jdbc:dmlc:</code> プレフィックスを付けます</td>
+</tr>
+<tr>
+<td><code>modelPath</code></td>
+<td>セマンティックモデルファイルの検索ルート。セマンティックツール（メジャー検索、カタログ参照）で必須です</td>
+</tr>
+<tr>
+<td><code>driverPath</code></td>
+<td>外部 JDBC ドライバ jar へのパス。5 つの組み込み方言では不要です</td>
+</tr>
+<tr>
+<td><code>user</code> / <code>username</code></td>
+<td>ログインユーザ。資格情報は URL に埋め込むこともできます</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>ログインパスワード。<code>"env:VAR_NAME"</code> を指定すると、ファイルに保存せず環境変数からシークレットを読み取ります</td>
+</tr>
+<tr>
+<td><code>properties</code></td>
+<td>基底ドライバへ渡す追加のキーバリューペア（例: DuckDB の <code>duckdb.read_only: true</code>）</td>
+</tr>
+<tr>
+<td><code>readOnly</code></td>
+<td>既定は <code>true</code>。アドホックなネイティブ SQL を読み取り専用の文形に制限します。書き込み文やマテリアライゼーションスクリプトを実行する接続では <code>false</code> に設定します。データベース権限を代替するものではありません</td>
+</tr>
+<tr>
+<td><code>autoClose</code></td>
+<td>ファイル型 DuckDB では既定で <code>true</code>: 各コマンドが接続を閉じてファイルロックを解放するため、複数プロセスが同じファイルを交互に利用できます</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td><code>--connections</code> 一覧に表示される任意のテキスト</td>
+</tr>
+<tr>
+<td><code>defaultConnection</code>（トップレベル）</td>
+<td>呼び出しで接続名が指定されない場合のフォールバック</td>
+</tr>
+</tbody></table>
+<h2 id="url-形式">URL 形式 <a class="section-link" aria-label="この節へのリンク" href="#url-形式">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>方言</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DuckDB ファイル</td>
+<td><code>jdbc:dmlc:duckdb:path/to/file.duckdb</code></td>
+</tr>
+<tr>
+<td>SQLite ファイル</td>
+<td><code>jdbc:dmlc:sqlite:path/to/file.db</code></td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td><code>jdbc:dmlc:sqlserver://host:1433;databaseName=db;encrypt=false</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td><code>jdbc:dmlc:postgresql://host:5432/db</code></td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td><code>jdbc:dmlc:mysql://host:3306/db</code></td>
+</tr>
+</tbody></table>
+<p>5 つの組み込み方言のドライバはディストリビューションに同梱されています。それ以外のデータベースでは、ドライバ jar をワークスペースルートに置くか、<code>driverPath</code> で指定してください。</p>
+<h2 id="資格情報">資格情報 <a class="section-link" aria-label="この節へのリンク" href="#資格情報">#</a></h2>
+<p>URL パラメータと <code>user</code>/<code>password</code> フィールドのどちらでも構いません。<code>password: "env:DB_PASSWORD"</code> はシークレットを環境変数に保持します — 設定ファイルはコミットでき、パスワードはコミットされません。</p>
+<h2 id="最小権限">最小権限 <a class="section-link" aria-label="この節へのリンク" href="#最小権限">#</a></h2>
+<ul>
+<li>コンパイル（<code>-c</code>、<code>--to-dml</code>、<code>--lint</code>）は接続を開かず、権限も不要です。</li>
+<li>クエリ実行にはソーステーブルへの <code>SELECT</code> が必要です。時間オプションや時間修飾子を使う場合、標準クエリパスは <code>DML_CALENDAR</code> を自動的に維持するため、そのテーブルへの読み書き権限が必要です — 読み取り専用のデータベースアカウントではそのようなクエリが失敗します（既知の制限）。プロビジョニングは<a href="reference--execution-contract.ja.html#calendar-dependency">生成 SQL の実行契約</a>を参照してください。</li>
+<li>マテリアライゼーション（maz）の prepare と refresh には、マテリアライゼーションオブジェクトへの DDL/DML が必要です。<code>readOnly: true</code> の接続では書き込みスクリプトを実行できません。</li>
+</ul>
+<p><code>dmlc --connections</code> は設定済み接続をステータス付きで一覧します。接続前に設定が認識されているか確認するのに使ってください。</p>
+</main></body></html>

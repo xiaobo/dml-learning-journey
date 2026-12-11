@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>连接配置（connections.json） · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="连接告诉编译器去哪里执行校验和查询。文件位于 workspace root 的 .dmlc/connections.json。workspace root 按顺序解析：--workspace 参数 &gt; WORKSPACE_FOLDER 环境变量 &gt; 从当前目录向上找最近的 .dmlc 目录。找不到 workspace 时命令报 NO_PROJECT_CONFIG。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--connections.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="连接配置（connections.json） · DML"><meta property="og:description" content="连接告诉编译器去哪里执行校验和查询。文件位于 workspace root 的 .dmlc/connections.json。workspace root 按顺序解析：--workspace 参数 &gt; WORKSPACE_FOLDER 环境变量 &gt; 从当前目录向上找最近的 .dmlc 目录。找不到 workspace 时命令报 NO_PROJECT_CONFIG。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--connections-zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--connections-de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--connections-ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--connections.html">English</a></header><main><h1 id="连接配置connectionsjson">连接配置（connections.json）</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#字段">字段</a></li><li><a href="#url-形式">URL 形式</a></li><li><a href="#凭据">凭据</a></li><li><a href="#最小权限">最小权限</a></li></ul></details>
+<p>连接告诉编译器去哪里执行校验和查询。文件位于 workspace root 的 <code>.dmlc/connections.json</code>。workspace root 按顺序解析：<code>--workspace</code> 参数 &gt; <code>WORKSPACE_FOLDER</code> 环境变量 &gt; 从当前目录向上找最近的 <code>.dmlc</code> 目录。找不到 workspace 时命令报 <code>NO_PROJECT_CONFIG</code>。</p>
+<h2 id="字段">字段 <a class="section-link" aria-label="本节链接" href="#字段">#</a></h2>
+<pre><code class="language-json">{
+  "connections": [
+    {
+      "id": "local",
+      "type": "duckdb",
+      "url": "jdbc:dmlc:duckdb:local.db",
+      "modelPath": ".",
+      "readOnly": true,
+      "autoClose": true,
+      "user": "app",
+      "password": "env:DB_PASSWORD",
+      "properties": {"duckdb.read_only": "true"},
+      "description": "本地 DuckDB 文件"
+    }
+  ],
+  "defaultConnection": "local"
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>销售明细编号</code></td>
+<td>连接名；<code>--connection=&lt;id&gt;</code> 和工具调用按它引用</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>精确的方言标识符：<code>duckdb</code>、<code>sqlite</code>、<code>mssql</code>、<code>postgres</code>、<code>mysql</code>。拼错（如 <code>sqlserver</code>）会在任何网络活动之前失败</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td><code>jdbc:dmlc:&lt;目标库 JDBC URL&gt;</code>——把底层驱动的 URL 包在 <code>jdbc:dmlc:</code> 前缀里</td>
+</tr>
+<tr>
+<td><code>modelPath</code></td>
+<td>语义模型文件的搜索根。语义工具（指标搜索、目录查看）需要它</td>
+</tr>
+<tr>
+<td><code>driverPath</code></td>
+<td>外部 JDBC 驱动 jar 的路径；五种内置方言不需要</td>
+</tr>
+<tr>
+<td><code>user</code> / <code>username</code></td>
+<td>登录用户；凭据也可以嵌入 URL</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>登录口令；支持 <code>"env:变量名"</code> 从环境变量取值，避免明文入库</td>
+</tr>
+<tr>
+<td><code>properties</code></td>
+<td>追加给底层驱动的键值对（例如 DuckDB 的 <code>duckdb.read_only: true</code>）</td>
+</tr>
+<tr>
+<td><code>readOnly</code></td>
+<td>默认 <code>true</code>。把即席原生 SQL 限制为只读形态；要执行写语句或物化脚本的连接需显式置 <code>false</code>。它不代替数据库权限</td>
+</tr>
+<tr>
+<td><code>autoClose</code></td>
+<td>文件型 DuckDB 连接默认 <code>true</code>：每条命令结束即关闭连接并释放文件锁，多个进程可交替访问同一文件</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>说明文字，出现在 <code>--connections</code> 列表里</td>
+</tr>
+<tr>
+<td><code>defaultConnection</code>（顶层）</td>
+<td>调用未指定连接时的默认值</td>
+</tr>
+</tbody></table>
+<h2 id="url-形式">URL 形式 <a class="section-link" aria-label="本节链接" href="#url-形式">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>方言</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DuckDB 文件</td>
+<td><code>jdbc:dmlc:duckdb:path/to/file.duckdb</code></td>
+</tr>
+<tr>
+<td>SQLite 文件</td>
+<td><code>jdbc:dmlc:sqlite:path/to/file.db</code></td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td><code>jdbc:dmlc:sqlserver://host:1433;databaseName=db;encrypt=false</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td><code>jdbc:dmlc:postgresql://host:5432/db</code></td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td><code>jdbc:dmlc:mysql://host:3306/db</code></td>
+</tr>
+</tbody></table>
+<p>五种内置方言的驱动随发行包提供，无需外部 jar；其他数据库把驱动 jar 放进 workspace root 或用 <code>driverPath</code> 指定。</p>
+<h2 id="凭据">凭据 <a class="section-link" aria-label="本节链接" href="#凭据">#</a></h2>
+<p>两处皆可：URL 参数，或 <code>user</code>/<code>password</code> 字段。<code>password: "env:DB_PASSWORD"</code> 让口令留在环境变量里——配置文件可以入库，口令不随仓库分发。</p>
+<h2 id="最小权限">最小权限 <a class="section-link" aria-label="本节链接" href="#最小权限">#</a></h2>
+<ul>
+<li>编译（<code>-c</code>、<code>--to-dml</code>、<code>--lint</code>）不建连接，无权限要求。</li>
+<li>查询执行需要源表 <code>SELECT</code>。用到时间选项或时间修饰符时，标准查询路径会自动维护 <code>DML_CALENDAR</code>，因此要求对该表有读写权限——纯只读数据库账号在这类查询上会失败（已知限制）。预置方式见<a href="reference--execution-contract-zh.html#calendar-dependency">生成 SQL 的执行契约</a>。</li>
+<li>物化（maz）的准备与刷新要求对物化对象有 DDL/DML 权限；<code>readOnly</code> 为 <code>true</code> 的连接不能运行写脚本。</li>
+</ul>
+<p><code>dmlc --connections</code> 列出已配置连接及状态；接入前用它确认配置已被读取。</p>
+</main></body></html>

@@ -67,57 +67,46 @@
 </ul>
 <p><a id="validation-coverage"></a></p>
 <h2 id="5-validation-coverage-differs-by-dialect">5. Die Validierungsabdeckung unterscheidet sich je nach Dialekt <a class="section-link" aria-label="Link zum Abschnitt" href="#5-validation-coverage-differs-by-dialect">#</a></h2>
-<p><code>--validate</code> prüft deklarierte Datensatzschlüssel gegen Livedaten und sondiert die Abfrage mit <code>EXPLAIN</code>. Abdeckung und Fehlermodi unterscheiden sich je nach Dialekt und Build; eine erfolgreiche Kompilierung impliziert niemals eine Live-Validierung. Prüfen Sie im Validierungsbericht die <code>checkedDatasets</code> für den tatsächlichen Umfang, behandeln Sie ungeprüfte Elemente als unbekannt und verifizieren Sie generiertes SQL auf der vorgesehenen Datenbank, bevor Sie sich darauf verlassen. Für Troubleshooting-Einträge nach Symptom siehe den <a href="reference--troubleshooting--README.de.html">Troubleshooting-Index</a>.</p>
-<p>Gemessen auf dem Build 2026-11-29. Die Zeile SQL Server wurde live gegen SQL Server 2022 in Docker verifiziert, wobei die deklarierten Datensatzschlüssel in den Daten vorhanden waren:</p>
+<p><code>--validate</code> prüft deklarierte Datensatzschlüssel gegen Live-Daten und testet, ob die Datenbank die Abfrage planen kann — die meisten Dialekte umschließen <code>EXPLAIN</code>, während SQL Server eine sitzungsbezogene <code>SHOWPLAN_XML</code>-Probe nutzt, die die Abfrage nicht ausführt. Eine erfolgreiche Kompilierung impliziert nie eine Live-Validierung. Prüfen Sie <code>checkedDatasets</code> des Validierungsberichts für den tatsächlichen Umfang, behandeln Sie ungeprüfte Punkte als unbekannt und verifizieren Sie das erzeugte SQL auf der Zieldatenbank, bevor Sie sich darauf verlassen. Für Fehlerbehebungseinträge nach Symptom siehe den <a href="reference--troubleshooting--README.de.html">Troubleshooting-Index</a>.</p>
+<p>Alle fünf Dialekte bieten Datensatzschlüssel-Prüfungen und eine Abfrageplan-Probe (gemessen auf dmlc 0.3.16, Build 2026-12):</p>
 <table>
 <thead>
 <tr>
 <th>Dialekt</th>
 <th>Datensatzschlüsselprüfungen</th>
 <th>Abfrageplanprobe</th>
-<th><code>--with-validation</code> vor <code>-q</code></th>
 </tr>
 </thead>
 <tbody><tr>
 <td>DuckDB</td>
 <td>Ja</td>
-<td>Ja</td>
-<td>Volle Abdeckung</td>
-</tr>
-<tr>
-<td>SQL Server</td>
-<td>Ja — live verifiziert: <code>checkedDatasets</code> listet die Datensätze mit Schlüsseln auf</td>
-<td><code>unsupported_dialect:mssql</code> — Stufe als <code>not_checked</code> gemeldet</td>
-<td>Faktisch nicht verfügbar: Eine unvollständige Probe lässt die Validierung fehlschlagen und blockiert die Ausführung</td>
-</tr>
-<tr>
-<td>PostgreSQL</td>
-<td>Nicht messbar — siehe den Treiberhinweis unten</td>
-<td>Nicht messbar</td>
-<td>Nicht messbar</td>
-</tr>
-<tr>
-<td>MySQL</td>
-<td>Nicht messbar — siehe den Treiberhinweis unten</td>
-<td>Nicht messbar</td>
-<td>Nicht messbar</td>
+<td><code>EXPLAIN</code></td>
 </tr>
 <tr>
 <td>SQLite</td>
-<td>Keine — <code>unsupported_dialect:sqlite</code></td>
-<td>Keine</td>
-<td>Keine Abdeckung</td>
+<td>Ja</td>
+<td><code>EXPLAIN QUERY PLAN</code></td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>Ja</td>
+<td><code>EXPLAIN</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>Ja</td>
+<td><code>EXPLAIN (FORMAT JSON)</code></td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td>Ja</td>
+<td><code>SHOWPLAN_XML</code>-Sitzungsprobe</td>
 </tr>
 </tbody></table>
-<p>Die Live-Ausführung auf SQL Server im selben Build ergänzt zwei Korrektheitsfakten:</p>
-<ul>
-<li>Eine einfache Aggregatabfrage kompiliert zu einer einzelnen Anweisung, und <code>-q</code> liefert korrekte Zeilen.</li>
-<li>Eine Vergleichs- oder kumulative Zeitmodifikator-Abfrage kompiliert zu einem mehrstufigen <code>#temp</code>-Skript, und <code>-q</code> darauf meldet Erfolg mit <strong>null Zeilen</strong> — ein still falsches leeres Ergebnis, kein Fehler. Behandle ein Null-Zeilen-<code>-q</code>-Ergebnis einer Zeitmodifikator-Abfrage auf SQL Server niemals als fehlende Daten; verwende den <code>--embed</code>-Ausführungspfad mit einer einzelnen Anweisung oder verifiziere Zeilenzahlen gegen die direkte Ausführung des Artefakts.</li>
-</ul>
-<p>Die Zeilen PostgreSQL und MySQL sind reine Kompilierungsmessungen. Der installierte Compiler lehnt die offiziellen PostgreSQL- und MySQL-JDBC-Treiber zur Verbindungszeit ab (<code>No JDBC driver accepts the target URL</code>; mehrere Treiberversionen scheitern, während <code>mssql-jdbc</code> geladen wird), sodass für keinen der beiden Dialekte auf diesem Build eine Live-Validierungs- oder Ausführungsabdeckung hergestellt werden kann. Kompilierungsartefakte benötigen keine Verbindung; ihre Formen unterscheiden sich dennoch je nach Dialekt — Vergleichsmodifikator-Artefakte sind mehrstufige <code>CREATE TEMPORARY TABLE</code>-Skripte für PostgreSQL, aber eine einzelne <code>WITH</code>-Anweisung für MySQL.</p>
-<p>Zwei Hinweise zur Artefaktportabilität gehören zum selben Vertrag:</p>
+<p>Portabilitäts- und Berechtigungshinweise, die zum selben Vertrag gehören:</p>
 <ul>
 <li>Kompilierartefakte sind die kanonische Dialektform, nicht notwendigerweise Text, den die Engine wörtlich akzeptiert. SQLite-Artefakte können <code>FULL OUTER JOIN</code> und <code>IS NOT DISTINCT FROM</code> enthalten, die SQLite wörtlich zurückweist; der <code>-q</code>-Ausführungspfad schreibt sie um. Behandeln Sie die direkte Ausführung von Artefakten als Verifikationsschritt, nicht als Selbstverständlichkeit.</li>
-<li>Ausführung, Validierung und <code>-s</code> auf SQL Server erfordern außerdem die Berechtigung <code>CREATE PROCEDURE</code> — ein schreibgeschütztes Konto kann sie auf dem geprüften Build nicht verwenden.</li>
+<li>Ausführungspfade, die den Systemkalender oder Materialisierungsobjekte pflegen, benötigen Schreibrechte auf diesen Objekten. Der Standardabfragepfad pflegt den Kalender bei Bedarf automatisch — ein schreibgeschütztes Datenbankkonto scheitert an Abfragen, die ihn berühren; stellen Sie ihn wie oben gezeigt mit einem privilegierten Konto bereit oder bleiben Sie auf schreibgeschützten Pfaden, die keine Laufzeitobjekte berühren.</li>
+<li>Auf SQL Server kann eine fehlschlagende Datensatzschlüssel-Prüfung einen stufenweisen Fehler ohne die zugrunde liegende Datenbankmeldung melden; verifizieren Sie eine verdächtige Schlüsseldeklaration mit einer gleichwertigen Abfrage direkt auf der Datenbank.</li>
 </ul>
 </main></body></html>

@@ -376,8 +376,39 @@ SELECT 商品, AGG(临时销售额) FROM MODEL GROUP BY 商品
 </tr>
 </tbody></table>
 <h2 id="jdbc-parameters-and-query-kind">JDBC 参数与查询类型 <a class="section-link" aria-label="本节链接" href="#jdbc-parameters-and-query-kind">#</a></h2>
-<p>经检查的 JDBC 发行版可在物理 SQL 和 Model Query 中绑定位置参数 <code>?</code>。在任务测试用例中，将 2 分别绑定到筛选条件和指标表达式时，两种查询均分别返回 20 和 60。<a href="examples--index.html">任务示例项目</a>包含复现步骤。</p>
-<p>物化参数与内部字面量参数化是两种独立的机制。对于应用程序输入，请在调用方绑定参数。不要将不受信任的值拼接到 SQL 中。</p>
+<p>JDBC 驱动通过标准的 <code>PreparedStatement</code> setter 为物理 SQL 和 Model Query 绑定位置参数 <code>?</code>；一个调用方参数按顺序扇出到每个 <code>?</code> 出现处。执行时仍含未绑定 <code>?</code> 的查询会响亮地以 <code>INVALID_PARAMS</code> 失败——绑定是调用方应用的职责，不是 CLI 的。在任务夹具中，把 2 绑定到过滤条件和指标表达式，两种查询分别返回 20 与 60。<a href="examples--index.html">任务示例项目</a>包含复现。</p>
+<p>查询 SQL 还可以携带 <code>${name}</code> 模板参数：它们随编译保留进生成的 SQL，由宿主应用绑定——当 BI 工具拥有参数语法时尤其有用。设置 <code>DML_PARAMETER_FORMAT</code> 环境变量可把每个 <code>${name}</code> 段重写为目标工具的原生模板形式：</p>
+<table>
+<thead>
+<tr>
+<th><code>DML_PARAMETER_FORMAT</code></th>
+<th><code>and province = '${province1}'</code> 编译为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>default</code>（未设置）</td>
+<td><code>and province = '${province1}'</code></td>
+</tr>
+<tr>
+<td><code>windw</code></td>
+<td><code>{ and province = '$province1' }</code></td>
+</tr>
+<tr>
+<td><code>finesoft</code>, <code>dataease</code></td>
+<td><code>${if(province1 == null, "", "and province = '" + province1 + "'")}</code></td>
+</tr>
+<tr>
+<td><code>metabase</code></td>
+<td><code>[[ and province = {{ province1 }} ]]</code></td>
+</tr>
+<tr>
+<td><code>superset</code></td>
+<td><code>{% if province1 %}and province = {{ province1 }}{% endif %}</code></td>
+</tr>
+</tbody></table>
+<p>为 <code>metabase</code>、<code>superset</code>、<code>finesoft</code> 与 <code>dataease</code> 生成的条件段，允许宿主工具在参数未设置时整体丢弃该过滤条件。</p>
+<p>输入语法边界：<code>:name</code> 之类的 named-bind 形式在查询文本中不被接受，裸 <code>{{var}}</code> 标记会原样透传而不被当作参数。面向调用方的输入形式只有两种：<code>?</code>（由 JDBC <code>PreparedStatement</code> 绑定）与 <code>${name}</code>（按 <code>DML_PARAMETER_FORMAT</code> 重写的模板参数）。</p>
+<p>生成的运行时脚本可能包含由引擎绑定的参数标记（<code>dml_get_parameter(...)</code>）；它们由执行引擎绑定，不是调用方参数。应用输入请使用调用方绑定的参数；不要把不可信的值拼接进 SQL。</p>
 <h2 id="a-time-filter-also-scopes-sibling-measures">时间筛选条件也会限定同一查询中的其他指标 <a class="section-link" aria-label="本节链接" href="#a-time-filter-also-scopes-sibling-measures">#</a></h2>
 <p>查询级别的月份筛选条件可以为 YTD 指标提供时间基准，同时也会限定同一查询中普通指标的数据范围。在<a href="examples--time-context-zh.html">单个 KPI 的示例</a>中，2 月的 YTD 利润率使用 1 月和 2 月的数据，而普通收入只使用 2 月的数据。缺少时间基准的查询会失败。按日历期间分组的查询可能返回有累计值但没有当期收入的月份。哪些行会出现在结果中，以及哪些数据会用于计算指标，是两个独立的问题。请勿隐式选用当天日期或事实数据中的最新日期作为时间基准。</p>
 <h2 id="model-query-sql-速查">Model Query SQL 速查 <a class="section-link" aria-label="本节链接" href="#model-query-sql-速查">#</a></h2>

@@ -123,6 +123,16 @@ label: 'pk({id}, {event_date}).{D}.label'
 <td>Count distinct</td>
 </tr>
 <tr>
+<td><code>COUNT_BIG</code></td>
+<td><code>COUNT_BIG({column})</code></td>
+<td>Count as a wide integer</td>
+</tr>
+<tr>
+<td><code>APPROX_COUNT_DISTINCT</code></td>
+<td><code>APPROX_COUNT_DISTINCT({column})</code></td>
+<td>Approximate distinct count</td>
+</tr>
+<tr>
 <td><code>MAX</code></td>
 <td><code>MAX({column})</code></td>
 <td>Maximum</td>
@@ -137,9 +147,39 @@ label: 'pk({id}, {event_date}).{D}.label'
 <td><code>AVG({column})</code></td>
 <td>Average</td>
 </tr>
+<tr>
+<td><code>STD</code> / <code>STDDEV</code></td>
+<td><code>STDDEV({column})</code></td>
+<td>Standard deviation</td>
+</tr>
+<tr>
+<td><code>STDDEV_SAMP</code></td>
+<td><code>STDDEV_SAMP({column})</code></td>
+<td>Sample standard deviation</td>
+</tr>
+<tr>
+<td><code>STDDEV_POP</code></td>
+<td><code>STDDEV_POP({column})</code></td>
+<td>Population standard deviation</td>
+</tr>
+<tr>
+<td><code>VARIANCE</code> / <code>VAR_SAMP</code></td>
+<td><code>VARIANCE({column})</code></td>
+<td>Sample variance</td>
+</tr>
+<tr>
+<td><code>VAR_POP</code></td>
+<td><code>VAR_POP({column})</code></td>
+<td>Population variance</td>
+</tr>
+<tr>
+<td><code>TOTAL</code></td>
+<td><code>TOTAL({expr})</code></td>
+<td>Total over the query scope</td>
+</tr>
 </tbody></table>
-<p>This table is the complete set of aggregation functions recognized for atomic measures on the checked build (2026-11-29). Other SQL aggregate names — for example <code>STDDEV_SAMP</code> or <code>MEDIAN</code> — are rejected with <code>aggregation is required for atomic measures</code>, a diagnostic that means the function is outside the supported set rather than that the formula lacks aggregation. Compute such statistics in dataset <code>sql:</code> or a source view and expose the result as a column.</p>
-<p>One semantic constraint applies across the recognized set: <code>COUNT(DISTINCT ...)</code> is <strong>not reaggregatable</strong>. A composite measure cannot reference it, and a time modifier such as <code>{unique_customers: yoy}</code> is rejected (<code>non re-aggregatable atomic measure</code>). A sum of monthly distinct counts is not the quarterly distinct count — see <a href="reference--measures.html#reaggregatability">Reaggregatability</a> for which aggregations compose across grains and how to model distinct-count reporting.</p>
+<p>This table is the complete set of aggregation functions recognized for atomic measures on the checked build (dmlc 0.3.16, 2026-12). Other SQL aggregate names — for example <code>MEDIAN</code> — are rejected with <code>aggregation is required for atomic measures</code>, a diagnostic that means the function is outside the supported set rather than that the formula lacks aggregation. Compute such statistics in dataset <code>sql:</code> or a source view and expose the result as a column.</p>
+<p>One semantic caution applies to <code>COUNT(DISTINCT ...)</code>: distinct counts are not additive across grains — a quarterly distinct count is not the sum of monthly distinct counts. The measure itself always counts distinct values at the grain of the query that consumes it, which is correct; combining per-grain distinct counts as if they reaggregate is the modeling error. See <a href="reference--measures.html#reaggregatability">Reaggregatability</a> for which aggregations compose across grains and how to model distinct-count reporting.</p>
 <p><a id="32-dml-specific-functions"></a></p>
 <h3 id="dml-specific-functions">DML-specific functions <a class="section-link" aria-label="Link to section" href="#dml-specific-functions">#</a></h3>
 <p>The context column identifies where a function can appear within a valid measure expression. Model Query SQL still requires measure aggregation through <code>AGG(...)</code>; these functions do not permit raw-column aggregation in <code>SELECT</code>.</p>

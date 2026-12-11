@@ -376,8 +376,39 @@ SELECT 商品, AGG(一時売上高) FROM MODEL GROUP BY 商品
 </tr>
 </tbody></table>
 <h2 id="jdbc-parameters-and-query-kind">JDBC パラメーターとクエリの種類 <a class="section-link" aria-label="この節へのリンク" href="#jdbc-parameters-and-query-kind">#</a></h2>
-<p>検証対象の JDBC ディストリビューションでは、物理 SQL と Model Query の両方で位置パラメーター <code>?</code> をバインドできます。タスクのテスト用データでは、フィルターと指標の式にそれぞれ 2 をバインドすると、どちらのクエリ形式でも、フィルターでは 20、指標の式では 60 が返りました。再現手順は<a href="examples--index.ja.html">タスクのサンプルプロジェクト</a>に含まれています。</p>
-<p>マテリアライズ用のパラメータと、内部でのリテラルのパラメータ化は別の仕組みです。アプリケーションからの入力は、呼び出し側でパラメータにバインドしてください。信頼できない値を文字列連結で SQL に組み込まないでください。</p>
+<p>JDBC ドライバーは、標準の <code>PreparedStatement</code> セッターを通じて物理 SQL と Model Query の両方で位置パラメータ <code>?</code> をバインドします。呼び出し側パラメータは順番にすべての <code>?</code> の出現箇所に展開されます。未バインドの <code>?</code> を含むクエリは実行時に <code>INVALID_PARAMS</code> で明示的に失敗します — バインドは CLI ではなく呼び出し側アプリケーションの役割です。タスクフィクスチャでは、フィルターとメジャー式に 2 をバインドすると、両方のクエリ種別でそれぞれ 20 と 60 が返されました。<a href="examples--index.ja.html">タスク例プロジェクト</a>に再現手順があります。</p>
+<p>クエリ SQL は <code>${name}</code> テンプレートパラメータを持つこともできます。これらはコンパイルを通過して生成 SQL に残り、ホストアプリケーションがバインドします — BI ツールがパラメータ構文を持つ場合に便利です。環境変数 <code>DML_PARAMETER_FORMAT</code> を設定すると、各 <code>${name}</code> セグメントを対象ツールのネイティブテンプレート形式に書き換えられます：</p>
+<table>
+<thead>
+<tr>
+<th><code>DML_PARAMETER_FORMAT</code></th>
+<th><code>and province = '${province1}'</code> のコンパイル結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>default</code>（未設定）</td>
+<td><code>and province = '${province1}'</code></td>
+</tr>
+<tr>
+<td><code>windw</code></td>
+<td><code>{ and province = '$province1' }</code></td>
+</tr>
+<tr>
+<td><code>finesoft</code>, <code>dataease</code></td>
+<td><code>${if(province1 == null, "", "and province = '" + province1 + "'")}</code></td>
+</tr>
+<tr>
+<td><code>metabase</code></td>
+<td><code>[[ and province = {{ province1 }} ]]</code></td>
+</tr>
+<tr>
+<td><code>superset</code></td>
+<td><code>{% if province1 %}and province = {{ province1 }}{% endif %}</code></td>
+</tr>
+</tbody></table>
+<p><code>metabase</code>、<code>superset</code>、<code>finesoft</code>、<code>dataease</code> 用に生成される条件付きセグメントにより、パラメータ未設定時にホストツールがフィルター全体を省略できます。</p>
+<p>入力構文の境界：<code>:name</code> のような named-bind 形式はクエリテキストで受け付けられず、裸の <code>{{var}}</code> マーカーはパラメータとして扱われずそのまま通過します。呼び出し側向けの入力形式は <code>?</code>（JDBC <code>PreparedStatement</code> でバインド）と <code>${name}</code>（<code>DML_PARAMETER_FORMAT</code> に従って書き換えられるテンプレートパラメータ）の 2 つです。</p>
+<p>生成されるランタイムスクリプトにはエンジンバインドのパラメータマーカー（<code>dml_get_parameter(...)</code>）が含まれる場合があります。実行エンジンがそれらをバインドするため、呼び出し側パラメータではありません。アプリケーション入力には呼び出し側バインドのパラメータを使用し、信頼できない値を SQL に連結しないでください。</p>
 <h2 id="a-time-filter-also-scopes-sibling-measures">時間フィルターは同じクエリ内の他の指標にも適用される <a class="section-link" aria-label="この節へのリンク" href="#a-time-filter-also-scopes-sibling-measures">#</a></h2>
 <p>クエリレベルの月フィルターは、YTD 指標の基準時点を指定できます。このフィルターは、同じクエリ内の通常の指標にも適用されます。<a href="examples--time-context.ja.html">単一の KPI を使う例</a>では、2 月の YTD マージンには 1 月と 2 月のデータが使われますが、通常の売上高には 2 月のデータだけが使われます。基準時点のないクエリは失敗します。カレンダー上の期間でグループ化したクエリでは、累計値はあるものの、その月の売上高がない月が結果に含まれることがあります。どの行を出力するかと、どのデータを指標の計算に使うかは別の問題です。今日の日付やファクトデータの最新日付を暗黙に基準時点として選択しないでください。</p>
 <h2 id="model-query-sql-速查">Model Query SQL クイックリファレンス <a class="section-link" aria-label="この節へのリンク" href="#model-query-sql-速查">#</a></h2>

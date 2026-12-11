@@ -387,8 +387,39 @@ SELECT product, AGG(temp_sales) FROM MODEL GROUP BY product
 </tr>
 </tbody></table>
 <h2 id="jdbc-parameters-and-query-kind">JDBC parameters and query kind <a class="section-link" aria-label="Link to section" href="#jdbc-parameters-and-query-kind">#</a></h2>
-<p>The checked JDBC distribution binds positional <code>?</code> parameters in physical SQL and Model Query. In the task fixture, binding 2 to a filter and a measure expression returned 20 and 60 respectively for both query kinds. The <a href="examples--index-en.html">task-example project</a> contains the replay.</p>
-<p>Materialization parameters and internal literal parameterization are separate mechanisms. Use caller-bound parameters for application input; do not concatenate untrusted values into SQL.</p>
+<p>The JDBC driver binds positional <code>?</code> parameters in both physical SQL and Model Query through standard <code>PreparedStatement</code> setters; a caller parameter fans out to every <code>?</code> occurrence in order. A query that still contains an unbound <code>?</code> fails loudly at execution with <code>INVALID_PARAMS</code> — binding is the calling application&#39;s job, not the CLI&#39;s. In the task fixture, binding 2 to a filter and a measure expression returned 20 and 60 respectively for both query kinds. The <a href="examples--index-en.html">task-example project</a> contains the replay.</p>
+<p>Query SQL may also carry <code>${name}</code> template parameters. They pass through compilation into the generated SQL for the host application to bind — useful when a BI tool owns the parameter syntax. Set the <code>DML_PARAMETER_FORMAT</code> environment variable to rewrite each <code>${name}</code> segment into a target tool&#39;s native template form:</p>
+<table>
+<thead>
+<tr>
+<th><code>DML_PARAMETER_FORMAT</code></th>
+<th><code>and province = '${province1}'</code> compiles to</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>default</code> (unset)</td>
+<td><code>and province = '${province1}'</code></td>
+</tr>
+<tr>
+<td><code>windw</code></td>
+<td><code>{ and province = '$province1' }</code></td>
+</tr>
+<tr>
+<td><code>finesoft</code>, <code>dataease</code></td>
+<td><code>${if(province1 == null, "", "and province = '" + province1 + "'")}</code></td>
+</tr>
+<tr>
+<td><code>metabase</code></td>
+<td><code>[[ and province = {{ province1 }} ]]</code></td>
+</tr>
+<tr>
+<td><code>superset</code></td>
+<td><code>{% if province1 %}and province = {{ province1 }}{% endif %}</code></td>
+</tr>
+</tbody></table>
+<p>The conditional segments emitted for <code>metabase</code>, <code>superset</code>, <code>finesoft</code> and <code>dataease</code> let the host tool drop the filter entirely when the parameter is unset.</p>
+<p>Input syntax boundary: named-bind forms such as <code>:name</code> are not accepted in query text, and bare <code>{{var}}</code> markers pass through verbatim rather than being treated as parameters. The two caller-facing input forms are <code>?</code> (bound by the JDBC <code>PreparedStatement</code>) and <code>${name}</code> (template parameter rewritten per <code>DML_PARAMETER_FORMAT</code>).</p>
+<p>Generated runtime scripts may contain engine-bound parameter markers (<code>dml_get_parameter(...)</code>); the execution engine binds those — they are not caller parameters. Use caller-bound parameters for application input; do not concatenate untrusted values into SQL.</p>
 <h2 id="a-time-filter-also-scopes-sibling-measures">A time filter also scopes sibling measures <a class="section-link" aria-label="Link to section" href="#a-time-filter-also-scopes-sibling-measures">#</a></h2>
 <p>A query-level month filter can supply a YTD measure&#39;s time anchor, but it also scopes ordinary measures in the query. In the <a href="examples--time-context-en.html">single-KPI example</a>, February YTD margin uses January and February while ordinary revenue is February-only. An unanchored query fails, and grouped calendar queries can produce months with a cumulative value but no current-period revenue. These are separate output-membership and metric-scope questions; do not silently choose today&#39;s date or the latest fact date.</p>
 <h2 id="model-query-sql-速查">Model Query SQL 速查 <a class="section-link" aria-label="Link to section" href="#model-query-sql-速查">#</a></h2>

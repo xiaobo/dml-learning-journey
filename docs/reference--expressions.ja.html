@@ -123,6 +123,16 @@ dimension: [売上明細番号, 'range(valid_from, valid_to)']
 <td>重複を除いた件数</td>
 </tr>
 <tr>
+<td><code>COUNT_BIG</code></td>
+<td><code>COUNT_BIG({column})</code></td>
+<td>ワイド整数としてカウント</td>
+</tr>
+<tr>
+<td><code>APPROX_COUNT_DISTINCT</code></td>
+<td><code>APPROX_COUNT_DISTINCT({column})</code></td>
+<td>近似重複排除カウント</td>
+</tr>
+<tr>
 <td><code>MAX</code></td>
 <td><code>MAX({column})</code></td>
 <td>最大値</td>
@@ -137,9 +147,39 @@ dimension: [売上明細番号, 'range(valid_from, valid_to)']
 <td><code>AVG({column})</code></td>
 <td>平均値</td>
 </tr>
+<tr>
+<td><code>STD</code> / <code>STDDEV</code></td>
+<td><code>STDDEV({column})</code></td>
+<td>標準偏差</td>
+</tr>
+<tr>
+<td><code>STDDEV_SAMP</code></td>
+<td><code>STDDEV_SAMP({column})</code></td>
+<td>標本標準偏差</td>
+</tr>
+<tr>
+<td><code>STDDEV_POP</code></td>
+<td><code>STDDEV_POP({column})</code></td>
+<td>母集団標準偏差</td>
+</tr>
+<tr>
+<td><code>VARIANCE</code> / <code>VAR_SAMP</code></td>
+<td><code>VARIANCE({column})</code></td>
+<td>標本分散</td>
+</tr>
+<tr>
+<td><code>VAR_POP</code></td>
+<td><code>VAR_POP({column})</code></td>
+<td>母集団分散</td>
+</tr>
+<tr>
+<td><code>TOTAL</code></td>
+<td><code>TOTAL({expr})</code></td>
+<td>クエリスコープ全体の合計</td>
+</tr>
 </tbody></table>
-<p>この表は、確認済みビルド（2026-11-29）で原子指標として認識される集計関数の完全な集合です。ほかの SQL 集計名 — たとえば <code>STDDEV_SAMP</code> や <code>MEDIAN</code> — は <code>aggregation is required for atomic measures</code> で拒否されます。この診断は、式に集計がないのではなく、その関数がサポート対象外であることを意味します。このような統計値はデータセットの <code>sql:</code> またはソースビューで計算し、結果を列として公開してください。</p>
-<p>認識される集合全体に 1 つのセマンティック制約があります。<code>COUNT(DISTINCT ...)</code> は<strong>再集計できません</strong>。合成指標から参照することはできず、<code>{unique_customers: yoy}</code> のような時間修飾子も拒否されます（<code>non re-aggregatable atomic measure</code>）。月次 distinct count の合計は四半期の distinct count ではありません。どの集計が粒度をまたいで合成できるか、distinct count レポートをどうモデル化するかについては、<a href="reference--measures.ja.html#reaggregatability">再集計可能性</a>を参照してください。</p>
+<p>この表は、チェック済みビルド（dmlc 0.3.16、2026-12）でアトミックメジャーに認識される集約関数の完全なセットです。他の SQL 集約名（例：<code>MEDIAN</code>）は <code>aggregation is required for atomic measures</code> で拒否されます。この診断は、式に集約がないのではなく、関数がサポート対象外であることを意味します。データセットの <code>sql:</code> またはソースビューでそのような統計を計算し、結果を列として公開してください。</p>
+<p><code>COUNT(DISTINCT ...)</code> には意味上の注意点があります：重複排除カウントは粒度をまたいで加算できません — 四半期の重複排除カウントは月次の重複排除カウントの合計ではありません。メジャー自体は常に使用するクエリの粒度で重複排除カウントを行い、これは正しい動作です。粒度ごとの重複排除カウントを再集約できるかのように組み合わせるのがモデリング上の誤りです。粒度をまたいで構成できる集約と、重複排除カウントレポートのモデリング方法は<a href="reference--measures.ja.html#reaggregatability">再集約可能性</a>を参照してください。</p>
 <p><a id="32-dml-specific-functions"></a></p>
 <h3 id="dml-specific-functions">DML 固有の関数 <a class="section-link" aria-label="この節へのリンク" href="#dml-specific-functions">#</a></h3>
 <p>コンテキスト列は、有効な指標式の中で関数を使用できる箇所を示します。Model Query SQL では、引き続き <code>AGG(...)</code> を通じて指標を集計する必要があります。これらの関数を使っても、<code>SELECT</code> で元の列を集計することはできません。</p>

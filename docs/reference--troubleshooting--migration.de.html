@@ -73,6 +73,14 @@
 <td>Eine direkt kompilierte <code>.dml</code>-Datei enthält eine Abfrage, deren Name dem Dateinamenstamm entspricht; konvertieren Sie eine Abfrage pro Datei.</td>
 </tr>
 <tr>
+<td>Stored Procedures und Multi-Statement-Batches</td>
+<td>Abgelehnt — die Wiederherstellung erwartet eine einzelne Abfrage. Extrahieren Sie das <code>SELECT</code>, das die Prozedur erzeugt, und konvertieren Sie es.</td>
+</tr>
+<tr>
+<td>Host-Parametermarker in der Quelle (<code>:name</code>, <code>{{var}}</code>, <code>#{name}</code>)</td>
+<td>Abgelehnt — Parameter sind host-seitige Bindungen, kein SQL-Text. Setzen Sie vor der Wiederherstellung repräsentative Literale ein und führen Sie dann <code>?</code>- oder <code>${name}</code>-Platzhalter in der wiederhergestellten Abfrage wieder ein.</td>
+</tr>
+<tr>
 <td>Zuvor von dmlc selbst generiertes SQL</td>
 <td>Die Rückkonvertierung generierten SQL kumuliert verlustbehaftete Schritte; stellen Sie stattdessen aus dem ursprünglichen handgeschriebenen SQL wieder her.</td>
 </tr>
@@ -85,5 +93,5 @@
 <li>Prüfen Sie jeden abgeleiteten Schlüssel, Filter und jede Measure-Formel gegen das ursprüngliche SQL. Achten Sie besonders auf erhaltene oder fallengelassene <code>ORDER BY</code>/<code>LIMIT</code>/<code>TOP</code>-Klauseln, Zeitgrenzen und die NULL-Behandlung.</li>
 <li>Linten und strict-kompilieren Sie den bearbeiteten Entwurf. Eine saubere Kompilierung beweist nur, dass der Entwurf wohlgeformt ist, nicht, dass er dasselbe bedeutet.</li>
 </ol>
-<p>Vergleichen Sie die wiederhergestellte Abfrage auf derselben Quellmomentaufnahme mit dem ursprünglichen SQL: Zeilenanzahlen, Schlüssel, NULL-Zeilen, Summen und Grenzzeiträume. Übernehmen Sie den Entwurf erst, wenn der Vergleich übereinstimmt oder jede Differenz erklärt ist.</p>
+<p>Vergleichen Sie die wiederhergestellte Abfrage mit dem ursprünglichen SQL auf demselben Quell-Snapshot: Zeilenzahlen, Schlüssel, NULL-Zeilen, Summen und Randperioden. Mit konfigurierter Verbindung führt <code>--to-dml --with-validation</code> diesen Ergebnisvergleich automatisch durch (<code>--mismatch-limit</code> begrenzt die tolerierten abweichenden Zeilen); behalten Sie den manuellen Vergleich als Prüfung für Semantik bei, die der Zeilenabgleich nicht sehen kann. Übernehmen Sie den Entwurf erst, wenn der Vergleich übereinstimmt oder jede Abweichung erklärt ist.</p>
 </main></body></html>

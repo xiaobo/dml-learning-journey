@@ -53,14 +53,15 @@ process.exitCode = result.status ?? 1;
 <p>Windows PowerShell 5.1は<code>&amp;&amp;</code>に対応していないため、コマンドは個別に実行します。JSONを出力する stdout に stderr を混ぜないでください。対話操作で stderr を抑制する必要がある場合は、PowerShellで<code>2&gt;$null</code>を使います。</p>
 <p><a id="configure-a-live-connection"></a></p>
 <h2 id="configure-a-live-connection">ライブ接続の設定 <a class="section-link" aria-label="この節へのリンク" href="#configure-a-live-connection">#</a></h2>
-<p>検証と実行には設定済みの接続が必要である。2026-11-29 のビルドで実測：</p>
+<p>検証と実行には設定済みの接続が必要です：</p>
 <ul>
 <li><code>connections.json</code> をワークスペースルートの <code>.dmlc/</code> 配下に置く。別のディレクトリから CLI を実行する場合は、そのルートを指す <code>--workspace=PATH</code> を渡すこと。これがないとコマンドは <code>NO_PROJECT_CONFIG</code> で失敗する。</li>
 <li>接続の <code>type</code> は正確な方言識別子でなければならない — <code>duckdb</code>、<code>sqlite</code>、<code>mssql</code>、<code>postgres</code> または <code>mysql</code>。<code>sqlserver</code> のような誤ったタイプ文字列はミリ秒以内に <code>UNEXPECTED_ERROR</code> で失敗し、有用な詳細が出ない。ネットワーク活動の前に接続が失敗する場合は、まずタイプの綴りを確認すること。</li>
-<li>認証情報は JDBC URL に埋め込むこと。JSON オブジェクトの <code>username</code>/<code>password</code> フィールドは無視され、認証は空ユーザーで失敗する。</li>
+<li>認証情報は JDBC URL に埋め込むか、JSON フィールドとして指定できます：<code>user</code>（または <code>username</code>）と <code>password</code> はどちらも読み込まれ、<code>password</code> は <code>"env:VAR_NAME"</code> を受け付けて、ファイルに保存せず環境変数からシークレットを読み取ります。<code>properties</code> フィールドは追加のドライバープロパティをキーと値のペアで渡します。<a href="reference--connections-ja.html">接続設定リファレンス</a>を参照してください。</li>
 <li>URL の形式：SQL Server <code>jdbc:dmlc:sqlserver://host:1433;databaseName=db;encrypt=false;user=…;password=…</code>（信頼された証明書のないローカルサーバーでは <code>encrypt=false</code> が必須。さもないと接続は証明書エラーで失敗する）；PostgreSQL <code>jdbc:dmlc:postgresql://host:port/db?user=…&amp;password=…</code>；MySQL <code>jdbc:dmlc:mysql://host:port/db?user=…&amp;password=…</code>。</li>
-<li>外部 JDBC ドライバ jar はワークスペースルートに置く。チェック済みビルドでは SQL Server ドライバは外部 jar なしで動作する一方、公式の PostgreSQL および MySQL ドライバは接続時に拒否される — ライブカバレッジへの意味については<a href="reference--execution-contract.ja.html#validation-coverage">検証カバレッジマトリクス</a>を参照。</li>
-<li>ファイルベースの DuckDB データベースでは、確認済みビルドでクエリプロセスの同時実行がサポートされません。同じ <code>.duckdb</code> ファイルに対して複数の <code>dmlc</code> を並行実行すると、接続時にファイルロックエラーで失敗することがあります。また、<code>readOnly</code> 接続フラグでも、複数のリーダーを許可する DuckDB の読み取り専用モードではファイルが開かれません。同じファイルに対する CLI またはエージェントのクエリ実行は直列化し、同時実行が必要なワークロードにはクライアントサーバー型データベースを使用してください。</li>
+<li>5 つの組み込み方言のドライバーはディストリビューションに同梱されており、外部 jar は不要です。他のデータベースでは、ドライバー jar をワークスペースルートに置くか、<code>driverPath</code> で指定してください。</li>
+<li>接続フラグ <code>readOnly</code> はデフォルトで有効です：アドホックなネイティブ SQL を読み取り専用の形（<code>SELECT</code>、<code>EXPLAIN</code>、<code>WITH</code>、<code>VALUES</code>、<code>SHOW</code>、<code>PRAGMA</code> など）に制限します。書き込み文やマテリアライズスクリプトを実行する必要がある接続では <code>readOnly: false</code> を設定してください。データベース権限の代替ではありません — システムカレンダーやマテリアライズオブジェクトを保守する実行パスには、対応する書き込み権限が引き続き必要です。</li>
+<li>ファイルベースの DuckDB 接続はデフォルトで <code>autoClose</code> です：各コマンドが接続を閉じてファイルロックを解放するため、複数の <code>dmlc</code> プロセスが同じ <code>.duckdb</code> ファイルを順番に照会できます。<code>properties</code> で <code>duckdb.read_only: true</code> を設定すると、ファイルがデータベース読み取り専用モードで開かれ、複数の同時リーダーが可能になります。</li>
 </ul>
 <p><code>dmlc --connections</code> は設定済み接続をステータス付きで一覧する。検証前に設定が読み込まれていることを確認するために使うこと。</p>
 <h2 id="4-validate-source-keys-and-database-acceptance">4. ソースデータのキーとデータベースでの計画可否を検証する <a class="section-link" aria-label="この節へのリンク" href="#4-validate-source-keys-and-database-acceptance">#</a></h2>
@@ -116,13 +117,13 @@ INSERT INTO monthly_sales VALUES
 <pre><code class="language-powershell">dmlc --explain-change --measure=純売上高 --dim_dt=dt_month --current=2025-02-01 --baseline-modifier=pp --dimensions=地域 --model=model.dml
 </code></pre>
 <p>比較用のテストデータでは、基準値は 300、現在値は 400、地域別の寄与は +200 と -100 です。これらはこのテストデータの値であり、このサイトのすべての例に共通する値ではありません。ディメンションの順位を解釈する前に、基準値と現在値を確認してください。寄与と意外性スコアは、何を調べるかを決める手がかりになります。原因の特定や交絡要因の除外はできません。</p>
-<p>ディメンションを省略すると、内訳ディメンションの候補を要求できます。検証済みのビルドでは、フィルタースライス、親子関係に沿った内訳チェーン、ドリルダウンパス、要因分解のための明示的な式もサポートされています。入力の正確な形式は <code>dmlc --advanced-help</code> で確認し、ご自身のモデルで指標の型と結果を確かめてください。特に複合指標では、出力は調査の手がかりとして扱ってください。</p>
+<p>ディメンションを省略すると、候補となる内訳ディメンションを要求できます。フィルタースライス、親子内訳チェーン、ドリルダウンパス、明示的な式による因子帰属もサポートされています：<code>--formula</code> は加法構成を線形に配分し、乗法構成（例：売上 = 価格 × 数量）を因子で分解します — 2 因子は積による配分、それ以上は LMDI を使用します。比率など分解可能な形に合わない式は理由付きで明示的に拒否されます。正確な入力形式は <code>dmlc --advanced-help</code> を確認し、自分のモデルでメジャーの種類と結果を検証してください。特に複合メジャーでは、出力を調査の指針として扱ってください。</p>
 <p>既存の SQL クエリから、<code>--to-dml</code> でモデルとクエリのドラフトを生成できます。</p>
 <pre><code class="language-powershell">dmlc --to-dml raw.sql --output=recovered.dml
 </code></pre>
-<p>CSV、Excel、Parquet ファイルも入力として使用できますが、確認済みビルドの出力は<strong>モデル草案ではなくデータセットの骨格</strong>です。列名だけが示され、データセットキー、指標、クエリは含まれません。列の型が出力に現れないのは、DML の列が型を宣言しない設計であり、物理的な型はデータベースに委ねられるためです。複数シートを持つ Excel ワークブックでは、シートごとに 1 つのデータセット骨格が生成されます。ヘッダー行のないファイルでは先頭行の値が列名として使われるため、変換前にヘッダーを追加してください。この骨格は足場として扱い、列の一覧がファイルと一致することを確認したうえで、キー、指標、クエリを自分で追加してから、下記のレビュー手順に進んでください。</p>
+<p>CSV、Excel、Parquet ファイルも入力に使えますが、出力は<strong>データセットのスタブであり、モデルのドラフトではありません</strong>：方言行と列リストを書き込み（<code>--materialize</code> でマテリアライズ対象を付加可能）、データセットキー、メジャー、クエリは推測しません。列の型は DML の列が宣言しないため表示されません — 物理型はデータベースに属します。複数シートの Excel ブックはシートごとに 1 つのデータセットスタブを生成します。ヘッダー行のないファイルは先頭行の値を列名に使うため、変換前にヘッダーを追加してください。スタブは足場として扱い、列リストがファイルと一致することを確認し、キー、メジャー、クエリを自分で追加してから下記のレビュー手順に進んでください。</p>
 <pre><code class="language-powershell">dmlc --to-dml sales.csv --output=staging/sales.dml --overwrite
 </code></pre>
-<p>新しい出力パスを使い、生成されたドラフトに関する警告は残してください。これらのコマンドは dmlc 0.3.16 で確認済みです。利用できるオプションは操作によって異なるため、コンパイル専用のオプションを復元コマンドに付けないでください。推定されたキー、数式、母集団と、出力された警告を確認します。その後、復元したクエリをコンパイルして検証し、同じソースデータのスナップショットを使って元のクエリと結果を比較してください。ドラフトの生成は、セマンティックモデルが本番環境で使用できることを保証するものではありません。</p>
+<p>新しい出力パスを使用し、生成されたドラフト警告を保持してください。これらのコマンドは dmlc 0.3.16 で確認済みです。利用可能なオプションは操作ごとに異なるため、コンパイル専用フラグを復元コマンドにコピーしないでください。推測されたキー、式、母集団、警告をレビューし、コンパイル・検証して、同じソーススナップショット上で復元クエリの結果をオリジナルと比較してください。接続が設定されていれば、<code>--to-dml --with-validation</code> が結果比較を自動で実行します（<code>--mismatch-limit</code> で許容する不一致行数を制限）。ドラフト生成は本番のセマンティックモデルを保証しません。</p>
 <p>これらのツールを統合する際は、データベースとアプリケーションの責任を明示的に保ってください。データベース権限とアプリケーション認可がアクセスを制御します。モデルフィルタだけではアクセス制御の保証にはなりません。生成された SQL には複数の文、一時リレーション、カレンダー依存が含まれる場合があります。方言ごとの実測形状と外部エグゼキュータが従うべきルールは<a href="reference--execution-contract.ja.html">生成 SQL の実行契約</a>にあります。パフォーマンスを主張する前に、ターゲットエンジンで実行を検証し、代表的なワークロードを計測してください。コンパイラはダッシュボードやスケジューリングを提供しません。</p>
 </main></body></html>

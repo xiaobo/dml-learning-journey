@@ -48,14 +48,15 @@ process.exitCode = result.status ?? 1;
 <p>Windows PowerShell 5.1 不支持 <code>&amp;&amp;</code>，请逐条运行命令；不要把 stderr 并入 JSON stdout。交互下需要屏蔽 stderr 时用 <code>2&gt;$null</code>。</p>
 <p><a id="configure-a-live-connection"></a></p>
 <h2 id="配置在线连接">配置在线连接 <a class="section-link" aria-label="本节链接" href="#配置在线连接">#</a></h2>
-<p>校验和执行需要配置好的连接。在 2026-11-29 构建上实测：</p>
+<p>校验和执行需要配置好的连接。以下行为已用 dmlc 0.3.16（2026-12 构建）核对：</p>
 <ul>
 <li><code>connections.json</code> 放在工作区根目录的 <code>.dmlc/</code> 下。从其他目录运行 CLI 时，用 <code>--workspace=PATH</code> 指向该根目录；否则命令报 <code>NO_PROJECT_CONFIG</code>。</li>
 <li>连接的 <code>type</code> 必须是精确的方言标识符——<code>duckdb</code>、<code>sqlite</code>、<code>mssql</code>、<code>postgres</code> 或 <code>mysql</code>。错误的类型串（如 <code>sqlserver</code>）会在毫秒级失败，报 <code>UNEXPECTED_ERROR</code> 且无有效细节；连接在任何网络活动之前就失败时，先检查 type 拼写。</li>
-<li>凭据嵌入 JDBC URL。JSON 对象的 <code>username</code>/<code>password</code> 字段会被忽略，随后认证以空用户失败。</li>
+<li>凭据可以嵌入 JDBC URL，也可以用 JSON 字段：<code>user</code>（或 <code>username</code>）与 <code>password</code> 都会被读取；<code>password</code> 支持 <code>"env:变量名"</code> 从环境变量取凭据，不必把口令写进配置文件。<code>properties</code> 字段以键值对追加驱动属性。字段参考见<a href="reference--connections-zh.html">连接配置</a>。</li>
 <li>URL 形式：SQL Server <code>jdbc:dmlc:sqlserver://host:1433;databaseName=db;encrypt=false;user=…;password=…</code>（本地服务器无受信证书时 <code>encrypt=false</code> 必需，否则连接报证书错误）；PostgreSQL <code>jdbc:dmlc:postgresql://host:port/db?user=…&amp;password=…</code>；MySQL <code>jdbc:dmlc:mysql://host:port/db?user=…&amp;password=…</code>。</li>
-<li>外部 JDBC 驱动 jar 放在工作区根目录。在实测构建上，SQL Server 驱动无需外部 jar 即可工作，而官方 PostgreSQL 和 MySQL 驱动在连接时被拒绝——其对线上覆盖的影响见<a href="reference--execution-contract-zh.html#validation-coverage">验证覆盖矩阵</a>。</li>
-<li>文件型 DuckDB 在实测构建上不支持并发查询进程：多个 <code>dmlc</code> 并行访问同一个 <code>.duckdb</code> 文件会在连接阶段因文件锁失败；<code>readOnly</code> 连接标志并不会以 DuckDB 只读模式打开文件（只读模式本应允许多个读者）。对同一文件的 CLI 或智能体查询请串行执行；需要并发负载时使用客户端-服务器型数据库。</li>
+<li>五种内置方言（<code>duckdb</code>、<code>sqlite</code>、<code>mssql</code>、<code>postgres</code>、<code>mysql</code>）的驱动已随发行包打包，无需外部 jar；其他数据库的驱动 jar 放在工作区根目录或用 <code>driverPath</code> 指定。</li>
+<li><code>readOnly</code> 连接标志默认开启：它把即席原生 SQL 限制为只读形态（<code>SELECT</code>、<code>EXPLAIN</code>、<code>WITH</code>、<code>VALUES</code>、<code>SHOW</code>、<code>PRAGMA</code> 等）。需要执行写语句或物化脚本时在该连接上显式置 <code>readOnly: false</code>。它不代替数据库侧权限——涉及系统日历或物化对象的执行路径仍要求账号有相应写权限。</li>
+<li>文件型 DuckDB 连接默认 <code>autoClose</code>：每条命令结束后关闭连接、释放文件锁，多个 <code>dmlc</code> 进程可以交替查询同一个 <code>.duckdb</code> 文件。在 <code>properties</code> 中设 <code>duckdb.read_only: true</code> 还可以数据库只读模式打开文件，支持多个并发读者。</li>
 </ul>
 <p><code>dmlc --connections</code> 列出已配置连接及其状态；校验前用它确认配置已被读取。</p>
 <p><a id="4-validate-source-keys-and-database-acceptance"></a></p>
@@ -112,13 +113,13 @@ INSERT INTO monthly_sales VALUES
 <pre><code class="language-powershell">dmlc --explain-change --measure=净销售额 --dim_dt=dt_month --current=2025-02-01 --baseline-modifier=pp --dimensions=地区 --model=model.dml
 </code></pre>
 <p>在这组样例数据中，上月为 300，本月为 400，两个地区对变化的贡献分别为 +200 和 −100。先核对两个期间的值，再看地区排名。贡献值和异常程度评分能帮你决定先查哪里；要解释变化的原因，还需要核实其他影响因素。</p>
-<p>省略 <code>--dimensions</code> 可以请编译器列出候选的拆分维度。当前构建还支持筛选切片、父子层级链、逐层下钻路径，以及按显式公式做因子归因。先用 <code>dmlc --advanced-help</code> 确认输入形式，再在自己的模型上核对指标类型和结果。把这些输出当作排查线索，涉及复合指标时尤其如此。</p>
+<p>省略 <code>--dimensions</code> 可以请编译器列出候选的拆分维度。还支持筛选切片、父子层级链、逐层下钻路径，以及按显式公式做因子归因：<code>--formula</code> 对加法组合做精确线性分摊，对乘法组合（如 收入=价格×数量）按因子分解——两因子用乘积分摊、多因子用 LMDI；不满足可分解形状的公式（如比值）会被明确拒绝并说明原因。先用 <code>dmlc --advanced-help</code> 确认输入形式，再在自己的模型上核对指标类型和结果。把这些输出当作排查线索，涉及复合指标时尤其如此。</p>
 <p>如果手头已有查询，可以从 SQL 生成模型和查询草稿。</p>
 <pre><code class="language-powershell">dmlc --to-dml raw.sql --output=recovered.dml
 </code></pre>
-<p>CSV、Excel 和 Parquet 数据文件也可以作为输入，但在实测构建上输出是<strong>仅含数据集的骨架，不是模型草稿</strong>：只列出列名，没有数据集键、measure 和 query。列类型不出现，因为 DML 列从不声明存储类型——物理类型属于数据库。多工作表的 Excel 工作簿按每个工作表生成一个数据集骨架。没有表头的文件会把首行数据值当作列名，请先补表头再转换。把骨架当作手工填写的基础——先核对列清单与文件一致，再自行补键、measure 和 query，然后走下面的审查流程。</p>
+<p>CSV、Excel 和 Parquet 数据文件也可以作为输入，但输出是<strong>仅含数据集的骨架，不是模型草稿</strong>：骨架写入方言行和列清单（<code>--materialize</code> 可附带物化目标），但不推断数据集键、measure 和 query。列类型不出现，因为 DML 列从不声明存储类型——物理类型属于数据库。多工作表的 Excel 工作簿按每个工作表生成一个数据集骨架。没有表头的文件会把首行数据值当作列名，请先补表头再转换。把骨架当作手工填写的基础——先核对列清单与文件一致，再自行补键、measure 和 query，然后走下面的审查流程。</p>
 <pre><code class="language-powershell">dmlc --to-dml sales.csv --output=staging/sales.dml --overwrite
 </code></pre>
-<p>为草稿指定新的输出路径，并保留生成时的警告。以上命令已用 dmlc 0.3.16 核对。各操作支持的参数不同，运行转换命令前请查看对应帮助。检查推断出的键、公式、参与计算的记录和警告，再编译并验证查询。在同一份源数据上分别运行原查询和恢复出的查询，对比结果后再决定是否采用草稿。</p>
+<p>为草稿指定新的输出路径，并保留生成时的警告。以上命令已用 dmlc 0.3.16 核对。各操作支持的参数不同，运行转换命令前请查看对应帮助。检查推断出的键、公式、参与计算的记录和警告，再编译并验证查询。配好连接后可用 <code>--to-dml --with-validation</code> 让编译器在同一连接上比较生成的 DML 与原 SQL 的结果（<code>--mismatch-limit</code> 控制允许的失配行数）；没有连接时，在同一份源数据上分别运行原查询和恢复出的查询，对比结果后再决定是否采用草稿。</p>
 <p>集成这些工具时，分清数据库与应用的责任。数据库权限和应用授权控制访问；模型过滤器本身不是访问控制保证。生成的 SQL 可能有多条语句、临时关系和日历依赖。在目标引擎上验证执行并测量代表性负载后，再下性能结论。产物形态与外部执行器必须满足的条件，见<a href="reference--execution-contract-zh.html">生成 SQL 的执行契约</a>。编译器不提供仪表盘或调度功能。</p>
 </main></body></html>

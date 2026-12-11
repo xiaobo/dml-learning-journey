@@ -73,6 +73,14 @@
 <td>直接编译的 <code>.dml</code> 文件只容纳一条与文件名同名的查询；每个文件转换一条查询。</td>
 </tr>
 <tr>
+<td>存储过程与多语句批</td>
+<td>被拒绝——恢复只接受单条查询。提取过程产生的 <code>SELECT</code> 再转换。</td>
+</tr>
+<tr>
+<td>源 SQL 中的宿主参数标记（<code>:name</code>、<code>{{var}}</code>、<code>#{name}</code>）</td>
+<td>被拒绝——参数是宿主侧绑定，不是 SQL 文本。恢复前代入代表性字面量，再在恢复出的查询中重新引入 <code>?</code> 或 <code>${name}</code> 占位符。</td>
+</tr>
+<tr>
 <td>先前由 dmlc 自己生成的 SQL</td>
 <td>往返转换生成的 SQL 会叠加有损步骤；应从原始手写 SQL 恢复。</td>
 </tr>
@@ -85,5 +93,5 @@
 <li>对照原始 SQL 审查每一个推断出的键、筛选和指标公式。特别注意保留或丢弃的 <code>ORDER BY</code>/<code>LIMIT</code>/<code>TOP</code> 子句、时间边界和 NULL 处理。</li>
 <li>lint 并 strict 编译编辑后的草稿。干净的编译只证明草稿形式良好，不证明语义相同。</li>
 </ol>
-<p>在同一源快照上对比恢复出的查询与原始 SQL：行数、键、NULL 行、合计和边界期间。对比一致、或每处差异都能解释后，才采用草稿。</p>
+<p>在同一份源数据快照上比较恢复出的查询与原 SQL：行数、键、NULL 行、合计与边界期间。配好连接后，<code>--to-dml --with-validation</code> 可自动执行该结果比较（<code>--mismatch-limit</code> 控制允许的失配行数）；保留手工比较作为行匹配无法覆盖的语义检查。仅当比较一致或每处差异都能解释时才采用草稿。</p>
 </main></body></html>

@@ -67,57 +67,46 @@
 </ul>
 <p><a id="validation-coverage"></a></p>
 <h2 id="5-validation-coverage-differs-by-dialect">5. Validation coverage differs by dialect <a class="section-link" aria-label="Link to section" href="#5-validation-coverage-differs-by-dialect">#</a></h2>
-<p><code>--validate</code> checks declared dataset keys against live data and probes the query with <code>EXPLAIN</code>. Coverage and failure modes differ by dialect and build; a successful compile never implies live validation. Check the validation report&#39;s <code>checkedDatasets</code> for the actual scope, treat unchecked items as unknown, and verify generated SQL on the intended database before relying on it. For troubleshooting entries by symptom, see the <a href="reference--troubleshooting--README.html">troubleshooting index</a>.</p>
-<p>Measured on the 2026-11-29 build. The SQL Server row was verified live against SQL Server 2022 in Docker with declared dataset keys present in the data:</p>
+<p><code>--validate</code> checks declared dataset keys against live data and probes whether the database can plan the query — most dialects wrap <code>EXPLAIN</code>, while SQL Server uses a session-scoped <code>SHOWPLAN_XML</code> probe that does not execute the query. A successful compile never implies live validation. Check the validation report&#39;s <code>checkedDatasets</code> for the actual scope, treat unchecked items as unknown, and verify generated SQL on the intended database before relying on it. For troubleshooting entries by symptom, see the <a href="reference--troubleshooting--README.html">troubleshooting index</a>.</p>
+<p>All five dialects provide dataset-key checks and a query-plan probe (measured on dmlc 0.3.16, 2026-12 build):</p>
 <table>
 <thead>
 <tr>
 <th>Dialect</th>
 <th>Dataset-key checks</th>
 <th>Query plan probe</th>
-<th><code>--with-validation</code> before <code>-q</code></th>
 </tr>
 </thead>
 <tbody><tr>
 <td>DuckDB</td>
 <td>Yes</td>
-<td>Yes</td>
-<td>Full coverage</td>
-</tr>
-<tr>
-<td>SQL Server</td>
-<td>Yes — live-verified: <code>checkedDatasets</code> lists the keyed datasets</td>
-<td><code>unsupported_dialect:mssql</code> — stage reported <code>not_checked</code></td>
-<td>Effectively unavailable: an incomplete probe fails validation and blocks execution</td>
-</tr>
-<tr>
-<td>PostgreSQL</td>
-<td>Not measurable — see driver note below</td>
-<td>Not measurable</td>
-<td>Not measurable</td>
-</tr>
-<tr>
-<td>MySQL</td>
-<td>Not measurable — see driver note below</td>
-<td>Not measurable</td>
-<td>Not measurable</td>
+<td><code>EXPLAIN</code></td>
 </tr>
 <tr>
 <td>SQLite</td>
-<td>None — <code>unsupported_dialect:sqlite</code></td>
-<td>None</td>
-<td>No coverage</td>
+<td>Yes</td>
+<td><code>EXPLAIN QUERY PLAN</code></td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>Yes</td>
+<td><code>EXPLAIN</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>Yes</td>
+<td><code>EXPLAIN (FORMAT JSON)</code></td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td>Yes</td>
+<td><code>SHOWPLAN_XML</code> session probe</td>
 </tr>
 </tbody></table>
-<p>Live SQL Server execution on the same build adds two correctness facts:</p>
-<ul>
-<li>A plain aggregate query compiles to a single statement and <code>-q</code> returns correct rows.</li>
-<li>A comparison/cumulative time-modifier query compiles to a multi-statement <code>#temp</code> script, and <code>-q</code> on it returns success with <strong>zero rows</strong> — a silently wrong empty result, not an error. Never treat a zero-row <code>-q</code> result for a time-modifier query on SQL Server as data absence; use the <code>--embed</code> single-statement execution path or verify row counts against direct execution of the artifact.</li>
-</ul>
-<p>PostgreSQL and MySQL rows are compile-only measurements. The installed compiler rejects the official PostgreSQL and MySQL JDBC drivers at connection time (<code>No JDBC driver accepts the target URL</code>; multiple driver versions fail while <code>mssql-jdbc</code> loads), so no live validation or execution coverage can be established for either dialect on this build. Compile artifacts do not require a connection; their shapes still differ by dialect — comparison-modifier artifacts are multi-statement <code>CREATE TEMPORARY TABLE</code> scripts for PostgreSQL, but a single <code>WITH</code> statement for MySQL.</p>
-<p>Two artifact-portability notes belong to the same contract:</p>
+<p>Portability and permission notes that belong to the same contract:</p>
 <ul>
 <li>Compile artifacts are the canonical dialect shape, not necessarily text the engine accepts verbatim. SQLite artifacts can contain <code>FULL OUTER JOIN</code> and <code>IS NOT DISTINCT FROM</code>, which SQLite rejects as written; the <code>-q</code> execution path rewrites them. Treat direct execution of artifacts as a verification step, not a given.</li>
-<li>SQL Server execution, validation, and <code>-s</code> also require <code>CREATE PROCEDURE</code> permission — a read-only account cannot use them on the checked build.</li>
+<li>Execution paths that maintain the system calendar or materialization objects require write privileges on those objects. The standard query path maintains the calendar automatically when needed — a read-only database account fails on queries that touch it; provision it with a privileged account as shown above, or stay on read-only paths that do not touch runtime objects.</li>
+<li>On SQL Server, a failing dataset-key check may report a stage-level error without the underlying database message; verify a suspected key declaration with an equivalent query directly on the database.</li>
 </ul>
 </main></body></html>

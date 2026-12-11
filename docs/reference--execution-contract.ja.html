@@ -67,57 +67,46 @@
 </ul>
 <p><a id="validation-coverage"></a></p>
 <h2 id="5-validation-coverage-differs-by-dialect">5. 検証カバレッジは方言によって異なります <a class="section-link" aria-label="この節へのリンク" href="#5-validation-coverage-differs-by-dialect">#</a></h2>
-<p><code>--validate</code> は宣言されたデータセットキーをライブデータに対してチェックし、<code>EXPLAIN</code> でクエリをプローブします。カバレッジと失敗モードは方言とビルドによって異なります。コンパイルの成功はライブ検証を意味しません。検証レポートの <code>checkedDatasets</code> で実際のスコープを確認し、未チェックの項目を不明として扱い、依存する前に生成された SQL を意図したデータベースで検証してください。症状別のトラブルシューティングエントリについては<a href="reference--troubleshooting--README.ja.html">トラブルシューティング索引</a>を参照してください。</p>
-<p>2026-11-29 のビルドで実測。SQL Server の行は Docker 内の SQL Server 2022 に対してライブ検証済み（宣言されたデータセットキーがデータ内に存在する状態）：</p>
+<p><code>--validate</code> は宣言されたデータセットキーをライブデータと照合し、データベースがクエリを計画できるかをプローブします — ほとんどの方言は <code>EXPLAIN</code> をラップし、SQL Server はクエリを実行しないセッションスコープの <code>SHOWPLAN_XML</code> プローブを使用します。コンパイル成功はライブ検証を意味しません。実際の範囲は検証レポートの <code>checkedDatasets</code> を確認し、未チェックの項目は不明として扱い、依存する前に対象データベースで生成された SQL を検証してください。症状別のトラブルシューティングは<a href="reference--troubleshooting--README.ja.html">トラブルシューティング索引</a>を参照してください。</p>
+<p>5 つの方言すべてがデータセットキーチェックとクエリプランプローブを提供します（dmlc 0.3.16、2026-12 ビルドで測定）：</p>
 <table>
 <thead>
 <tr>
 <th>方言</th>
 <th>データセットキーチェック</th>
 <th>クエリプランプローブ</th>
-<th><code>-q</code> の前の <code>--with-validation</code></th>
 </tr>
 </thead>
 <tbody><tr>
 <td>DuckDB</td>
 <td>はい</td>
-<td>はい</td>
-<td>完全なカバレッジ</td>
-</tr>
-<tr>
-<td>SQL Server</td>
-<td>あり — ライブ検証済み：<code>checkedDatasets</code> がキー付きデータセットを列挙</td>
-<td><code>unsupported_dialect:mssql</code> — ステージは <code>not_checked</code> と報告</td>
-<td>実質的に利用不可：不完全なプローブは検証を失敗させ実行をブロックします</td>
-</tr>
-<tr>
-<td>PostgreSQL</td>
-<td>測定不可 — 下記のドライバに関する注記を参照</td>
-<td>測定不可</td>
-<td>測定不可</td>
-</tr>
-<tr>
-<td>MySQL</td>
-<td>測定不可 — 下記のドライバに関する注記を参照</td>
-<td>測定不可</td>
-<td>測定不可</td>
+<td><code>EXPLAIN</code></td>
 </tr>
 <tr>
 <td>SQLite</td>
-<td>なし — <code>unsupported_dialect:sqlite</code></td>
-<td>なし</td>
-<td>カバレッジなし</td>
+<td>はい</td>
+<td><code>EXPLAIN QUERY PLAN</code></td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>はい</td>
+<td><code>EXPLAIN</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>はい</td>
+<td><code>EXPLAIN (FORMAT JSON)</code></td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td>はい</td>
+<td><code>SHOWPLAN_XML</code> セッションプローブ</td>
 </tr>
 </tbody></table>
-<p>同一ビルドでの SQL Server のライブ実行により、正確性に関する事実がさらに 2 つ確認された：</p>
-<ul>
-<li>単純な集計クエリは単一ステートメントにコンパイルされ、<code>-q</code> は正しい行を返す。</li>
-<li>比較/累積型の時間修飾子クエリは複数ステートメントの <code>#temp</code> スクリプトにコンパイルされ、それに対する <code>-q</code> は <strong>ゼロ行</strong> で成功を返す。これはエラーではなく、サイレントに誤った空結果である。SQL Server 上で時間修飾子クエリのゼロ行 <code>-q</code> 結果をデータ不存在とみなしてはならない。<code>--embed</code> 単一ステートメント実行パスを使うか、行数をアーティファクトの直接実行と照合すること。</li>
-</ul>
-<p>PostgreSQL と MySQL の行はコンパイル時のみの測定である。インストール済みコンパイラは接続時に公式の PostgreSQL および MySQL JDBC ドライバを拒否する（<code>No JDBC driver accepts the target URL</code>。複数のドライババージョンが失敗する一方で <code>mssql-jdbc</code> はロードされる）。したがってこのビルドではいずれの方言についてもライブ検証または実行カバレッジを確立できない。コンパイルアーティファクトは接続を必要としない。それでも形状は方言ごとに異なり、比較修飾子アーティファクトは PostgreSQL では複数ステートメントの <code>CREATE TEMPORARY TABLE</code> スクリプトだが、MySQL では単一の <code>WITH</code> ステートメントである。</p>
-<p>2つのアーティファクト移植性に関する注記は同じ契約に属します：</p>
+<p>同じ契約に属する移植性と権限に関する注意事項：</p>
 <ul>
 <li>コンパイルアーティファクトは正規の方言形状であり、必ずしもエンジンがそのまま受け入れるテキストではありません。SQLite アーティファクトには <code>FULL OUTER JOIN</code> と <code>IS NOT DISTINCT FROM</code> が含まれる場合があり、SQLite はそのまま拒否します。<code>-q</code> 実行パスはそれらを書き換えます。アーティファクトの直接実行は検証ステップとして扱い、当然と考えないでください。</li>
-<li>SQL Server の実行、検証および <code>-s</code> には <code>CREATE PROCEDURE</code> 権限も必要 — 読み取り専用アカウントではチェック済みビルドでそれらを使用できない。</li>
+<li>システムカレンダーやマテリアライズオブジェクトを保守する実行パスには、それらのオブジェクトへの書き込み権限が必要です。標準のクエリパスは必要に応じてカレンダーを自動で保守します — 読み取り専用のデータベースアカウントはカレンダーに触れるクエリで失敗します。上記のように特権アカウントでプロビジョニングするか、ランタイムオブジェクトに触れない読み取り専用パスに留めてください。</li>
+<li>SQL Server では、失敗したデータセットキーチェックが、基になるデータベースメッセージなしにステージレベルのエラーを報告する場合があります。疑わしいキー宣言は、データベース上で同等のクエリで直接検証してください。</li>
 </ul>
 </main></body></html>

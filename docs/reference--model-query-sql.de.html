@@ -376,8 +376,39 @@ SELECT Produkt, AGG(Zwischenumsatz) FROM MODEL GROUP BY Produkt
 </tr>
 </tbody></table>
 <h2 id="jdbc-parameters-and-query-kind">JDBC-Parameter und Abfragetyp <a class="section-link" aria-label="Link zum Abschnitt" href="#jdbc-parameters-and-query-kind">#</a></h2>
-<p>Die geprüfte JDBC-Distribution bindet Positionsparameter <code>?</code> in physischem SQL und in Model Query. In den Testdaten der Aufgabe ergab die Bindung von 2 an einen Filter bzw. an einen Kennzahlausdruck bei beiden Abfragetypen 20 bzw. 60. Das <a href="examples--index.de.html">Beispielprojekt zur Aufgabe</a> enthält die Schritte zur Reproduktion.</p>
-<p>Parameter für die Materialisierung und die interne Parametrisierung von Literalen sind getrennte Mechanismen. Binden Sie Anwendungseingaben beim Aufruf als Parameter. Fügen Sie nicht vertrauenswürdige Werte nicht durch Zeichenkettenverkettung in SQL ein.</p>
+<p>Der JDBC-Treiber bindet positionelle <code>?</code>-Parameter sowohl in physischem SQL als auch in Model Query über übliche <code>PreparedStatement</code>-Setter; ein Aufruferparameter verteilt sich in der Reihenfolge auf jedes <code>?</code>-Vorkommen. Eine Abfrage, die noch ein ungebundenes <code>?</code> enthält, schlägt bei der Ausführung hörbar mit <code>INVALID_PARAMS</code> fehl — Bindung ist Aufgabe der aufrufenden Anwendung, nicht der CLI. Im Task-Fixture lieferte die Bindung von 2 an einen Filter und einen Measure-Ausdruck für beide Abfragearten 20 bzw. 60. Das <a href="examples--index.de.html">Task-Beispielprojekt</a> enthält die Wiederholung.</p>
+<p>Abfrage-SQL kann zusätzlich <code>${name}</code>-Template-Parameter tragen. Sie gehen durch die Kompilierung in das erzeugte SQL über und werden von der Host-Anwendung gebunden — nützlich, wenn ein BI-Tool die Parametersyntax besitzt. Setzen Sie die Umgebungsvariable <code>DML_PARAMETER_FORMAT</code>, um jedes <code>${name}</code>-Segment in die native Template-Form des Zieltools umzuschreiben:</p>
+<table>
+<thead>
+<tr>
+<th><code>DML_PARAMETER_FORMAT</code></th>
+<th><code>and province = '${province1}'</code> kompiliert zu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>default</code> (nicht gesetzt)</td>
+<td><code>and province = '${province1}'</code></td>
+</tr>
+<tr>
+<td><code>windw</code></td>
+<td><code>{ and province = '$province1' }</code></td>
+</tr>
+<tr>
+<td><code>finesoft</code>, <code>dataease</code></td>
+<td><code>${if(province1 == null, "", "and province = '" + province1 + "'")}</code></td>
+</tr>
+<tr>
+<td><code>metabase</code></td>
+<td><code>[[ and province = {{ province1 }} ]]</code></td>
+</tr>
+<tr>
+<td><code>superset</code></td>
+<td><code>{% if province1 %}and province = {{ province1 }}{% endif %}</code></td>
+</tr>
+</tbody></table>
+<p>Die für <code>metabase</code>, <code>superset</code>, <code>finesoft</code> und <code>dataease</code> erzeugten bedingten Segmente lassen das Host-Tool den Filter vollständig weglassen, wenn der Parameter nicht gesetzt ist.</p>
+<p>Grenze der Eingabesyntax: Named-Bind-Formen wie <code>:name</code> werden im Abfragetext nicht akzeptiert, und bloße <code>{{var}}</code>-Marker gehen wörtlich durch, statt als Parameter behandelt zu werden. Die zwei aufruferseitigen Eingabeformen sind <code>?</code> (gebunden durch den JDBC-<code>PreparedStatement</code>) und <code>${name}</code> (Template-Parameter, umgeschrieben gemäß <code>DML_PARAMETER_FORMAT</code>).</p>
+<p>Erzeugte Laufzeitskripte können engine-gebundene Parametermarker (<code>dml_get_parameter(...)</code>) enthalten; die Ausführungs-Engine bindet diese — es sind keine Aufruferparameter. Verwenden Sie aufrufergebundene Parameter für Anwendungseingaben; konkatenieren Sie keine nicht vertrauenswürdigen Werte in SQL.</p>
 <h2 id="a-time-filter-also-scopes-sibling-measures">Ein Zeitfilter schränkt auch andere Kennzahlen derselben Abfrage ein <a class="section-link" aria-label="Link zum Abschnitt" href="#a-time-filter-also-scopes-sibling-measures">#</a></h2>
 <p>Ein Monatsfilter auf Abfrageebene kann den zeitlichen Bezugspunkt für eine YTD-Kennzahl liefern. Er schränkt zugleich die regulären Kennzahlen derselben Abfrage ein. Im <a href="examples--time-context.de.html">Beispiel mit einem einzelnen KPI</a> fließen Januar und Februar in die YTD-Marge für Februar ein, während der reguläre Umsatz nur den Februar umfasst. Eine Abfrage ohne zeitlichen Bezugspunkt schlägt fehl. Nach Kalenderzeiträumen gruppierte Abfragen können Monate mit einem kumulierten Wert, aber ohne Umsatz in der jeweiligen Periode ausgeben. Welche Zeilen ausgegeben werden und welche Daten in eine Kennzahl einfließen, sind getrennte Fragen. Verwenden Sie weder das heutige Datum noch das jüngste Datum in den Faktendaten stillschweigend als Bezugspunkt.</p>
 <h2 id="model-query-sql-速查">Kurzreferenz zu Model Query SQL <a class="section-link" aria-label="Link zum Abschnitt" href="#model-query-sql-速查">#</a></h2>

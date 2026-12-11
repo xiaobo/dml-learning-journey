@@ -123,6 +123,16 @@ dimension: [销售明细编号, 'range(valid_from, valid_to)']
 <td>去重计数</td>
 </tr>
 <tr>
+<td><code>COUNT_BIG</code></td>
+<td><code>COUNT_BIG({column})</code></td>
+<td>按宽整数计数</td>
+</tr>
+<tr>
+<td><code>APPROX_COUNT_DISTINCT</code></td>
+<td><code>APPROX_COUNT_DISTINCT({column})</code></td>
+<td>近似去重计数</td>
+</tr>
+<tr>
 <td><code>MAX</code></td>
 <td><code>MAX({column})</code></td>
 <td>最大值</td>
@@ -137,9 +147,39 @@ dimension: [销售明细编号, 'range(valid_from, valid_to)']
 <td><code>AVG({column})</code></td>
 <td>平均值</td>
 </tr>
+<tr>
+<td><code>STD</code> / <code>STDDEV</code></td>
+<td><code>STDDEV({column})</code></td>
+<td>标准差</td>
+</tr>
+<tr>
+<td><code>STDDEV_SAMP</code></td>
+<td><code>STDDEV_SAMP({column})</code></td>
+<td>样本标准差</td>
+</tr>
+<tr>
+<td><code>STDDEV_POP</code></td>
+<td><code>STDDEV_POP({column})</code></td>
+<td>总体标准差</td>
+</tr>
+<tr>
+<td><code>VARIANCE</code> / <code>VAR_SAMP</code></td>
+<td><code>VARIANCE({column})</code></td>
+<td>样本方差</td>
+</tr>
+<tr>
+<td><code>VAR_POP</code></td>
+<td><code>VAR_POP({column})</code></td>
+<td>总体方差</td>
+</tr>
+<tr>
+<td><code>TOTAL</code></td>
+<td><code>TOTAL({expr})</code></td>
+<td>查询范围内的总计</td>
+</tr>
 </tbody></table>
-<p>此表列出了已检查构建（2026-11-29）中用于原子指标的完整聚合函数集合。其他 SQL 聚合名称——例如 <code>STDDEV_SAMP</code> 或 <code>MEDIAN</code>——会以 <code>aggregation is required for atomic measures</code> 被拒绝。该诊断表示函数不在受支持集合内，而不是公式缺少聚合。请在数据集 <code>sql:</code> 或来源视图中计算此类统计值，并将结果作为列公开。</p>
-<p>整个受支持集合都有一条语义约束：<code>COUNT(DISTINCT ...)</code> <strong>不可再聚合</strong>。组合指标不能引用它，<code>{unique_customers: yoy}</code> 等时间修饰符也会被拒绝（<code>non re-aggregatable atomic measure</code>）。月度去重计数之和并不等于季度去重计数——哪些聚合可以跨粒度组合，以及如何建模去重计数报表，请参见<a href="reference--measures.zh.html#reaggregatability">可再聚合性</a>。</p>
+<p>本表是原子指标当前受支持的聚合函数全集（dmlc 0.3.16，2026-12 构建实测）。其他 SQL 聚合名——例如 <code>MEDIAN</code>——会被拒绝并报 <code>aggregation is required for atomic measures</code>；该诊断表示函数不在支持集合内，而不是公式缺少聚合。请在数据集 <code>sql:</code> 或源视图中计算这类统计量，并把结果暴露为列。</p>
+<p><code>COUNT(DISTINCT ...)</code> 有一条语义提醒：去重计数不能跨粒度相加——季度去重数不是月度去重数之和。指标本身总是在消费它的查询粒度上去重计数，这是正确的；把各粒度上的去重数当作可再聚合来组合才是建模错误。哪些聚合能跨粒度组合、去重计数报表如何建模，见<a href="reference--measures.zh.html#reaggregatability">可再聚合性</a>。</p>
 <p><a id="32-dml-specific-functions"></a></p>
 <h3 id="dml-specific-functions">DML 特有的函数 <a class="section-link" aria-label="本节链接" href="#dml-specific-functions">#</a></h3>
 <p>上下文列说明函数可以出现在有效指标表达式的哪些位置。Model Query SQL 仍要求通过 <code>AGG(...)</code> 聚合指标。这些函数不允许在 <code>SELECT</code> 中聚合原始列。</p>

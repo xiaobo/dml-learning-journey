@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connection configuration (connections.json) · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="A connection tells the compiler where to run validation and queries. The file lives at .dmlc/connections.json under the workspace root. The workspace root resolves in order: --workspace argument &gt; WORKSPACE_FOL"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--connections.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--connections.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--connections-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Connection configuration (connections.json) · DML"><meta property="og:description" content="A connection tells the compiler where to run validation and queries. The file lives at .dmlc/connections.json under the workspace root. The workspace root resolves in order: --workspace argument &gt; WORKSPACE_FOL"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--connections.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--connections-de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--connections-ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--connections-zh.html">中文</a></header><main><h1 id="connection-configuration-connectionsjson">Connection configuration (connections.json)</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#fields">Fields</a></li><li><a href="#url-forms">URL forms</a></li><li><a href="#credentials">Credentials</a></li><li><a href="#minimum-privileges">Minimum privileges</a></li></ul></details>
+<p>A connection tells the compiler where to run validation and queries. The file lives at <code>.dmlc/connections.json</code> under the workspace root. The workspace root resolves in order: <code>--workspace</code> argument &gt; <code>WORKSPACE_FOLDER</code> environment variable &gt; nearest <code>.dmlc</code> directory walking up from the current directory. When no workspace is found the command fails with <code>NO_PROJECT_CONFIG</code>.</p>
+<h2 id="fields">Fields <a class="section-link" aria-label="Link to section" href="#fields">#</a></h2>
+<pre><code class="language-json">{
+  "connections": [
+    {
+      "id": "local",
+      "type": "duckdb",
+      "url": "jdbc:dmlc:duckdb:local.db",
+      "modelPath": ".",
+      "readOnly": true,
+      "autoClose": true,
+      "user": "app",
+      "password": "env:DB_PASSWORD",
+      "properties": {"duckdb.read_only": "true"},
+      "description": "Local DuckDB file"
+    }
+  ],
+  "defaultConnection": "local"
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>Connection name; <code>--connection=&lt;id&gt;</code> and tool calls reference it</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>Exact dialect identifier: <code>duckdb</code>, <code>sqlite</code>, <code>mssql</code>, <code>postgres</code>, <code>mysql</code>. A misspelling (e.g. <code>sqlserver</code>) fails before any network activity</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td><code>jdbc:dmlc:&lt;target JDBC URL&gt;</code> — wrap the underlying driver&#39;s URL in the <code>jdbc:dmlc:</code> prefix</td>
+</tr>
+<tr>
+<td><code>modelPath</code></td>
+<td>Search root for semantic model files; required by the semantic tools (measure search, catalog inspection)</td>
+</tr>
+<tr>
+<td><code>driverPath</code></td>
+<td>Path to an external JDBC driver jar; not needed for the five built-in dialects</td>
+</tr>
+<tr>
+<td><code>user</code> / <code>username</code></td>
+<td>Login user; credentials may also be embedded in the URL</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>Login password; accepts <code>"env:VAR_NAME"</code> to read the secret from an environment variable instead of storing it in the file</td>
+</tr>
+<tr>
+<td><code>properties</code></td>
+<td>Extra key-value pairs passed to the underlying driver (e.g. DuckDB <code>duckdb.read_only: true</code>)</td>
+</tr>
+<tr>
+<td><code>readOnly</code></td>
+<td>Defaults <code>true</code>. Restricts ad-hoc native SQL to read-only shapes; set <code>false</code> on connections that must run write statements or materialization scripts. It does not replace database permissions</td>
+</tr>
+<tr>
+<td><code>autoClose</code></td>
+<td>Defaults <code>true</code> for file-backed DuckDB: every command closes the connection and releases the file lock, so several processes can take turns on the same file</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>Free text shown in the <code>--connections</code> listing</td>
+</tr>
+<tr>
+<td><code>defaultConnection</code> (top level)</td>
+<td>Fallback used when a call does not name a connection</td>
+</tr>
+</tbody></table>
+<h2 id="url-forms">URL forms <a class="section-link" aria-label="Link to section" href="#url-forms">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Dialect</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DuckDB file</td>
+<td><code>jdbc:dmlc:duckdb:path/to/file.duckdb</code></td>
+</tr>
+<tr>
+<td>SQLite file</td>
+<td><code>jdbc:dmlc:sqlite:path/to/file.db</code></td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td><code>jdbc:dmlc:sqlserver://host:1433;databaseName=db;encrypt=false</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td><code>jdbc:dmlc:postgresql://host:5432/db</code></td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td><code>jdbc:dmlc:mysql://host:3306/db</code></td>
+</tr>
+</tbody></table>
+<p>Drivers for the five built-in dialects ship with the distribution; for other databases place the driver jar in the workspace root or point <code>driverPath</code> at it.</p>
+<h2 id="credentials">Credentials <a class="section-link" aria-label="Link to section" href="#credentials">#</a></h2>
+<p>Either place works: URL parameters or the <code>user</code>/<code>password</code> fields. <code>password: "env:DB_PASSWORD"</code> keeps the secret in an environment variable — the configuration file can be committed while the password is not.</p>
+<h2 id="minimum-privileges">Minimum privileges <a class="section-link" aria-label="Link to section" href="#minimum-privileges">#</a></h2>
+<ul>
+<li>Compilation (<code>-c</code>, <code>--to-dml</code>, <code>--lint</code>) opens no connection and needs no privileges.</li>
+<li>Query execution needs <code>SELECT</code> on the source tables. When time options or time modifiers are used, the standard query path maintains <code>DML_CALENDAR</code> automatically and therefore needs read-write privileges on that table — a read-only database account fails on such queries (a known limitation). Provisioning is covered in the <a href="reference--execution-contract.html#calendar-dependency">generated SQL execution contract</a>.</li>
+<li>Materialization (maz) prepare and refresh need DDL/DML on the materialization objects; a connection with <code>readOnly: true</code> cannot run write scripts.</li>
+</ul>
+<p><code>dmlc --connections</code> lists configured connections with their status; use it to confirm the configuration is picked up before connecting.</p>
+</main></body></html>

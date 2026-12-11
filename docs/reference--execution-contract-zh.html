@@ -67,57 +67,46 @@
 </ul>
 <p><a id="validation-coverage"></a></p>
 <h2 id="5-校验覆盖范围因方言而异">5. 校验覆盖范围因方言而异 <a class="section-link" aria-label="本节链接" href="#5-校验覆盖范围因方言而异">#</a></h2>
-<p><code>--validate</code> 对照线上数据检查声明的数据集键，并用 <code>EXPLAIN</code> 探测查询。覆盖范围和失败形态因方言和构建而异；编译成功绝不意味着已通过线上校验。以校验报告中的 <code>checkedDatasets</code> 为实际检查范围，未检查项按未知对待，依赖结果前在目标数据库上验证生成的 SQL。按症状排查见<a href="reference--troubleshooting--README.zh.html">排查索引</a>。</p>
-<p>在 2026-11-29 构建上实测。SQL Server 行已对 Docker 中的 SQL Server 2022 做了线上验证（数据满足声明的数据集键）：</p>
+<p><code>--validate</code> 对照线上数据检查声明的数据集键，并用执行计划探测检查数据库能否规划该查询——多数方言包 <code>EXPLAIN</code>，SQL Server 使用会话级 <code>SHOWPLAN_XML</code>（不真正执行查询）。编译成功绝不意味着已通过线上校验。以校验报告中的 <code>checkedDatasets</code> 为实际检查范围，未检查项按未知对待，依赖结果前在目标数据库上验证生成的 SQL。按症状排查见<a href="reference--troubleshooting--README.zh.html">排查索引</a>。</p>
+<p>五种方言都提供数据集键检查与查询计划探测（dmlc 0.3.16，2026-12 构建实测）：</p>
 <table>
 <thead>
 <tr>
 <th>方言</th>
 <th>数据集键检查</th>
 <th>查询计划探测</th>
-<th><code>-q</code> 前的 <code>--with-validation</code></th>
 </tr>
 </thead>
 <tbody><tr>
 <td>DuckDB</td>
 <td>有</td>
-<td>有</td>
-<td>完整覆盖</td>
-</tr>
-<tr>
-<td>SQL Server</td>
-<td>有——线上实测：<code>checkedDatasets</code> 列出带键数据集</td>
-<td><code>unsupported_dialect:mssql</code>——该阶段报告 <code>not_checked</code></td>
-<td>实际不可用：探测不完整会导致校验失败并阻断执行</td>
-</tr>
-<tr>
-<td>PostgreSQL</td>
-<td>无法测量——见下方驱动说明</td>
-<td>无法测量</td>
-<td>无法测量</td>
-</tr>
-<tr>
-<td>MySQL</td>
-<td>无法测量——见下方驱动说明</td>
-<td>无法测量</td>
-<td>无法测量</td>
+<td><code>EXPLAIN</code></td>
 </tr>
 <tr>
 <td>SQLite</td>
-<td>无——<code>unsupported_dialect:sqlite</code></td>
-<td>无</td>
-<td>无覆盖</td>
+<td>有</td>
+<td><code>EXPLAIN QUERY PLAN</code></td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>有</td>
+<td><code>EXPLAIN</code></td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>有</td>
+<td><code>EXPLAIN (FORMAT JSON)</code></td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td>有</td>
+<td><code>SHOWPLAN_XML</code> 会话探测</td>
 </tr>
 </tbody></table>
-<p>同一构建上的 SQL Server 线上执行还补充两条正确性事实：</p>
-<ul>
-<li>普通聚合查询编译为单语句，<code>-q</code> 返回正确行。</li>
-<li>比较/累计型时间修饰符查询编译为多语句 <code>#temp</code> 脚本，对其执行 <code>-q</code> 返回成功但<strong>零行</strong>——是静默的错误空结果，而非报错。在 SQL Server 上，绝不要把时间修饰符查询的零行 <code>-q</code> 结果当作无数据；改用 <code>--embed</code> 单语句执行路径，或对照产物的直接执行核对行数。</li>
-</ul>
-<p>PostgreSQL 与 MySQL 两行仅为编译期测量。安装版编译器在连接时拒绝官方 PostgreSQL 和 MySQL JDBC 驱动（<code>No JDBC driver accepts the target URL</code>；多个驱动版本均失败，而 <code>mssql-jdbc</code> 可加载），因此该构建上两种方言都无法建立任何线上校验或执行覆盖。编译产物不需要连接；其形态仍因方言而异——比较型修饰符产物在 PostgreSQL 下是多语句 <code>CREATE TEMPORARY TABLE</code> 脚本，在 MySQL 下则是单条 <code>WITH</code> 语句。</p>
-<p>同一契约还有两条产物可移植性说明：</p>
+<p>同一契约还有几条产物可移植性与权限说明：</p>
 <ul>
 <li>编译产物是规范方言形态，不一定是引擎能原样执行的文本。SQLite 产物可能包含 <code>FULL OUTER JOIN</code> 和 <code>IS NOT DISTINCT FROM</code>，SQLite 会原样拒绝；<code>-q</code> 执行路径会改写它们。直接执行产物应当作验证步骤，而非理所当然。</li>
-<li>在实测构建上，SQL Server 的执行、校验和 <code>-s</code> 还要求 <code>CREATE PROCEDURE</code> 权限——只读账号无法使用它们。</li>
+<li>涉及系统日历或物化对象的执行路径要求账号对这些对象有写权限。标准查询路径会在需要时自动维护日历——纯只读账号在用到日历的查询上会失败；先用特权账号按上节预置，或使用不触碰运行对象的只读路径。</li>
+<li>SQL Server 上，数据集键检查失败时的诊断可能只显示阶段级错误而不含底层数据库消息；怀疑键声明时用等价查询在数据库上直接核对。</li>
 </ul>
 </main></body></html>

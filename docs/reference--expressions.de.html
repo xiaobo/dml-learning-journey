@@ -123,6 +123,16 @@ Bezeichnung: 'pk({VerkaufspositionID}, {dt_date}).{D}.Bezeichnung'
 <td>Anzahl unterschiedlicher Werte</td>
 </tr>
 <tr>
+<td><code>COUNT_BIG</code></td>
+<td><code>COUNT_BIG({column})</code></td>
+<td>Als breite Ganzzahl zählen</td>
+</tr>
+<tr>
+<td><code>APPROX_COUNT_DISTINCT</code></td>
+<td><code>APPROX_COUNT_DISTINCT({column})</code></td>
+<td>Ungefähre Distinct-Zählung</td>
+</tr>
+<tr>
 <td><code>MAX</code></td>
 <td><code>MAX({column})</code></td>
 <td>Maximum</td>
@@ -137,9 +147,39 @@ Bezeichnung: 'pk({VerkaufspositionID}, {dt_date}).{D}.Bezeichnung'
 <td><code>AVG({column})</code></td>
 <td>Mittelwert</td>
 </tr>
+<tr>
+<td><code>STD</code> / <code>STDDEV</code></td>
+<td><code>STDDEV({column})</code></td>
+<td>Standardabweichung</td>
+</tr>
+<tr>
+<td><code>STDDEV_SAMP</code></td>
+<td><code>STDDEV_SAMP({column})</code></td>
+<td>Stichproben-Standardabweichung</td>
+</tr>
+<tr>
+<td><code>STDDEV_POP</code></td>
+<td><code>STDDEV_POP({column})</code></td>
+<td>Grundgesamtheits-Standardabweichung</td>
+</tr>
+<tr>
+<td><code>VARIANCE</code> / <code>VAR_SAMP</code></td>
+<td><code>VARIANCE({column})</code></td>
+<td>Stichprobenvarianz</td>
+</tr>
+<tr>
+<td><code>VAR_POP</code></td>
+<td><code>VAR_POP({column})</code></td>
+<td>Grundgesamtheitsvarianz</td>
+</tr>
+<tr>
+<td><code>TOTAL</code></td>
+<td><code>TOTAL({expr})</code></td>
+<td>Summe über den Abfragebereich</td>
+</tr>
 </tbody></table>
-<p>Diese Tabelle enthält die vollständige Menge der Aggregationsfunktionen, die der geprüfte Build (2026-11-29) für atomare Kennzahlen erkennt. Andere SQL-Aggregatnamen — zum Beispiel <code>STDDEV_SAMP</code> oder <code>MEDIAN</code> — werden mit <code>aggregation is required for atomic measures</code> abgelehnt. Diese Diagnose bedeutet, dass die Funktion außerhalb der unterstützten Menge liegt, nicht dass der Formel eine Aggregation fehlt. Berechnen Sie solche Statistiken im Datensatz-<code>sql:</code> oder in einer Quellsicht und stellen Sie das Ergebnis als Spalte bereit.</p>
-<p>Für die gesamte erkannte Menge gilt eine semantische Einschränkung: <code>COUNT(DISTINCT ...)</code> ist <strong>nicht reaggregierbar</strong>. Eine zusammengesetzte Kennzahl kann nicht darauf verweisen, und ein Zeitmodifikator wie <code>{unique_customers: yoy}</code> wird abgelehnt (<code>non re-aggregatable atomic measure</code>). Eine Summe monatlicher Distinct-Counts ist nicht der Distinct-Count des Quartals — siehe <a href="reference--measures.de.html#reaggregatability">Reaggregierbarkeit</a> dazu, welche Aggregationen über Ebenen hinweg kombinierbar sind und wie Distinct-Count-Berichte modelliert werden.</p>
+<p>Diese Tabelle ist die vollständige Menge der für atomare Measures erkannten Aggregatfunktionen im geprüften Build (dmlc 0.3.16, 2026-12). Andere SQL-Aggregatnamen — zum Beispiel <code>MEDIAN</code> — werden mit <code>aggregation is required for atomic measures</code> abgelehnt, einer Diagnose, die bedeutet, dass die Funktion außerhalb des unterstützten Satzes liegt, nicht dass der Formel eine Aggregation fehlt. Berechnen Sie solche Statistiken im Datensatz-<code>sql:</code> oder einer Quellsicht und stellen Sie das Ergebnis als Spalte bereit.</p>
+<p>Für <code>COUNT(DISTINCT ...)</code> gilt ein semantischer Hinweis: Distinct-Zählungen sind über Granularitäten hinweg nicht additiv — eine vierteljährliche Distinct-Zählung ist nicht die Summe monatlicher Distinct-Zählungen. Das Measure zählt stets Distinct-Werte auf der Granularität der Abfrage, die es nutzt, und das ist korrekt; Distinct-Zählungen je Grain so zu kombinieren, als ließen sie sich reaggregieren, ist der Modellierungsfehler. Siehe <a href="reference--measures.de.html#reaggregatability">Reaggregierbarkeit</a> für die Aggregationen, die über Grains komponieren, und für die Modellierung von Distinct-Zählungsberichten.</p>
 <p><a id="32-dml-specific-functions"></a></p>
 <h3 id="dml-specific-functions">DML-spezifische Funktionen <a class="section-link" aria-label="Link zum Abschnitt" href="#dml-specific-functions">#</a></h3>
 <p>Die Spalte „Kontext“ gibt an, wo eine Funktion in einem gültigen Kennzahlausdruck vorkommen kann. In Model Query SQL müssen Kennzahlen weiterhin über <code>AGG(...)</code> aggregiert werden. Diese Funktionen erlauben keine Aggregation von Rohspalten in <code>SELECT</code>.</p>
