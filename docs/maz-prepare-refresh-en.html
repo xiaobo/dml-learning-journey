@@ -47,7 +47,7 @@
 <p>At most one runner per database performs actual builds. The runner owns dependency order, writer invocation, and per-partition commits. The default implementation needs no Service Broker, SQL Server Agent, or background application service; it does not promise to keep working in the background after the call returns or the connection drops.</p>
 <p>For the same request and its parameters, run this sequence:</p>
 <ol>
-<li>At deployment time run <code>dmlc --init --connection=&lt;id&gt;</code> to install the shared runtime (catalog, shared procedures, progress view; or emit scripts with <code>--output-dir</code>), then run the model&#39;s generated <code>setup_sql</code> to register each Maz&#39;s writers and dependencies. Setup fails fast with an init hint when the runtime is absent.</li>
+<li>At deployment time run <code>dmlc --init --connection=&lt;id&gt;</code> to install the shared runtime (catalog, shared procedures, progress view; or emit scripts with <code>--artifacts</code>), then run the model&#39;s generated <code>setup_sql</code> to register each Maz&#39;s writers and dependencies. Setup fails fast with an init hint when the runtime is absent.</li>
 <li>At query time run the generated <code>prepare_sql</code>. It completes ordinary preparation, the actual readiness check, and any retries, returning one row with <code>data_ready=1</code>.</li>
 <li>After a normal return, run the business <code>sql</code>. Stop on preparation error or wait timeout, remove the cause, and retry.</li>
 </ol>

@@ -47,7 +47,7 @@
 <p>同一数据库最多一个 runner 执行实际构建。runner 负责依赖顺序、writer 调用和逐片提交。默认实现无需 Service Broker、SQL Server Agent 或后台应用服务；它不承诺调用返回或连接断开后继续在后台工作。</p>
 <p>按同一请求及其参数执行以下顺序：</p>
 <ol>
-<li>部署时先 <code>dmlc --init --connection=&lt;id&gt;</code> 安装共享 runtime（catalog、共享过程、进展视图；或用 <code>--output-dir</code> 产出脚本），再执行模型生成的 <code>setup_sql</code> 注册各 Maz 的 writer 与依赖。setup 在 runtime 缺失时快速失败并提示先 init。</li>
+<li>部署时先 <code>dmlc --init --connection=&lt;id&gt;</code> 安装共享 runtime（catalog、共享过程、进展视图；或用 <code>--artifacts</code> 产出脚本），再执行模型生成的 <code>setup_sql</code> 注册各 Maz 的 writer 与依赖。setup 在 runtime 缺失时快速失败并提示先 init。</li>
 <li>查询时执行生成的 <code>prepare_sql</code>。它集中完成普通准备、实际就绪检查和必要的重试，正常返回一行 <code>data_ready=1</code>。</li>
 <li>正常返回后执行业务 <code>sql</code>。准备错误或等待超时后停止本次查询，排除原因后重试。</li>
 </ol>
