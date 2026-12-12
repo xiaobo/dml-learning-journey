@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Measure modifiers · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="This page owns modifier payloads, filter effects, and composition. Expressions and functions owns references and intrinsic functions. Fine-grain aggregation examples shows complete stages."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Measure modifiers · DML"><meta property="og:description" content="This page owns modifier payloads, filter effects, and composition. Expressions and functions owns references and intrinsic functions. Fine-grain aggregation examples shows complete stages."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--modifiers.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--modifiers.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--modifiers.zh.html">中文</a></header><main><h1 id="measure-modifiers">Measure modifiers</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#payload-structure">Payload structure</a></li><li><a href="#time-modifiers">Time modifiers</a></li><li><a href="#function-modifiers">Function modifiers</a></li><li><a href="#dimension-modifiers">Dimension modifiers</a></li><li><a href="#quick-glossary-avoid-ambiguity">Quick glossary (avoid ambiguity)</a></li><li><a href="#same-dimension-modifier-conflicts">Same-dimension modifier conflicts</a></li><li><a href="#-df--combined--d-and--f"><code>-df</code> — combined <code>-d</code> and <code>-f</code></a></li><li><a href="#-d-on-composite-measures-with-full-outer-join"><code>{-d:}</code> on composite measures with FULL OUTER JOIN</a></li><li><a href="#combining-modifiers">Combining modifiers</a></li><li><a href="#modifier-stacking">Modifier stacking</a></li><li><a href="#修饰符速查">修饰符速查</a></li><li><a href="#time-modifiers-on-composite-ratios">Time modifiers on composite ratios</a></li><li><a href="#fixed-axis-totals-and-output-membership">Fixed-axis totals and output membership</a></li></ul></details>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Measure modifiers · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="This page owns modifier payloads, filter effects, and composition. Expressions and functions owns references and intrinsic functions. Fine-grain aggregation examples shows complete stages."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Measure modifiers · DML"><meta property="og:description" content="This page owns modifier payloads, filter effects, and composition. Expressions and functions owns references and intrinsic functions. Fine-grain aggregation examples shows complete stages."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--modifiers.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--modifiers.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--modifiers.zh.html">中文</a></header><main><h1 id="measure-modifiers">Measure modifiers</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#payload-structure">Payload structure</a></li><li><a href="#time-modifiers">Time modifiers</a></li><li><a href="#function-modifiers">Function modifiers</a></li><li><a href="#dimension-modifiers">Dimension modifiers</a></li><li><a href="#quick-glossary-avoid-ambiguity">Quick glossary (avoid ambiguity)</a></li><li><a href="#same-dimension-modifier-conflicts">Same-dimension modifier conflicts</a></li><li><a href="#-df--combined--d-and--f"><code>-df</code> — combined <code>-d</code> and <code>-f</code></a></li><li><a href="#-d-on-composite-measures-with-full-outer-join"><code>{-d:}</code> on composite measures with FULL OUTER JOIN</a></li><li><a href="#combining-modifiers">Combining modifiers</a></li><li><a href="#modifier-stacking">Modifier stacking</a></li><li><a href="#modifier-matrix">Modifier matrix</a></li><li><a href="#修饰符速查">修饰符速查</a></li><li><a href="#time-modifiers-on-composite-ratios">Time modifiers on composite ratios</a></li><li><a href="#fixed-axis-totals-and-output-membership">Fixed-axis totals and output membership</a></li></ul></details>
 <p>This page owns modifier payloads, filter effects, and composition. <a href="reference--expressions.html">Expressions and functions</a> owns references and intrinsic functions. <a href="reference--examples--aggregation.html">Fine-grain aggregation examples</a> shows complete stages.</p>
 <h2 id="payload-structure">Payload structure <a class="section-link" aria-label="Link to section" href="#payload-structure">#</a></h2>
 <p>In <code>{measure: {modifier_a: value, modifier_b: value}}</code>, the outer object has exactly one target-measure key. Its nested modifier map can contain several keys, subject to <a href="reference--semantics.html#44-modifier-schema-constraints">modifier constraints</a>.</p>
@@ -55,12 +55,12 @@
 </tbody></table>
 <p><strong>Stacking</strong>: Modifiers can be stacked: <code>AGG(sales, 'ytd', 'ya')</code> = year-to-date one year ago. See <a href="reference--modifiers.html#25-modifier-stacking">modifier stacking</a> for full stacking semantics.</p>
 <p><strong>Time context:</strong> time modifiers require a resolvable <code>dim_dt</code> and must satisfy their macro prerequisites. Grouping by a time field is the clearest form; a time filter can also supply the context. See <a href="reference--model-query-sql.html#35-group-by-rules">Model Query time rules</a>.</p>
-<p><strong>Calendar-driven period rows:</strong> comparison and cumulative time modifiers are evaluated against the system calendar, not against the periods present in the data. The comparison-period row set iterates the initialized <code>DML_CALENDAR</code> months (fixed coverage 2016-01-01 through 2036-12-31 in the checked build) and emits a row for any calendar period whose shifted counterpart has data. Two consequences are intended semantics rather than defects:</p>
+<p><strong>Calendar-driven period rows:</strong> comparison and cumulative time modifiers are evaluated against the system calendar, not against the periods present in the data. The comparison-period row set iterates the initialized <code>DML_CALENDAR</code> months — a rolling window covering ten years before through eleven years after the current year — and emits a row for any calendar period whose shifted counterpart has data. Two consequences are intended semantics rather than defects:</p>
 <ul>
 <li>In a <code>GROUP BY</code> time query <strong>without an explicit time filter</strong>, the output includes period rows that have no current-period data: <code>yoy</code>/<code>pop</code> produce rows one year past the data end, <code>pp</code> produces the following period carrying prior values, and cumulative forms such as <code>ytd</code> fill the remaining periods of the last data year with non-null accumulated values. The cumulative rows are the easiest to misread because their values look plausible.</li>
 <li>Periods outside the calendar coverage do not appear in time-modified output at all, even when the facts exist and an unmodified <code>AGG</code> of the same measure shows them.</li>
 </ul>
-<p>Always bound time-modifier queries with an explicit time filter and verify boundary periods against expectations. Behavior outside the initialized calendar range is undefined; see <a href="reference--model-structure.html#system-calendar">System calendar</a> for provisioning. Verified on the 2026-11-29 build.</p>
+<p>Always bound time-modifier queries with an explicit time filter and verify boundary periods against expectations. Behavior outside the initialized calendar range is undefined; see <a href="reference--model-structure.html#system-calendar">System calendar</a> for provisioning. Verified on the 2026-12-11 build.</p>
 <p><strong>Period conversion</strong> with <code>dim_dt</code>:</p>
 <pre><code class="language-sql">SELECT dt_year, dt_quarter,
        AGG({sales: {dim_dt as quarter: pp}}) as last_quarter
@@ -70,7 +70,7 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <p><a id="22-function-modifiers"></a></p>
 <h2 id="function-modifiers">Function modifiers <a class="section-link" aria-label="Link to section" href="#function-modifiers">#</a></h2>
 <p>The <a href="02-syntax--system_macros.dml">system macro reference copy</a> defines macros such as <code>rank</code>, <code>pot</code>, <code>grand</code>, <code>firstday</code>, and <code>lastday</code>. The selected executable&#39;s packaged resources determine the available names, formulas, and prerequisites. An unknown modifier diagnostic lists available names on the checked build.</p>
-<p><strong>Known issue on the checked build (2026-11-29):</strong> <code>firstday</code> and <code>lastday</code> are listed as available modifiers but fail compilation with <code>UNEXPECTED_ERROR</code> — a compiler crash, not a usage error. Do not build on them; use an explicit time filter or a detail-window calculated column for first/last-day logic until a fixed build documents otherwise.</p>
+<p><code>firstday</code> and <code>lastday</code> pivot the measure to <code>dim_dt as date</code> and therefore need a query time grain coarser than a day; applying them (or <code>lastmonth</code>, which pivots to month) at the same grain they pivot to is rejected as an unnecessary pivot, not a crash. Verified on the 2026-12-11 build.</p>
 <p><strong>Filter modifier</strong> <code>+f</code> is not a system macro — it is a schema-level modifier:</p>
 <table>
 <thead>
@@ -332,10 +332,200 @@ q_col: '{sales: {yoy, rank}}'
 <p><strong>Intermediate measure reuse.</strong> Before creating a new intermediate, the compiler searches existing measures for one with the same formula (by expanded formula, shorthand, or map form). If a user-defined or previously generated measure matches, it is reused. This avoids redundant intermediates and lets users name their intermediates deliberately.</p>
 <p><strong>Name collision handling.</strong> If the auto-generated intermediate name (e.g. <code>sales_yoy</code>) collides with an existing measure that has a <em>different</em> formula, the compiler appends a numeric suffix: <code>sales_yoy__2</code>, <code>sales_yoy__3</code>, etc.</p>
 <p><strong>Compatibility:</strong> macro prerequisites, time context, allowed dimensions, duplicate keys, and reaggregation determine whether a stack is valid. Compile the exact stack on the target build. Two range macros and repeated macro keys are not general composition mechanisms. If an error remains after expressing the stages explicitly, keep the diagnostic and reproducer; a manually named intermediate does not establish equivalence by itself.</p>
+<p><a id="26-modifier-matrix"></a></p>
+<h2 id="modifier-matrix">Modifier matrix <a class="section-link" aria-label="Link to section" href="#modifier-matrix">#</a></h2>
+<p>The allowed-name list on the 2026-12-11 build has 33 entries: 7 structural forms plus 26 system macros. Every rejection below is a loud <code>COMPILE_ERROR</code> naming the unmet prerequisite, never a silent fallback.</p>
+<p><strong>Structural forms</strong> — details in <a href="#23-dimension-modifiers">dimension modifiers</a> and <a href="#22-function-modifiers">function modifiers</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>+d: dim</code></td>
+<td>Drill to a finer grain; needs an explicit outer aggregate to roll back</td>
+</tr>
+<tr>
+<td><code>-d: dim</code></td>
+<td>Drop a field from the evaluation grain</td>
+</tr>
+<tr>
+<td><code>-df: dim</code></td>
+<td><code>-d</code> + <code>-f</code> combined: drop grain and block its filters</td>
+</tr>
+<tr>
+<td><code>-f: name</code></td>
+<td>Block filters on a filter or column name; grouping unchanged</td>
+</tr>
+<tr>
+<td><code>+f: cond</code></td>
+<td>Filter the measure&#39;s input rows before aggregation</td>
+</tr>
+<tr>
+<td><code>dimension: [dims]</code></td>
+<td>Replace the entire evaluation grain</td>
+</tr>
+<tr>
+<td><code>dim_dt</code> / <code>dim_dt as X</code></td>
+<td>Apply a time macro, or pivot the time grain to <code>X</code> (<code>date</code>, <code>week</code>, <code>month</code>, <code>quarter</code>, <code>year</code>, <code>hour</code>)</td>
+</tr>
+</tbody></table>
+<p><strong><code>dt-macro</code> time windows</strong> — all need a resolvable <code>dim_dt</code> (a grouped or filtered time field). Range macros on non-reaggregatable atomic measures such as <code>COUNT(DISTINCT)</code> are rejected loudly.</p>
+<table>
+<thead>
+<tr>
+<th>Modifier</th>
+<th>Window</th>
+<th>Grain prerequisite</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ya</code></td>
+<td>Same period one year back</td>
+<td>Any grain</td>
+</tr>
+<tr>
+<td><code>pp</code></td>
+<td>One period back</td>
+<td>Any grain</td>
+</tr>
+<tr>
+<td><code>ppp</code></td>
+<td>Two periods back</td>
+<td>Any grain</td>
+</tr>
+<tr>
+<td><code>ytd</code></td>
+<td>Year start through current</td>
+<td><code>day</code>, <code>month</code>, or <code>quarter</code></td>
+</tr>
+<tr>
+<td><code>qtd</code></td>
+<td>Quarter start through current</td>
+<td><code>day</code> or <code>month</code></td>
+</tr>
+<tr>
+<td><code>mtd</code></td>
+<td>Month start through current</td>
+<td><code>day</code> only</td>
+</tr>
+<tr>
+<td><code>wtd</code></td>
+<td>Week start through current</td>
+<td><code>day</code> only</td>
+</tr>
+<tr>
+<td><code>mat</code></td>
+<td>Rolling 12 periods including current</td>
+<td>Any grain</td>
+</tr>
+<tr>
+<td><code>p3m</code></td>
+<td>Last 3 months including current</td>
+<td><code>month</code> only</td>
+</tr>
+<tr>
+<td><code>p6m</code></td>
+<td>Last 6 months including current</td>
+<td><code>month</code> only</td>
+</tr>
+<tr>
+<td><code>p2y</code></td>
+<td>Rolling 2 years including current</td>
+<td>Any grain</td>
+</tr>
+<tr>
+<td><code>p3y</code></td>
+<td>Rolling 3 years including current</td>
+<td>Any grain</td>
+</tr>
+<tr>
+<td><code>p5y</code></td>
+<td>Rolling 5 years including current</td>
+<td>Any grain</td>
+</tr>
+</tbody></table>
+<p><strong><code>fn-macro</code> formulas</strong> — the <code>{measure}</code> placeholder wraps the referenced measure.</p>
+<table>
+<thead>
+<tr>
+<th>Modifier</th>
+<th>Computes</th>
+<th>Prerequisite</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>yoy</code></td>
+<td>Growth vs one year ago (decimal)</td>
+<td>Any grain; uses <code>ya</code> internally</td>
+</tr>
+<tr>
+<td><code>pop</code></td>
+<td>Growth vs previous period (decimal)</td>
+<td>Any grain; uses <code>pp</code> internally</td>
+</tr>
+<tr>
+<td><code>mom</code></td>
+<td><code>pop</code> alias</td>
+<td><code>month</code> only</td>
+</tr>
+<tr>
+<td><code>pot</code></td>
+<td>Share of grand total (decimal)</td>
+<td>Any grain</td>
+</tr>
+<tr>
+<td><code>rank</code></td>
+<td><code>rank() over (order by measure desc)</code></td>
+<td>Any grain</td>
+</tr>
+<tr>
+<td><code>rank_asc</code></td>
+<td><code>rank() over (order by measure asc)</code></td>
+<td>Any grain</td>
+</tr>
+<tr>
+<td><code>grand</code></td>
+<td>Overall total (<code>dimension: []</code>)</td>
+<td>No <code>GROUP BY</code>; rejected in grouped queries — use <code>pot</code> for share-of-total there</td>
+</tr>
+<tr>
+<td><code>today</code></td>
+<td>Filter to <code>current_date</code></td>
+<td>A day-grain column (<code>dt_date</code>) in scope</td>
+</tr>
+<tr>
+<td><code>yesterday</code></td>
+<td>Filter to <code>current_date − 1</code></td>
+<td>A day-grain column (<code>dt_date</code>) in scope</td>
+</tr>
+<tr>
+<td><code>current_month</code></td>
+<td>Filter to the current month</td>
+<td>A month column (<code>dt_month</code>) in scope</td>
+</tr>
+<tr>
+<td><code>firstday</code></td>
+<td>Value on the period&#39;s first day</td>
+<td>Query time grain coarser than <code>day</code></td>
+</tr>
+<tr>
+<td><code>lastday</code></td>
+<td>Value on the period&#39;s last day</td>
+<td>Query time grain coarser than <code>day</code></td>
+</tr>
+<tr>
+<td><code>lastmonth</code></td>
+<td>Value on the period&#39;s last month</td>
+<td>Query time grain coarser than <code>month</code></td>
+</tr>
+</tbody></table>
 <h2 id="修饰符速查">修饰符速查 <a class="section-link" aria-label="Link to section" href="#修饰符速查">#</a></h2>
 <p>修饰符只调整本次指标引用。用 <code>{sales: {+f: {status: completed}}}</code> 限定该指标的输入。用 <code>+d</code> 增加计算分组，再用外层聚合回到报表分组。用 <code>-d</code> 移除分组维度，用 <code>-df</code> 同时移除该维度上的相关筛选。期间修饰符 <code>pp</code> 取上期，<code>pop</code> 算环比，<code>ytd</code> 算年初至今。多个修饰符按声明顺序应用。</p>
-<p><strong>比较期会影响输出行</strong>：<code>pp</code>/<code>yoy</code>/<code>ytd</code> 等按系统日历（实测构建覆盖 2016-01 至 2036-12）而不是按数据已有期间求值。不写时间范围时，输出可能包含数据末端之后的期间行——<code>ytd</code> 的这类行还带着看似合理的非空累计值，最容易误读。日历覆盖范围之外的期间即使 fact 存在也不会出现在时间修饰查询中。务必给时间修饰查询写明显式时间范围并核对边界月份，详见上文英文 &quot;Calendar-driven period rows&quot; 一节与<a href="reference--troubleshooting--time.html#extra-month-after-the-latest-source-data">排错示例</a>。</p>
-<p><strong>已知问题（2026-11-29 构建）</strong>：<code>firstday</code>、<code>lastday</code> 虽列在可用修饰符中，但编译会以 <code>UNEXPECTED_ERROR</code> 失败——是编译器崩溃而非用法错误，请勿使用。</p>
+<p><strong>比较期会影响输出行</strong>：<code>pp</code>/<code>yoy</code>/<code>ytd</code> 等按系统日历（滚动窗口：当前年往前 10 年、往后 11 年）而不是按数据已有期间求值。不写时间范围时，输出可能包含数据末端之后的期间行——<code>ytd</code> 的这类行还带着看似合理的非空累计值，最容易误读。日历覆盖范围之外的期间即使 fact 存在也不会出现在时间修饰查询中。务必给时间修饰查询写明显式时间范围并核对边界月份，详见上文英文 &quot;Calendar-driven period rows&quot; 一节与<a href="reference--troubleshooting--time.html#extra-month-after-the-latest-source-data">排错示例</a>。</p>
+<p><strong>全部 33 个修饰符的粒度前置条件见上文 &quot;Modifier matrix&quot; 表</strong>：粒度不匹配时编译器响亮报错并指明要求（如 <code>mtd</code> 需 <code>day</code> 粒度、<code>p3m</code> 需 <code>month</code> 粒度）；<code>grand</code> 只能用于无 <code>GROUP BY</code> 的查询，<code>firstday</code>/<code>lastday</code>/<code>lastmonth</code> 需要比其转换目标更粗的查询时间粒度。</p>
 <h2 id="time-modifiers-on-composite-ratios">Time modifiers on composite ratios <a class="section-link" aria-label="Link to section" href="#time-modifiers-on-composite-ratios">#</a></h2>
 <p>A time modifier can apply directly to a named composite measure. For example, define <code>gross_margin_ytd</code> with <code>formula: '{gross_margin: ytd}'</code>, where <code>gross_margin</code> divides gross profit by revenue. The cumulative context recalculates the dependencies and then the ratio; it does not add monthly percentages. See the <a href="reference--examples--composable-metrics.html">complete profitability example</a>. This verified ratio example is not a promise that arbitrary non-additive formulas can be rolled up without checking their semantics.</p>
 <h2 id="fixed-axis-totals-and-output-membership">Fixed-axis totals and output membership <a class="section-link" aria-label="Link to section" href="#fixed-axis-totals-and-output-membership">#</a></h2>

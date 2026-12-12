@@ -194,8 +194,8 @@
 <h2 id="column-metadata-is-not-a-sql-type-declaration">列元数据不是 SQL 类型声明 <a class="section-link" aria-label="本节链接" href="#column-metadata-is-not-a-sql-type-declaration">#</a></h2>
 <p>列属性必须符合 DML 架构。请将属性嵌套在目标列下。如果在 <code>columns:</code> 中将 <code>type: text</code> 写在与目标列同级的位置，就会定义另一个名为 <code>type</code> 的列。因此，即使模型通过验证，也无法据此判断目标列的类型。在已验证的构建版本中，写在列下的 <code>type: text</code> 和 <code>type: banana</code> 都会因属性不受支持而被拒绝。这属于元数据架构验证，无法证明系统会对表达式执行完整的静态类型检查。请在数据库中定义物理列的类型。需要转换类型时，请使用受支持的表达式或类型转换。顶层的 <code>type: dataset</code> 和 <code>type: measure</code> 用于标识 DML 对象的种类，并不声明 SQL 值的类型。</p>
 <h2 id="system-calendar">系统日历 <a class="section-link" aria-label="本节链接" href="#system-calendar">#</a></h2>
-<p>对于某些连接，首次使用该连接进行需要访问数据库的验证，或首次使用该连接执行查询时，会初始化 <code>DML_CALENDAR</code>，即使查询中没有时间修饰符也是如此。试用的 DuckDB 连接为 2016 年至 2036 年的每一天初始化了一行，包含起止年份（共 7,671 行）。用于初始化的账户需要有权在目标架构中创建表并写入数据。后续查询需要对该表的读取权限。</p>
+<p>某些连接在首次实际校验或执行时就会初始化 <code>DML_CALENDAR</code>，即使查询没有时间修饰符。日历是滚动的 21 年窗口：从当前年前 10 年到后 11 年的日行（2026 年初始化即 2016–2036，约 7,671 行）。初始化账号需要在目标 schema 中创建并填充该表的权限，后续查询需要读权限。</p>
 <p>如果运行时账户无法创建表，请先让数据库管理员使用相同的 dmlc 构建版本、连接方言和架构初始化日历，再使用运行时账户执行验证。请确认日历覆盖报表期间和比较期间。</p>
-<p>编译产物引用 <code>DML_CALENDAR</code> 但从不包含其 DDL，因此仅编译不会部署它。在检查过的构建中，初始化通过用 <code>dmlc</code> 本身做在线校验或执行发生；离线 <code>--compile</code> 运行不会创建该表，<code>--embed</code> 输出假定它已存在。在连接 BI 工具或调度器之前部署目标数据库：用能建表的账号先运行一次小型在线查询或校验，确认行数以及 <code>dt_date</code> 的最小最大值，再切换到运行账号。</p>
-<p>报表期间和比较期间要保持在日历覆盖范围内。初始化范围之外的行没有日历成员资格，因此其行为未定义：显式验证边界月份，不要假定它们为空或被填充。如果报表需要 2036 之后或 2016 之前的期间，应在依赖该部署之前提出该需求。</p>
+<p>编译产物引用 <code>DML_CALENDAR</code> 但从不包含其 DDL，仅靠编译不会完成预置。可用 <code>dmlc --init --connection=&lt;id&gt;</code> 显式预置，或用 <code>dmlc --init --artifacts=DIR --dialect=&lt;dialect&gt;</code> 产出幂等脚本交给特权账号执行；实际查询或校验在首次使用时也会初始化该表。离线的 <code>--compile</code> 运行不会建表，<code>--embed</code> 产物假定它已存在。</p>
+<p>报表期间与比较期间应保持在日历覆盖范围内。初始化范围之外的行不属于日历，行为未定义：请显式核对边界月份，而不是假设其为空或被填充。窗口随日历滑动——新年首次 dmlc 连接会自动扩展它，重跑旧的预置脚本会把窗口锚定在脚本自己的执行日期。如果报表需要超过 10 年前或 11 年后的期间，请在依赖部署之前先提出该需求。</p>
 </main></body></html>

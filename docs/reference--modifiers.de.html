@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kennzahlmodifikatoren · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Diese Seite beschreibt den Aufbau der Modifikatorwerte, die Wirkung von Filtern und die Kombination von Modifikatoren. Die Seite Ausdrücke und Funktionen behandelt Referenzen und integrierte Funktionen. Die Sei"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Kennzahlmodifikatoren · DML"><meta property="og:description" content="Diese Seite beschreibt den Aufbau der Modifikatorwerte, die Wirkung von Filtern und die Kombination von Modifikatoren. Die Seite Ausdrücke und Funktionen behandelt Referenzen und integrierte Funktionen. Die Sei"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--modifiers.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--modifiers.html">English</a> <a lang="zh" hreflang="zh" href="reference--modifiers.zh.html">中文</a></header><main><h1 id="measure-modifiers">Kennzahlmodifikatoren</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#payload-structure">Aufbau der Modifikatorwerte</a></li><li><a href="#time-modifiers">Zeitmodifikatoren</a></li><li><a href="#function-modifiers">Funktionsmodifikatoren</a></li><li><a href="#dimension-modifiers">Dimensionsmodifikatoren</a></li><li><a href="#quick-glossary-avoid-ambiguity">Kurzes Glossar zur eindeutigen Begriffswahl</a></li><li><a href="#same-dimension-modifier-conflicts">Konflikte zwischen Modifikatoren für dasselbe Dimensionsfeld</a></li><li><a href="#-df--combined--d-and--f"><code>-df</code> kombiniert <code>-d</code> und <code>-f</code></a></li><li><a href="#-d-on-composite-measures-with-full-outer-join"><code>{-d:}</code> bei zusammengesetzten Kennzahlen mit FULL OUTER JOIN</a></li><li><a href="#combining-modifiers">Modifikatoren kombinieren</a></li><li><a href="#modifier-stacking">Modifikatoren verketten</a></li><li><a href="#修饰符速查">Modifikatoren im Überblick</a></li><li><a href="#time-modifiers-on-composite-ratios">Zeitmodifikatoren für zusammengesetzte Verhältniskennzahlen</a></li><li><a href="#fixed-axis-totals-and-output-membership">Summen mit festen Achsen und Auswahl der Ausgabezeilen</a></li></ul></details>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kennzahlmodifikatoren · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Diese Seite beschreibt den Aufbau der Modifikatorwerte, die Wirkung von Filtern und die Kombination von Modifikatoren. Die Seite Ausdrücke und Funktionen behandelt Referenzen und integrierte Funktionen. Die Sei"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Kennzahlmodifikatoren · DML"><meta property="og:description" content="Diese Seite beschreibt den Aufbau der Modifikatorwerte, die Wirkung von Filtern und die Kombination von Modifikatoren. Die Seite Ausdrücke und Funktionen behandelt Referenzen und integrierte Funktionen. Die Sei"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--modifiers.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--modifiers.html">English</a> <a lang="zh" hreflang="zh" href="reference--modifiers.zh.html">中文</a></header><main><h1 id="measure-modifiers">Kennzahlmodifikatoren</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#payload-structure">Aufbau der Modifikatorwerte</a></li><li><a href="#time-modifiers">Zeitmodifikatoren</a></li><li><a href="#function-modifiers">Funktionsmodifikatoren</a></li><li><a href="#dimension-modifiers">Dimensionsmodifikatoren</a></li><li><a href="#quick-glossary-avoid-ambiguity">Kurzes Glossar zur eindeutigen Begriffswahl</a></li><li><a href="#same-dimension-modifier-conflicts">Konflikte zwischen Modifikatoren für dasselbe Dimensionsfeld</a></li><li><a href="#-df--combined--d-and--f"><code>-df</code> kombiniert <code>-d</code> und <code>-f</code></a></li><li><a href="#-d-on-composite-measures-with-full-outer-join"><code>{-d:}</code> bei zusammengesetzten Kennzahlen mit FULL OUTER JOIN</a></li><li><a href="#combining-modifiers">Modifikatoren kombinieren</a></li><li><a href="#modifier-stacking">Modifikatoren verketten</a></li><li><a href="#modifier-matrix">Modifikator-Matrix</a></li><li><a href="#修饰符速查">Modifikatoren im Überblick</a></li><li><a href="#time-modifiers-on-composite-ratios">Zeitmodifikatoren für zusammengesetzte Verhältniskennzahlen</a></li><li><a href="#fixed-axis-totals-and-output-membership">Summen mit festen Achsen und Auswahl der Ausgabezeilen</a></li></ul></details>
 <p>Diese Seite beschreibt den Aufbau der Modifikatorwerte, die Wirkung von Filtern und die Kombination von Modifikatoren. Die Seite <a href="reference--expressions.de.html">Ausdrücke und Funktionen</a> behandelt Referenzen und integrierte Funktionen. Die Seite <a href="reference--examples--aggregation.de.html">Beispiele für die Aggregation auf feinerer Ebene</a> zeigt die vollständigen Verarbeitungsschritte.</p>
 <h2 id="payload-structure">Aufbau der Modifikatorwerte <a class="section-link" aria-label="Link zum Abschnitt" href="#payload-structure">#</a></h2>
 <p>In <code>{measure: {modifier_a: Wert, modifier_b: Wert}}</code> hat das äußere Objekt genau einen Schlüssel für die Zielkennzahl. Die darin enthaltene Zuordnung von Modifikatoren kann mehrere Schlüssel enthalten, sofern die <a href="reference--semantics.de.html#44-modifier-schema-constraints">Modifikatorbeschränkungen</a> eingehalten werden.</p>
@@ -55,12 +55,12 @@
 </tbody></table>
 <p><strong>Verkettung</strong>. Modifikatoren lassen sich verketten. <code>AGG(Umsatz, 'ytd', 'ya')</code> ergibt den Wert vom Beginn des Vorjahres bis zum entsprechenden Stichtag im Vorjahr. Die vollständigen Regeln stehen unter <a href="reference--modifiers.de.html#25-modifier-stacking">Verkettung von Modifikatoren</a>.</p>
 <p><strong>Zeitkontext</strong>. Zeitmodifikatoren benötigen eine auflösbare Referenz auf <code>dim_dt</code> und müssen die Voraussetzungen ihrer Makros erfüllen. Eine Gruppierung nach einem Zeitfeld stellt den Kontext am deutlichsten her. Auch ein Zeitfilter kann den Kontext liefern. Siehe <a href="reference--model-query-sql.de.html#35-group-by-rules">Zeitregeln für Model Query</a>.</p>
-<p><strong>Kalendergesteuerte Periodenzeilen:</strong> Vergleichs- und Kumulations-Zeitmodifikatoren werden gegen den Systemkalender ausgewertet, nicht gegen die in den Daten vorhandenen Perioden. Die Vergleichsperioden-Zeilenmenge durchläuft die initialisierten <code>DML_CALENDAR</code>-Monate (feste Abdeckung 2016-01-01 bis 2036-12-31 im geprüften Build) und erzeugt eine Zeile für jede Kalenderperiode, deren verschobenes Gegenstück Daten hat. Zwei Konsequenzen sind beabsichtigte Semantik, keine Defekte:</p>
+<p><strong>Kalendergesteuerte Periodenzeilen:</strong> Vergleichs- und kumulative Zeitmodifikatoren werden gegen den Systemkalender ausgewertet, nicht gegen die in den Daten vorhandenen Perioden. Die Zeilenmenge der Vergleichsperiode iteriert die initialisierten <code>DML_CALENDAR</code>-Monate — ein rollierendes Fenster von zehn Jahren vor bis elf Jahre nach dem aktuellen Jahr — und gibt eine Zeile für jede Kalenderperiode aus, deren verschobenes Gegenstück Daten hat. Zwei Konsequenzen sind beabsichtigte Semantik, keine Defekte:</p>
 <ul>
 <li>In einer <code>GROUP BY</code>-Zeitabfrage <strong>ohne expliziten Zeitfilter</strong> enthält die Ausgabe Periodenzeilen ohne Daten der aktuellen Periode: <code>yoy</code>/<code>pop</code> erzeugen Zeilen ein Jahr nach dem Datenende, <code>pp</code> erzeugt die Folgeperiode mit vorherigen Werten, und Kumulationsformen wie <code>ytd</code> füllen die verbleibenden Perioden des letzten Datenjahres mit Nicht-NULL-Werten. Die Kumulationszeilen sind am leichtesten falsch zu lesen, weil ihre Werte plausibel aussehen.</li>
 <li>Perioden außerhalb der Kalenderabdeckung erscheinen überhaupt nicht in zeitmodifizierter Ausgabe, selbst wenn die Fakten existieren und ein unmodifiziertes <code>AGG</code> desselben Measures sie zeigt.</li>
 </ul>
-<p>Begrenzen Sie Zeitmodifikator-Abfragen immer mit einem expliziten Zeitfilter und verifizieren Sie Grenzperioden gegen Erwartungen. Das Verhalten außerhalb des initialisierten Kalenderbereichs ist undefiniert; siehe <a href="reference--model-structure.de.html#system-calendar">Systemkalender</a> für die Bereitstellung. Verifiziert auf dem Build 2026-11-29.</p>
+<p>Begrenzen Sie Zeitmodifikator-Abfragen immer mit einem expliziten Zeitfilter und verifizieren Sie Grenzperioden gegen Erwartungen. Das Verhalten außerhalb des initialisierten Kalenderbereichs ist undefiniert; siehe <a href="reference--model-structure.de.html#system-calendar">Systemkalender</a> für die Bereitstellung. Verifiziert auf dem Build 2026-12-11.</p>
 <p><strong>Periodenumrechnung</strong> mit <code>dim_dt</code></p>
 <pre><code class="language-sql">SELECT dt_year, dt_quarter,
        AGG({Umsatz: {dim_dt as quarter: pp}}) as Vorquartalsumsatz
@@ -70,7 +70,7 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <p><a id="22-function-modifiers"></a></p>
 <h2 id="function-modifiers">Funktionsmodifikatoren <a class="section-link" aria-label="Link zum Abschnitt" href="#function-modifiers">#</a></h2>
 <p>Die <a href="02-syntax--system_macros.dml">Referenzkopie der Systemmakros</a> definiert unter anderem die Makros <code>rank</code>, <code>pot</code>, <code>grand</code>, <code>firstday</code> und <code>lastday</code>. Die in der ausgewählten ausführbaren Datei enthaltenen Ressourcen bestimmen die verfügbaren Namen, Formeln und Voraussetzungen. Die Diagnosemeldung zu einem unbekannten Modifikator listet die in der geprüften Build-Version verfügbaren Namen auf.</p>
-<p><strong>Bekanntes Problem im geprüften Build (2026-11-29):</strong> <code>firstday</code> und <code>lastday</code> werden als verfügbare Modifikatoren aufgeführt, schlagen aber beim Kompilieren mit <code>UNEXPECTED_ERROR</code> fehl — ein Compiler-Absturz, kein Verwendungsfehler. Bauen Sie nicht auf ihnen auf; verwenden Sie bis zu einem dokumentierten behobenen Build einen expliziten Zeitfilter oder eine berechnete Detailfenster-Spalte für Logik zum ersten oder letzten Tag.</p>
+<p><code>firstday</code> und <code>lastday</code> pivotieren die Kennzahl auf <code>dim_dt as date</code> und benötigen daher eine Abfrage-Zeitgranularität gröber als ein Tag; ihre Anwendung (oder <code>lastmonth</code>, das auf Monat pivotiert) auf derselben Granularität, auf die sie pivotieren, wird als unnötiger Pivot abgelehnt, nicht als Absturz. Auf dem Build 2026-12-11 verifiziert.</p>
 <p>Der <strong>Filtermodifikator</strong> <code>+f</code> ist ein Modifikator auf Schemaebene. Er ist kein Systemmakro.</p>
 <table>
 <thead>
@@ -332,10 +332,200 @@ q_col: '{Umsatz: {yoy, rank}}'
 <p><strong>Zwischenkennzahlen wiederverwenden.</strong> Bevor der Compiler eine neue Zwischenkennzahl erstellt, sucht er unter den vorhandenen Kennzahlen nach derselben Formel. Dabei berücksichtigt er die ausgeschriebene Formel, die Kurzschreibweise und die Map-Form. Findet er eine passende benutzerdefinierte oder zuvor generierte Kennzahl, verwendet er sie erneut. So entstehen keine überflüssigen Zwischenkennzahlen, und Sie können deren Namen gezielt festlegen.</p>
 <p><strong>Namenskonflikte behandeln.</strong> Wenn der automatisch generierte Name einer Zwischenkennzahl (z. B. <code>UmsatzZumVorjahr</code>) mit dem Namen einer vorhandenen Kennzahl übereinstimmt, die eine <em>andere</em> Formel hat, hängt der Compiler ein numerisches Suffix an, etwa <code>sales_yoy__2</code> oder <code>sales_yoy__3</code>.</p>
 <p><strong>Kompatibilität:</strong> Ob eine Verkettung gültig ist, hängt von den Voraussetzungen der Makros, dem Zeitkontext, den zulässigen Dimensionen, doppelten Schlüsseln und der erneuten Aggregation ab. Kompilieren Sie genau diese Verkettung mit der Zielversion. Zwei Bereichsmakros oder wiederholte Makroschlüssel lassen sich nicht als allgemeines Mittel zur Verkettung verwenden. Wenn nach der expliziten Angabe der einzelnen Schritte weiterhin ein Fehler auftritt, bewahren Sie die Diagnosemeldung und das reproduzierbare Beispiel auf. Eine manuell benannte Zwischenkennzahl belegt für sich allein keine Gleichwertigkeit.</p>
+<p><a id="26-modifier-matrix"></a></p>
+<h2 id="modifier-matrix">Modifikator-Matrix <a class="section-link" aria-label="Link zum Abschnitt" href="#modifier-matrix">#</a></h2>
+<p>Die Liste der erlaubten Namen auf dem Build 2026-12-11 enthält 33 Einträge: 7 strukturelle Formen plus 26 Systemmakros. Jede Ablehnung unten ist ein lauter <code>COMPILE_ERROR</code>, der die nicht erfüllte Voraussetzung nennt, niemals ein stiller Fallback.</p>
+<p><strong>Strukturelle Formen</strong> — Details unter <a href="#23-dimension-modifiers">Dimensionsmodifikatoren</a> und <a href="#22-function-modifiers">Funktionsmodifikatoren</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Auswirkung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>+d: dim</code></td>
+<td>Auf feinere Granularität aufschlüsseln; zum Zurückrollen ist ein explizites äußeres Aggregat nötig</td>
+</tr>
+<tr>
+<td><code>-d: dim</code></td>
+<td>Ein Feld aus der Auswertungsgranularität entfernen</td>
+</tr>
+<tr>
+<td><code>-df: dim</code></td>
+<td><code>-d</code> + <code>-f</code> kombiniert: Granularität entfernen und deren Filter blockieren</td>
+</tr>
+<tr>
+<td><code>-f: name</code></td>
+<td>Filter auf einen Filter- oder Spaltennamen blockieren; Gruppierung unverändert</td>
+</tr>
+<tr>
+<td><code>+f: cond</code></td>
+<td>Eingabezeilen der Kennzahl vor der Aggregation filtern</td>
+</tr>
+<tr>
+<td><code>dimension: [dims]</code></td>
+<td>Gesamte Auswertungsgranularität ersetzen</td>
+</tr>
+<tr>
+<td><code>dim_dt</code> / <code>dim_dt as X</code></td>
+<td>Ein Zeitmakro anwenden oder die Zeitgranularität auf <code>X</code> pivotieren (<code>date</code>, <code>week</code>, <code>month</code>, <code>quarter</code>, <code>year</code>, <code>hour</code>)</td>
+</tr>
+</tbody></table>
+<p><strong><code>dt-macro</code>-Zeitfenster</strong> — alle benötigen ein auflösbares <code>dim_dt</code> (ein gruppiertes oder gefiltertes Zeitfeld). Bereichsmakros auf nicht erneut aggregierbaren atomaren Kennzahlen wie <code>COUNT(DISTINCT)</code> werden laut abgelehnt.</p>
+<table>
+<thead>
+<tr>
+<th>Modifikator</th>
+<th>Fenster</th>
+<th>Granularitätsvoraussetzung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ya</code></td>
+<td>Gleiche Periode ein Jahr zurück</td>
+<td>Beliebige Granularität</td>
+</tr>
+<tr>
+<td><code>pp</code></td>
+<td>Eine Periode zurück</td>
+<td>Beliebige Granularität</td>
+</tr>
+<tr>
+<td><code>ppp</code></td>
+<td>Zwei Perioden zurück</td>
+<td>Beliebige Granularität</td>
+</tr>
+<tr>
+<td><code>ytd</code></td>
+<td>Jahresbeginn bis aktuell</td>
+<td><code>day</code>, <code>month</code> oder <code>quarter</code></td>
+</tr>
+<tr>
+<td><code>qtd</code></td>
+<td>Quartalsbeginn bis aktuell</td>
+<td><code>day</code> oder <code>month</code></td>
+</tr>
+<tr>
+<td><code>mtd</code></td>
+<td>Monatsbeginn bis aktuell</td>
+<td>Nur <code>day</code></td>
+</tr>
+<tr>
+<td><code>wtd</code></td>
+<td>Wochenbeginn bis aktuell</td>
+<td>Nur <code>day</code></td>
+</tr>
+<tr>
+<td><code>mat</code></td>
+<td>Rollierende 12 Perioden einschließlich aktuell</td>
+<td>Beliebige Granularität</td>
+</tr>
+<tr>
+<td><code>p3m</code></td>
+<td>Letzte 3 Monate einschließlich aktuell</td>
+<td>Nur <code>month</code></td>
+</tr>
+<tr>
+<td><code>p6m</code></td>
+<td>Letzte 6 Monate einschließlich aktuell</td>
+<td>Nur <code>month</code></td>
+</tr>
+<tr>
+<td><code>p2y</code></td>
+<td>Rollierende 2 Jahre einschließlich aktuell</td>
+<td>Beliebige Granularität</td>
+</tr>
+<tr>
+<td><code>p3y</code></td>
+<td>Rollierende 3 Jahre einschließlich aktuell</td>
+<td>Beliebige Granularität</td>
+</tr>
+<tr>
+<td><code>p5y</code></td>
+<td>Rollierende 5 Jahre einschließlich aktuell</td>
+<td>Beliebige Granularität</td>
+</tr>
+</tbody></table>
+<p><strong><code>fn-macro</code>-Formeln</strong> — der <code>{measure}</code>-Platzhalter umhüllt die referenzierte Kennzahl.</p>
+<table>
+<thead>
+<tr>
+<th>Modifikator</th>
+<th>Berechnet</th>
+<th>Voraussetzung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>yoy</code></td>
+<td>Wachstum gegenüber Vorjahr (Dezimalwert)</td>
+<td>Beliebige Granularität; verwendet intern <code>ya</code></td>
+</tr>
+<tr>
+<td><code>pop</code></td>
+<td>Wachstum gegenüber Vorperiode (Dezimalwert)</td>
+<td>Beliebige Granularität; verwendet intern <code>pp</code></td>
+</tr>
+<tr>
+<td><code>mom</code></td>
+<td><code>pop</code>-Alias</td>
+<td>Nur <code>month</code></td>
+</tr>
+<tr>
+<td><code>pot</code></td>
+<td>Anteil am Gesamttotal (Dezimalwert)</td>
+<td>Beliebige Granularität</td>
+</tr>
+<tr>
+<td><code>rank</code></td>
+<td><code>rank() over (order by measure desc)</code></td>
+<td>Beliebige Granularität</td>
+</tr>
+<tr>
+<td><code>rank_asc</code></td>
+<td><code>rank() over (order by measure asc)</code></td>
+<td>Beliebige Granularität</td>
+</tr>
+<tr>
+<td><code>grand</code></td>
+<td>Gesamttotal (<code>dimension: []</code>)</td>
+<td>Kein <code>GROUP BY</code>; in gruppierten Abfragen abgelehnt — dort <code>pot</code> für den Anteil am Total verwenden</td>
+</tr>
+<tr>
+<td><code>today</code></td>
+<td>Auf <code>current_date</code> filtern</td>
+<td>Eine tageskörnige Spalte (<code>dt_date</code>) im Scope</td>
+</tr>
+<tr>
+<td><code>yesterday</code></td>
+<td>Auf <code>current_date − 1</code> filtern</td>
+<td>Eine tageskörnige Spalte (<code>dt_date</code>) im Scope</td>
+</tr>
+<tr>
+<td><code>current_month</code></td>
+<td>Auf den aktuellen Monat filtern</td>
+<td>Eine Monatsspalte (<code>dt_month</code>) im Scope</td>
+</tr>
+<tr>
+<td><code>firstday</code></td>
+<td>Wert am ersten Tag der Periode</td>
+<td>Abfrage-Zeitgranularität gröber als <code>day</code></td>
+</tr>
+<tr>
+<td><code>lastday</code></td>
+<td>Wert am letzten Tag der Periode</td>
+<td>Abfrage-Zeitgranularität gröber als <code>day</code></td>
+</tr>
+<tr>
+<td><code>lastmonth</code></td>
+<td>Wert im letzten Monat der Periode</td>
+<td>Abfrage-Zeitgranularität gröber als <code>month</code></td>
+</tr>
+</tbody></table>
 <h2 id="修饰符速查">Modifikatoren im Überblick <a class="section-link" aria-label="Link zum Abschnitt" href="#修饰符速查">#</a></h2>
 <p>Modifikatoren wirken sich nur auf die jeweilige Kennzahlreferenz aus. Mit <code>{Umsatz: {+f: {Bestellstatus: completed}}}</code> schränken Sie die Eingabedaten der Kennzahl ein. Mit <code>+d</code> fügen Sie der Berechnung eine Gruppierung hinzu. Eine äußere Aggregation führt das Ergebnis anschließend auf die Gruppierung des Berichts zurück. Mit <code>-d</code> entfernen Sie eine Gruppierungsdimension. Mit <code>-df</code> entfernen Sie zugleich die zugehörigen Filter auf dieser Dimension. Der Zeitmodifikator <code>pp</code> liefert den Wert der Vorperiode, <code>pop</code> berechnet die relative Veränderung gegenüber der Vorperiode und <code>ytd</code> berechnet den kumulierten Wert seit Jahresbeginn. Mehrere Modifikatoren werden in der angegebenen Reihenfolge angewendet.</p>
-<p><strong>Vergleichszeiträume beeinflussen die Ausgabezeilen</strong>: <code>pp</code>/<code>yoy</code>/<code>ytd</code> werden anhand des Systemkalenders ausgewertet (der geprüfte Build deckt 2016-01 bis 2036-12 ab), nicht anhand der in den Daten vorhandenen Perioden. Ohne Zeitbereich kann die Ausgabe Perioden nach dem Ende der Daten enthalten — bei <code>ytd</code> haben solche Zeilen sogar plausibel wirkende, nicht leere kumulative Werte und sind besonders leicht falsch zu lesen. Perioden außerhalb der Kalenderabdeckung erscheinen auch dann nicht in zeitmodifizierten Abfragen, wenn Fakten vorhanden sind. Geben Sie für zeitmodifizierte Abfragen immer einen expliziten Zeitbereich an und prüfen Sie die Grenzmonate; siehe den obigen englischen Abschnitt "Calendar-driven period rows" und das <a href="reference--troubleshooting--time.de.html#extra-month-after-the-latest-source-data">Fehlerbeispiel</a>.</p>
-<p><strong>Bekanntes Problem (Build 2026-11-29)</strong>: <code>firstday</code> und <code>lastday</code> werden zwar als verfügbare Modifikatoren aufgeführt, schlagen aber beim Kompilieren mit <code>UNEXPECTED_ERROR</code> fehl — das ist ein Compiler-Absturz und kein Verwendungsfehler, verwenden Sie sie daher nicht.</p>
+<p><strong>Vergleichsperioden beeinflussen die ausgegebenen Zeilen</strong>: <code>pp</code>/<code>yoy</code>/<code>ytd</code> werden gegen den Systemkalender ausgewertet (rollierendes Fenster: 10 Jahre vor bis 11 Jahre nach dem aktuellen Jahr) statt gegen die in den Daten vorhandenen Perioden. Ohne Zeitfilter kann die Ausgabe Perioden hinter dem Datenende enthalten — bei <code>ytd</code> tragen diese Zeilen noch plausibel aussehende kumulierte Werte und sind am leichtesten falsch zu lesen. Perioden außerhalb der Kalenderabdeckung erscheinen auch dann nicht in zeitmodifizierten Abfragen, wenn die Fakten existieren. Geben Sie zeitmodifizierten Abfragen immer eine explizite Zeitbegrenzung und prüfen Sie die Grenzmonate, siehe den englischen Abschnitt "Calendar-driven period rows" oben und das <a href="reference--troubleshooting--time.de.html#extra-month-after-the-latest-source-data">Troubleshooting-Beispiel</a>.</p>
+<p><strong>Die Granularitätsvoraussetzungen aller 33 Modifikatoren stehen in der Tabelle "Modifier matrix" oben</strong>: Bei nicht passender Granularität meldet der Compiler laut und nennt die Anforderung (z. B. benötigt <code>mtd</code> die Granularität <code>day</code>, <code>p3m</code> benötigt <code>month</code>); <code>grand</code> ist nur in Abfragen ohne <code>GROUP BY</code> nutzbar, <code>firstday</code>/<code>lastday</code>/<code>lastmonth</code> benötigen eine gröbere Abfrage-Zeitgranularität als ihr Pivot-Ziel.</p>
 <h2 id="time-modifiers-on-composite-ratios">Zeitmodifikatoren für zusammengesetzte Verhältniskennzahlen <a class="section-link" aria-label="Link zum Abschnitt" href="#time-modifiers-on-composite-ratios">#</a></h2>
 <p>Ein Zeitmodifikator lässt sich direkt auf eine benannte zusammengesetzte Kennzahl anwenden. Definieren Sie beispielsweise <code>BruttomargeSeitJahresbeginn</code> mit <code>formula: '{Bruttomarge: ytd}'</code>. Dabei teilt <code>Bruttomarge</code> den Bruttogewinn durch den Umsatz. Im kumulierten Zeitkontext werden zuerst die zugrunde liegenden Kennzahlen und anschließend das Verhältnis neu berechnet. Die Monatsprozentsätze werden nicht addiert. Siehe das <a href="reference--examples--composable-metrics.de.html">vollständige Beispiel zur Profitabilität</a>. Dieses geprüfte Beispiel belegt nicht, dass sich beliebige nicht additive Formeln ohne Prüfung ihrer Semantik auf einer höheren Ebene aggregieren lassen.</p>
 <h2 id="fixed-axis-totals-and-output-membership">Summen mit festen Achsen und Auswahl der Ausgabezeilen <a class="section-link" aria-label="Link zum Abschnitt" href="#fixed-axis-totals-and-output-membership">#</a></h2>
