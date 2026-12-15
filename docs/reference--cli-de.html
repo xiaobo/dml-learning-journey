@@ -1,0 +1,342 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kommandozeilen-Referenz · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="dmlc [options] [&lt;file&gt;] — ohne Modus-Flag führt der Befehl eine Abfrage aus &lt;file&gt; oder stdin aus (-q/--query ist optional). Werte werden als --option=VALUE übergeben; die unten genannten Standardwerte gelten, "><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--cli.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Kommandozeilen-Referenz · DML"><meta property="og:description" content="dmlc [options] [&lt;file&gt;] — ohne Modus-Flag führt der Befehl eine Abfrage aus &lt;file&gt; oder stdin aus (-q/--query ist optional). Werte werden als --option=VALUE übergeben; die unten genannten Standardwerte gelten, "><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--cli-ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--cli.html">English</a> <a lang="zh" hreflang="zh" href="reference--cli-zh.html">中文</a></header><main><h1 id="kommandozeilen-referenz">Kommandozeilen-Referenz</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#modi-einen-wählen">Modi (einen wählen)</a></li><li><a href="#allgemeine-optionen">Allgemeine Optionen</a></li><li><a href="#ergebnisoptionen">Ergebnisoptionen</a></li><li><a href="#kompilierungsoptionen">Kompilierungsoptionen</a></li><li><a href="#abfrageoptionen">Abfrageoptionen</a></li><li><a href="#to-dml-optionen">To-DML-Optionen</a></li><li><a href="#prettify-optionen">Prettify-Optionen</a></li><li><a href="#explain-change-optionen">Explain-change-Optionen</a></li><li><a href="#ausgabeerweiterungen">Ausgabeerweiterungen</a></li><li><a href="#exit-codes-und-berichte">Exit-Codes und Berichte</a></li><li><a href="#umgebung">Umgebung</a></li><li><a href="#hinweise">Hinweise</a></li></ul></details>
+<p><code>dmlc [options] [&lt;file&gt;]</code> — ohne Modus-Flag führt der Befehl eine Abfrage aus <code>&lt;file&gt;</code> oder stdin aus (<code>-q</code>/<code>--query</code> ist optional). Werte werden als <code>--option=VALUE</code> übergeben; die unten genannten Standardwerte gelten, wenn eine Option fehlt. <code>dmlc --help</code> zeigt die gebräuchliche Teilmenge; <code>dmlc --advanced-help</code> zeigt alle Flags, einschließlich einiger interner Modi, die auf dieser Seite nicht behandelt werden.</p>
+<h2 id="modi-einen-wählen">Modi (einen wählen) <a class="section-link" aria-label="Link zum Abschnitt" href="#modi-einen-wählen">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Aktion</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-q</code>, <code>--query</code></td>
+<td>Abfrage aus <code>&lt;file&gt;</code> oder stdin ausführen (Standardmodus). Reine Abfragefläche: Ad-hoc-Schreib-SQL wird auf jeder Verbindung abgelehnt (<code>READ_ONLY_VIOLATION</code>); die Abfrage kann bei Bedarf Materialisierungsprozeduren automatisch installieren oder aktualisieren.</td>
+</tr>
+<tr>
+<td><code>-c</code>, <code>--compile</code></td>
+<td>DML-/Model-Query zu ausführbarem SQL kompilieren.</td>
+</tr>
+<tr>
+<td><code>--validate</code></td>
+<td>Abfrage oder Modell ohne Ausführung validieren (Bericht zu deklarierten Schlüsseln und Datenbankakzeptanz).</td>
+</tr>
+<tr>
+<td><code>--lint</code></td>
+<td>Syntax einer DML- oder Model-Query-Datei prüfen.</td>
+</tr>
+<tr>
+<td><code>-t</code>, <code>--to-dml</code></td>
+<td>DML aus SQL oder aus csv/xlsx/parquet-Datendateien erzeugen.</td>
+</tr>
+<tr>
+<td><code>--prettify</code></td>
+<td>DML-Datei formatieren (nur Layout, Kommentare bleiben erhalten).</td>
+</tr>
+<tr>
+<td><code>-e</code>, <code>--explain-change</code></td>
+<td>Kennzahlenabweichung gegen eine Basisperiode analysieren; nach Dimensionen oder <code>parent|child</code>-Ketten aufschlüsseln; per <code>--analysis-path</code> drillen.</td>
+</tr>
+<tr>
+<td><code>--init</code></td>
+<td>Die modellunabhängige Laufzeit (Kalender + Materialisierungskatalog/-prozeduren) auf der Verbindung installieren oder die Skripte mit <code>--artifacts</code> ausgeben.</td>
+</tr>
+<tr>
+<td><code>-s</code>, <code>--setup</code></td>
+<td>Die Materialisierungsdefinitionen dieses Modells in der Zieldatenbank registrieren; erfordert vorher <code>--init</code>.</td>
+</tr>
+<tr>
+<td><code>--connections</code></td>
+<td>Konfigurierte Verbindungen mit Status auflisten.</td>
+</tr>
+<tr>
+<td><code>--list-columns</code></td>
+<td>Abfragenamen und ihre SELECT-Ausgabespalten auflisten.</td>
+</tr>
+<tr>
+<td><code>-v</code>, <code>--version</code></td>
+<td>Versionsinformation anzeigen.</td>
+</tr>
+<tr>
+<td><code>-h</code>, <code>--help</code></td>
+<td>Die gebräuchliche Hilfe anzeigen.</td>
+</tr>
+<tr>
+<td><code>--advanced-help</code></td>
+<td>Alle Flags anzeigen, einschließlich versteckter Befehle.</td>
+</tr>
+</tbody></table>
+<h2 id="allgemeine-optionen">Allgemeine Optionen <a class="section-link" aria-label="Link zum Abschnitt" href="#allgemeine-optionen">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--workspace=PATH</code></td>
+<td>Projektstamm: Verbindungen, das Standardmodell und relative Ausgaben werden hier aufgelöst (Standard: nächster <code>.dmlc</code>-Vorfahr des aktuellen Verzeichnisses).</td>
+</tr>
+<tr>
+<td><code>--model=PATH</code></td>
+<td>Modellverzeichnis oder <code>.dml</code>-Datei; Abfrage und Kompilierung erkennen es automatisch, wenn es fehlt.</td>
+</tr>
+<tr>
+<td><code>--connection=ID</code></td>
+<td>Verbindungs-ID; ohne Angabe wird die konfigurierte Standardverbindung verwendet.</td>
+</tr>
+<tr>
+<td><code>--timeout-seconds=SEC</code></td>
+<td>Zeitüberschreitung in Sekunden (Standard 30; explain-change 120; <code>0</code> deaktiviert).</td>
+</tr>
+</tbody></table>
+<h2 id="ergebnisoptionen">Ergebnisoptionen <a class="section-link" aria-label="Link zum Abschnitt" href="#ergebnisoptionen">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--output=FILE</code></td>
+<td>Ergebnis in <code>FILE</code> speichern; das Format wird aus der Erweiterung abgeleitet (Tabelle unten).</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Den JSON-Ausführungsbericht (<code>dmlc.result/v1</code>) auf stdout schreiben.</td>
+</tr>
+<tr>
+<td><code>--report-file=FILE</code></td>
+<td>Denselben UTF-8-JSON-Bericht in eine Datei schreiben, unempfindlich gegen Shell-Kodierung.</td>
+</tr>
+<tr>
+<td><code>--overwrite</code></td>
+<td>Vorhandene Ausgabedatei oder Kompilierverzeichnis überschreiben.</td>
+</tr>
+<tr>
+<td><code>--verbose</code></td>
+<td>Ausführungsfortschritt auf stderr anzeigen.</td>
+</tr>
+</tbody></table>
+<p>Mit <code>--output</code> und <code>--json</code> zusammen enthält die Datei das Ergebnis und stdout den Bericht. Wählen Sie <code>--artifacts</code>- und <code>--output</code>-Pfade getrennt und nicht verschachtelt; Kompilierverzeichnisse werden nur ersetzt, wenn sie von dmlc erstellt wurden und keine fremden Dateien enthalten.</p>
+<h2 id="kompilierungsoptionen">Kompilierungsoptionen <a class="section-link" aria-label="Link zum Abschnitt" href="#kompilierungsoptionen">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--artifacts=DIR</code></td>
+<td>Haupt-SQL, Setup-/Prepare-SQL und Debug-Dateien in <code>DIR</code> speichern.</td>
+</tr>
+<tr>
+<td><code>--embed</code></td>
+<td>Nur subquery-einbettbares SQL ausgeben: lässt <code>ORDER BY</code> weg, keine temporären Objekte oder CTE. Spezialfall; für eigenständige Berichte weglassen.</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>Mit Code 1 beenden, wenn die Kompilierung Warnungen erzeugt hat.</td>
+</tr>
+<tr>
+<td><code>--normalize-names=true|false</code></td>
+<td>Mit <code>false</code> die SQL-Bezeichnerschreibweise beibehalten (Standard <code>true</code>).</td>
+</tr>
+</tbody></table>
+<h2 id="abfrageoptionen">Abfrageoptionen <a class="section-link" aria-label="Link zum Abschnitt" href="#abfrageoptionen">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--with-validation</code></td>
+<td>Deklarierte Datensatzschlüssel validieren und den Abfrageplan auf der gewählten Verbindung prüfen; die Abfrage nur bei bestandener Validierung ausführen.</td>
+</tr>
+<tr>
+<td><code>--row-limit=N</code></td>
+<td>Maximale Zeilenzahl (Standard unbegrenzt; <code>-1</code> unbegrenzt).</td>
+</tr>
+<tr>
+<td><code>--title=TITLE</code></td>
+<td>Einen Titel in den JSON-Bericht aufnehmen.</td>
+</tr>
+</tbody></table>
+<h2 id="to-dml-optionen">To-DML-Optionen <a class="section-link" aria-label="Link zum Abschnitt" href="#to-dml-optionen">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--name=NAME</code></td>
+<td>Name der erzeugten Abfrage (Standard: Dateistamm von <code>--output</code>, sonst Eingabe-Dateistamm oder <code>query</code> bei Inline-SQL/stdin).</td>
+</tr>
+<tr>
+<td><code>--with-validation</code></td>
+<td>Nach <code>--to-dml</code> aus SQL/DSQL: prüfen, dass die Ergebnisse mit dem Quell-SQL auf der gewählten Verbindung übereinstimmen.</td>
+</tr>
+<tr>
+<td><code>--mismatch-limit=N</code></td>
+<td>Zahl abweichender Zeilen bei Nichtübereinstimmung (Standard 20).</td>
+</tr>
+<tr>
+<td><code>--scope-query=NAME</code></td>
+<td>Eine von <code>--list-columns</code> gelistete Abfrage auswählen; bei einer Datei mit nur einer Abfrage weglassen.</td>
+</tr>
+<tr>
+<td><code>--range=L1,C1,L2,C2</code></td>
+<td>Zeilen-/Spaltenbereich der zu konvertierenden Anweisung.</td>
+</tr>
+<tr>
+<td><code>--tab=N</code></td>
+<td>Tabulatorbreite für die Formatierung mit <code>--range</code> (Standard 4).</td>
+</tr>
+<tr>
+<td><code>--materialize[=NAME]</code></td>
+<td>Für jedes Dataset eine Materialisierung hinzufügen; ohne <code>NAME</code> wird ein automatischer <code>MAZ_</code>-Name vergeben.</td>
+</tr>
+</tbody></table>
+<h2 id="prettify-optionen">Prettify-Optionen <a class="section-link" aria-label="Link zum Abschnitt" href="#prettify-optionen">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--print-width=N</code></td>
+<td>Maximale Zeilenbreite für die Formelformatierung (Standard 60).</td>
+</tr>
+<tr>
+<td><code>--tab=N</code></td>
+<td>Einrückungsbreite für die Formelformatierung (Standard 4).</td>
+</tr>
+</tbody></table>
+<h2 id="explain-change-optionen">Explain-change-Optionen <a class="section-link" aria-label="Link zum Abschnitt" href="#explain-change-optionen">#</a></h2>
+<p>Erforderlich: <code>--model=FILE</code>, <code>--measure=NAME</code>, <code>--dim_dt=FIELD</code>, <code>--current=VALUE</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--measure=NAME</code></td>
+<td>Zielkennzahl aus dem Modell.</td>
+</tr>
+<tr>
+<td><code>--dim_dt=FIELD</code></td>
+<td>Zeitdimensionsfeld: <code>dt_date</code>, <code>dt_week</code>, <code>dt_month</code>, <code>dt_quarter</code> oder <code>dt_year</code>.</td>
+</tr>
+<tr>
+<td><code>--current=VALUE</code></td>
+<td>Aktuelle Periode <code>YYYY-MM-DD</code> (Woche = Montag; Monat/Quartal/Jahr = Periodenbeginn).</td>
+</tr>
+<tr>
+<td><code>--baseline-modifier=MOD</code></td>
+<td>Basis-dt-Makro (Standard <code>pp</code>; auch <code>ppp</code>, <code>ya</code>; nicht <code>pop</code>/<code>yoy</code>).</td>
+</tr>
+<tr>
+<td><code>--formula=FORMULA</code></td>
+<td>Zerlegungsformel der Kennzahl für die strukturelle Faktorenzuschreibung (z. B. <code>{Filialanzahl} * {sales_per_store}</code>).</td>
+</tr>
+<tr>
+<td><code>--dimensions=LIST</code></td>
+<td>Aufschlüsselungsachsen, flach oder <code>parent|child</code>; weglassen für automatische Erkennung.</td>
+</tr>
+<tr>
+<td><code>--analysis-path=JSON</code></td>
+<td>Drill-Slice als JSON <code>[{"dimension":…,"value":…,"operator":…},…]</code>.</td>
+</tr>
+<tr>
+<td><code>--filter=WHERE_CLAUSE</code></td>
+<td>Analyse auf einen Daten-Slice begrenzen (beliebige Modellspalte).</td>
+</tr>
+<tr>
+<td><code>--validate-only</code></td>
+<td>Nur validieren, ohne Treiber/Faktoren auszuführen; mit <code>--json</code> verwenden; nicht mit <code>--output</code> kombinierbar.</td>
+</tr>
+<tr>
+<td><code>--min-impact-value=VAL</code></td>
+<td>Minimale absolute Auswirkung im Analyse-Slice, damit eine Treiberzeile erhalten bleibt; weglassen für keine Untergrenze.</td>
+</tr>
+<tr>
+<td><code>--min-share-of-slice-delta=FRAC</code></td>
+<td>Minimaler absoluter Anteil an der Slice-Änderung (Standard 0.3; <code>0</code> deaktiviert).</td>
+</tr>
+<tr>
+<td><code>--max-displayed-drivers=N</code></td>
+<td>Maximale Treiberzeilen pro Dimension und in der Endliste (Standard 10).</td>
+</tr>
+<tr>
+<td><code>--max-dimension-cardinality=N</code></td>
+<td>Maximale Anzahl distinkter Werte für vorgeschlagene Dimensionen (Standard 60).</td>
+</tr>
+<tr>
+<td><code>--detail</code></td>
+<td>Ausgeführtes SQL und Ergebniszeilen pro Dimension einschließen (größere Nutzlast).</td>
+</tr>
+</tbody></table>
+<h2 id="ausgabeerweiterungen">Ausgabeerweiterungen <a class="section-link" aria-label="Link zum Abschnitt" href="#ausgabeerweiterungen">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Modus</th>
+<th>Erweiterungen</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>query</td>
+<td><code>.csv</code>, <code>.tsv</code>, <code>.json</code>, <code>.jsonl</code>, <code>.typed.jsonl</code>, <code>.xlsx</code></td>
+</tr>
+<tr>
+<td>compile</td>
+<td><code>.sql</code></td>
+</tr>
+<tr>
+<td>to-dml, prettify</td>
+<td><code>.dml</code></td>
+</tr>
+<tr>
+<td>connections, explain-change</td>
+<td><code>.json</code>, <code>.csv</code></td>
+</tr>
+<tr>
+<td>lint, setup, list-columns</td>
+<td><code>.json</code>, <code>.txt</code></td>
+</tr>
+</tbody></table>
+<h2 id="exit-codes-und-berichte">Exit-Codes und Berichte <a class="section-link" aria-label="Link zum Abschnitt" href="#exit-codes-und-berichte">#</a></h2>
+<p>Exit-Codes unterscheiden Fehlerklassen — Erfolg, Befunde, Kompilier-/Ausführungsfehler, Nutzungsfehler, fehlende Dateien, Zeitüberschreitungen, Konfigurations- und interne Fehler — damit Shells nach Kategorien entscheiden können, nicht nach Meldungstext. Die Kategorien listet die <a href="reference--error-codes.de.html">Fehlercode-Referenz</a>; das Gate-Rezept mit <code>dmlc.result/v1</code>-Umschlägen und <code>--report-file</code> zeigt der <a href="guide--ci-and-batch-de.html">Skript- und CI-Leitfaden</a>.</p>
+<h2 id="umgebung">Umgebung <a class="section-link" aria-label="Link zum Abschnitt" href="#umgebung">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Wirkung</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>WORKSPACE_FOLDER</code></td>
+<td>Workspace-Fallback, wenn <code>--workspace</code> fehlt.</td>
+</tr>
+<tr>
+<td><code>DML_PARAMETER_FORMAT</code></td>
+<td>Schreibt <code>${name}</code>-Template-Parameter auf dem physischen SQL-Kompilierungspfad in die native Syntax eines Zielwerkzeugs um — siehe <a href="reference--model-query-sql.de.html#caller-parameters-and-query-kind">Aufruferparameter und Abfrageart</a>.</td>
+</tr>
+</tbody></table>
+<h2 id="hinweise">Hinweise <a class="section-link" aria-label="Link zum Abschnitt" href="#hinweise">#</a></h2>
+<ul>
+<li>Die Quoting-Regeln für <code>--analysis-path</code> hängen von der Shell ab; <code>dmlc --advanced-help</code> in einem Terminal zeigt eine kopierfertige Zeile.</li>
+<li>PowerShell 5.x verpackt <code>2&gt;&amp;1</code>-stderr als <code>NativeCommandError</code>; <code>cmd /c</code> oder PowerShell 7.2+ verwenden.</li>
+</ul>
+</main></body></html>

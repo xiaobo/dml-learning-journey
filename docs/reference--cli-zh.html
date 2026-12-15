@@ -1,0 +1,342 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>命令行参考 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="dmlc [options] [&lt;file&gt;]——不带模式标志时，命令运行 &lt;file&gt; 或 stdin 中的查询（-q/--query 可省略）。选项值写作 --option=VALUE；省略选项时适用下面列出的默认值。dmlc --help 打印常用子集；dmlc --advanced-help 打印全部标志，包括本页未覆盖的少数内部模式。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--cli.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="命令行参考 · DML"><meta property="og:description" content="dmlc [options] [&lt;file&gt;]——不带模式标志时，命令运行 &lt;file&gt; 或 stdin 中的查询（-q/--query 可省略）。选项值写作 --option=VALUE；省略选项时适用下面列出的默认值。dmlc --help 打印常用子集；dmlc --advanced-help 打印全部标志，包括本页未覆盖的少数内部模式。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--cli-zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--cli-de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--cli-ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--cli.html">English</a></header><main><h1 id="命令行参考">命令行参考</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#模式任选其一">模式（任选其一）</a></li><li><a href="#通用选项">通用选项</a></li><li><a href="#结果选项">结果选项</a></li><li><a href="#编译选项">编译选项</a></li><li><a href="#查询选项">查询选项</a></li><li><a href="#to-dml-选项">To-DML 选项</a></li><li><a href="#prettify-选项">Prettify 选项</a></li><li><a href="#explain-change-选项">Explain-change 选项</a></li><li><a href="#输出扩展名">输出扩展名</a></li><li><a href="#退出码与报告">退出码与报告</a></li><li><a href="#环境变量">环境变量</a></li><li><a href="#备注">备注</a></li></ul></details>
+<p><code>dmlc [options] [&lt;file&gt;]</code>——不带模式标志时，命令运行 <code>&lt;file&gt;</code> 或 stdin 中的查询（<code>-q</code>/<code>--query</code> 可省略）。选项值写作 <code>--option=VALUE</code>；省略选项时适用下面列出的默认值。<code>dmlc --help</code> 打印常用子集；<code>dmlc --advanced-help</code> 打印全部标志，包括本页未覆盖的少数内部模式。</p>
+<h2 id="模式任选其一">模式（任选其一） <a class="section-link" aria-label="本节链接" href="#模式任选其一">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>标志</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-q</code>, <code>--query</code></td>
+<td>运行 <code>&lt;file&gt;</code> 或 stdin 中的查询（默认模式）。纯查询面：任何连接都拒绝即席写 SQL（<code>READ_ONLY_VIOLATION</code>）；查询可能在需要时自动安装/刷新物化过程。</td>
+</tr>
+<tr>
+<td><code>-c</code>, <code>--compile</code></td>
+<td>把 DML/Model 查询编译为可执行 SQL。</td>
+</tr>
+<tr>
+<td><code>--validate</code></td>
+<td>校验查询或模型但不执行（声明键与数据库接受度报告）。</td>
+</tr>
+<tr>
+<td><code>--lint</code></td>
+<td>检查 DML/Model 查询文件的语法。</td>
+</tr>
+<tr>
+<td><code>-t</code>, <code>--to-dml</code></td>
+<td>从 SQL 或 csv/xlsx/parquet 数据文件生成 DML。</td>
+</tr>
+<tr>
+<td><code>--prettify</code></td>
+<td>美化 DML 文件（仅排版，保留注释）。</td>
+</tr>
+<tr>
+<td><code>-e</code>, <code>--explain-change</code></td>
+<td>对比基线期分析指标变动；按维度或 <code>parent|child</code> 链拆解；用 <code>--analysis-path</code> 钻取。</td>
+</tr>
+<tr>
+<td><code>--init</code></td>
+<td>在连接上安装与模型无关的运行时（日历 + 物化目录/过程），或用 <code>--artifacts</code> 输出脚本。</td>
+</tr>
+<tr>
+<td><code>-s</code>, <code>--setup</code></td>
+<td>把本模型的物化定义注册进目标库；需先 <code>--init</code>。</td>
+</tr>
+<tr>
+<td><code>--connections</code></td>
+<td>列出已配置连接及其状态。</td>
+</tr>
+<tr>
+<td><code>--list-columns</code></td>
+<td>列出查询名及其 SELECT 输出列。</td>
+</tr>
+<tr>
+<td><code>-v</code>, <code>--version</code></td>
+<td>显示版本信息。</td>
+</tr>
+<tr>
+<td><code>-h</code>, <code>--help</code></td>
+<td>显示常用帮助。</td>
+</tr>
+<tr>
+<td><code>--advanced-help</code></td>
+<td>显示全部标志，含隐藏命令。</td>
+</tr>
+</tbody></table>
+<h2 id="通用选项">通用选项 <a class="section-link" aria-label="本节链接" href="#通用选项">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--workspace=PATH</code></td>
+<td>项目根：连接、默认模型和相对输出都在此解析（默认：从当前目录向上最近的 <code>.dmlc</code> 祖先）。</td>
+</tr>
+<tr>
+<td><code>--model=PATH</code></td>
+<td>模型目录或 <code>.dml</code> 文件；省略时查询/编译自动探测。</td>
+</tr>
+<tr>
+<td><code>--connection=ID</code></td>
+<td>连接 ID；省略时使用配置的默认连接。</td>
+</tr>
+<tr>
+<td><code>--timeout-seconds=SEC</code></td>
+<td>超时秒数（默认 30；explain-change 120；<code>0</code> 关闭）。</td>
+</tr>
+</tbody></table>
+<h2 id="结果选项">结果选项 <a class="section-link" aria-label="本节链接" href="#结果选项">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--output=FILE</code></td>
+<td>把结果保存到 <code>FILE</code>；格式按扩展名推断（见下表）。</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>把 JSON 执行报告（<code>dmlc.result/v1</code>）写到 stdout。</td>
+</tr>
+<tr>
+<td><code>--report-file=FILE</code></td>
+<td>把同一份 UTF-8 JSON 报告写到文件，不受 shell 编码影响。</td>
+</tr>
+<tr>
+<td><code>--overwrite</code></td>
+<td>覆盖已存在的输出文件或编译目录。</td>
+</tr>
+<tr>
+<td><code>--verbose</code></td>
+<td>在 stderr 显示执行进度。</td>
+</tr>
+</tbody></table>
+<p>同时使用 <code>--output</code> 和 <code>--json</code> 时，文件装结果、stdout 装报告。<code>--artifacts</code> 与 <code>--output</code> 的路径要分开、不能嵌套；编译目录只有由 dmlc 创建且不含多余文件时才允许替换。</p>
+<h2 id="编译选项">编译选项 <a class="section-link" aria-label="本节链接" href="#编译选项">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--artifacts=DIR</code></td>
+<td>把主 SQL、setup/prepare SQL 和调试文件保存到 <code>DIR</code>。</td>
+</tr>
+<tr>
+<td><code>--embed</code></td>
+<td>只产出可嵌入子查询的 SQL：去掉 <code>ORDER BY</code>，不用临时对象和 CTE。特殊用途；独立报表不要加。</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>编译有告警时以退出码 1 结束。</td>
+</tr>
+<tr>
+<td><code>--normalize-names=true|false</code></td>
+<td>用 <code>false</code> 保留 SQL 标识符写法（默认 <code>true</code>）。</td>
+</tr>
+</tbody></table>
+<h2 id="查询选项">查询选项 <a class="section-link" aria-label="本节链接" href="#查询选项">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--with-validation</code></td>
+<td>校验声明的数据集键并在所选连接上检查查询计划；校验通过才执行。</td>
+</tr>
+<tr>
+<td><code>--row-limit=N</code></td>
+<td>返回行数上限（默认不限；<code>-1</code> 不限）。</td>
+</tr>
+<tr>
+<td><code>--title=TITLE</code></td>
+<td>在 JSON 报告中带标题。</td>
+</tr>
+</tbody></table>
+<h2 id="to-dml-选项">To-DML 选项 <a class="section-link" aria-label="本节链接" href="#to-dml-选项">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--name=NAME</code></td>
+<td>生成的查询名（默认：<code>--output</code> 文件名主干，否则输入文件名主干，内联 SQL/stdin 用 <code>query</code>）。</td>
+</tr>
+<tr>
+<td><code>--with-validation</code></td>
+<td>从 SQL/DSQL 执行 <code>--to-dml</code> 后：在所选连接上核对结果与源 SQL 一致。</td>
+</tr>
+<tr>
+<td><code>--mismatch-limit=N</code></td>
+<td>结果不一致时展示的相异行数（默认 20）。</td>
+</tr>
+<tr>
+<td><code>--scope-query=NAME</code></td>
+<td>从 <code>--list-columns</code> 列出的查询中选一个；单查询文件可省略。</td>
+</tr>
+<tr>
+<td><code>--range=L1,C1,L2,C2</code></td>
+<td>要转换语句的行/列范围。</td>
+</tr>
+<tr>
+<td><code>--tab=N</code></td>
+<td>配合 <code>--range</code> 的格式化制表宽（默认 4）。</td>
+</tr>
+<tr>
+<td><code>--materialize[=NAME]</code></td>
+<td>为每个数据集加物化；省略 <code>NAME</code> 自动生成 <code>MAZ_</code> 名。</td>
+</tr>
+</tbody></table>
+<h2 id="prettify-选项">Prettify 选项 <a class="section-link" aria-label="本节链接" href="#prettify-选项">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--print-width=N</code></td>
+<td>公式格式化最大行宽（默认 60）。</td>
+</tr>
+<tr>
+<td><code>--tab=N</code></td>
+<td>公式格式化缩进宽（默认 4）。</td>
+</tr>
+</tbody></table>
+<h2 id="explain-change-选项">Explain-change 选项 <a class="section-link" aria-label="本节链接" href="#explain-change-选项">#</a></h2>
+<p>必填：<code>--model=FILE</code>、<code>--measure=NAME</code>、<code>--dim_dt=FIELD</code>、<code>--current=VALUE</code>。</p>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--measure=NAME</code></td>
+<td>模型中的目标指标名。</td>
+</tr>
+<tr>
+<td><code>--dim_dt=FIELD</code></td>
+<td>时间维度字段：<code>dt_date</code>、<code>dt_week</code>、<code>dt_month</code>、<code>dt_quarter</code> 或 <code>dt_year</code>。</td>
+</tr>
+<tr>
+<td><code>--current=VALUE</code></td>
+<td>当前期 <code>YYYY-MM-DD</code>（周=周一；月/季/年=期首日）。</td>
+</tr>
+<tr>
+<td><code>--baseline-modifier=MOD</code></td>
+<td>基线 dt 宏（默认 <code>pp</code>；也可用 <code>ppp</code>、<code>ya</code>；不支持 <code>pop</code>/<code>yoy</code>）。</td>
+</tr>
+<tr>
+<td><code>--formula=FORMULA</code></td>
+<td>指标分解公式，用于结构因子归因（如 <code>{门店数} * {单店销售额}</code>）。</td>
+</tr>
+<tr>
+<td><code>--dimensions=LIST</code></td>
+<td>拆解轴，平铺或 <code>parent|child</code>；省略则自动发现。</td>
+</tr>
+<tr>
+<td><code>--analysis-path=JSON</code></td>
+<td>钻取切片 JSON <code>[{"dimension":…,"value":…,"operator":…},…]</code>。</td>
+</tr>
+<tr>
+<td><code>--filter=WHERE_CLAUSE</code></td>
+<td>把分析限定到某个数据切片（任何模型列）。</td>
+</tr>
+<tr>
+<td><code>--validate-only</code></td>
+<td>只校验不执行驱动/因子；配合 <code>--json</code>；不能与 <code>--output</code> 同用。</td>
+</tr>
+<tr>
+<td><code>--min-impact-value=VAL</code></td>
+<td>分析切片内保留驱动行的最小绝对影响值；省略则不设下限。</td>
+</tr>
+<tr>
+<td><code>--min-share-of-slice-delta=FRAC</code></td>
+<td>切片变动的最小绝对占比（默认 0.3；<code>0</code> 关闭）。</td>
+</tr>
+<tr>
+<td><code>--max-displayed-drivers=N</code></td>
+<td>每维度和最终列表的最大驱动行数（默认 10）。</td>
+</tr>
+<tr>
+<td><code>--max-dimension-cardinality=N</code></td>
+<td>建议维度的最大不同取值数（默认 60）。</td>
+</tr>
+<tr>
+<td><code>--detail</code></td>
+<td>在输出中带每维度的执行 SQL 与结果行（负载更大）。</td>
+</tr>
+</tbody></table>
+<h2 id="输出扩展名">输出扩展名 <a class="section-link" aria-label="本节链接" href="#输出扩展名">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>扩展名</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>query</td>
+<td><code>.csv</code>、<code>.tsv</code>、<code>.json</code>、<code>.jsonl</code>、<code>.typed.jsonl</code>、<code>.xlsx</code></td>
+</tr>
+<tr>
+<td>compile</td>
+<td><code>.sql</code></td>
+</tr>
+<tr>
+<td>to-dml、prettify</td>
+<td><code>.dml</code></td>
+</tr>
+<tr>
+<td>connections、explain-change</td>
+<td><code>.json</code>、<code>.csv</code></td>
+</tr>
+<tr>
+<td>lint、setup、list-columns</td>
+<td><code>.json</code>、<code>.txt</code></td>
+</tr>
+</tbody></table>
+<h2 id="退出码与报告">退出码与报告 <a class="section-link" aria-label="本节链接" href="#退出码与报告">#</a></h2>
+<p>退出码按错误类别区分——成功、发现项、编译/执行失败、用法错误、文件缺失、超时、配置与内部错误——让 shell 按类别把关，而不是匹配消息文本。类别清单见<a href="reference--error-codes.zh.html">错误码参考</a>；带 <code>dmlc.result/v1</code> 信封与 <code>--report-file</code> 的把关做法见<a href="guide--ci-and-batch-zh.html">脚本与 CI 指南</a>。</p>
+<h2 id="环境变量">环境变量 <a class="section-link" aria-label="本节链接" href="#环境变量">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>WORKSPACE_FOLDER</code></td>
+<td>未给 <code>--workspace</code> 时的工作区兜底。</td>
+</tr>
+<tr>
+<td><code>DML_PARAMETER_FORMAT</code></td>
+<td>在物理 SQL 编译路径上把 <code>${name}</code> 模板参数重写为目标工具的原生语法——见<a href="reference--model-query-sql.zh.html#caller-parameters-and-query-kind">调用方参数与查询种类</a>。</td>
+</tr>
+</tbody></table>
+<h2 id="备注">备注 <a class="section-link" aria-label="本节链接" href="#备注">#</a></h2>
+<ul>
+<li><code>--analysis-path</code> 的引号写法取决于 shell；在终端里跑 <code>dmlc --advanced-help</code> 得到可直接复制的行。</li>
+<li>PowerShell 5.x 会把 <code>2&gt;&amp;1</code> 的 stderr 包成 <code>NativeCommandError</code>；请用 <code>cmd /c</code> 或 PowerShell 7.2+。</li>
+</ul>
+</main></body></html>

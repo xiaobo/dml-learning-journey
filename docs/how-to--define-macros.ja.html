@@ -56,17 +56,16 @@
 <p>カスタム修飾子を使うと、分析の意図をモデルに記述できます。呼び出し構文は組み込みの修飾子と同じです。データベース関数を使うと、データがある場所でロジックを再利用できますが、そのデータベースでの関数の実装に依存します。どちらを使う場合も、評価対象の行や集計値を定義する粒度を適切に選ぶ必要があります。</p>
 <h2 id="a-verified-composition-example">検証済みの組み合わせ例 <a class="section-link" aria-label="この節へのリンク" href="#a-verified-composition-example">#</a></h2>
 <p>カスタム修飾子は組み込みの修飾子と同じ形式で参照します。コンパイラを変更する必要はありません。</p>
-<p>独立した練習用のDuckDBデータベースに、次の 2 件の売上データを用意します。</p>
-<pre><code class="language-sql">CREATE TABLE sales(id INTEGER, dt_month DATE, amount DECIMAL(12,2));
-INSERT INTO sales VALUES
-  (1, DATE '2025-01-01', 20),
-  (2, DATE '2025-02-01', 30);
+<p>空のフォルダーで、2件の売上を <code>sales.csv</code> として保存して始めます：</p>
+<pre><code class="language-csv">id,dt_month,amount
+1,2025-01-01,20
+2,2025-02-01,30
 </code></pre>
 <p>このモデル全体を<code>model.dml</code>として保存します。</p>
 <pre><code class="language-yaml">dialect: duckdb
 S:
   type: dataset
-  table: sales
+  table: sales.csv
   dimension: [売上明細番号]
   columns:
     売上明細番号:

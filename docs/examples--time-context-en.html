@@ -7,7 +7,7 @@
 <pre><code class="language-yaml">dialect: duckdb
 F:
   type: dataset
-  table: YTD_FACT
+  table: YTD_FACT.csv
   dimension: [id]
   columns:
     id:
@@ -23,11 +23,6 @@ margin:
 margin_ytd:
   type: measure
   formula: '{margin: ytd}'
-</code></pre>
-</details>
-<details><summary>完整文件 / Complete file: ytd/setup.sql</summary>
-
-<pre><code class="language-sql">CREATE TABLE YTD_FACT(id INTEGER, dt_month DATE,revenue_amount INTEGER,profit_amount INTEGER); INSERT INTO YTD_FACT VALUES (1,'2024-01-01',10,3),(2,'2024-02-01',20,3);
 </code></pre>
 </details>
 <details><summary>完整文件 / Complete file: ytd/february.sql</summary>

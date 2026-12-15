@@ -361,7 +361,7 @@ SELECT AGG(sales, '+f', region = 'North') FROM MODEL
 <p><strong>Alias rules</strong>: See <a href="reference--model-query-sql.html#33-alias-rules">Model Query alias rules</a> for the canonical alias rules table (<code>AGG(sales)</code> auto-aliases; <code>AGG({sales: yoy})</code> requires <code>AS</code>).</p>
 <hr>
 <h2 id="runtime-variables">Runtime variables <a class="section-link" aria-label="Link to section" href="#runtime-variables">#</a></h2>
-<p>These are evaluation-context placeholders, not caller-supplied query parameters. For application binding, see <a href="reference--model-query-sql.html#jdbc-parameters-and-query-kind">JDBC parameters and query kind</a>: checked physical SQL binding does not establish semantic Model Query binding.</p>
+<p>These are evaluation-context placeholders, not caller-supplied query parameters. For application binding, see <a href="reference--model-query-sql.html#caller-parameters-and-query-kind">caller parameters and query kind</a>: checked physical SQL binding does not establish semantic Model Query binding.</p>
 <table>
 <thead>
 <tr>

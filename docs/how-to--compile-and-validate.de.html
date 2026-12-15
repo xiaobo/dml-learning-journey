@@ -57,10 +57,10 @@ process.exitCode = result.status ?? 1;
 <ul>
 <li>Platziere <code>connections.json</code> unter <code>.dmlc/</code> im Workspace-Stammverzeichnis. Wenn du die CLI aus einem anderen Verzeichnis ausführst, übergib <code>--workspace=PATH</code> mit Verweis auf dieses Stammverzeichnis; ohne ihn schlägt der Befehl mit <code>NO_PROJECT_CONFIG</code> fehl.</li>
 <li>Der Verbindungs-<code>type</code> muss die exakte Dialektkennung sein — <code>duckdb</code>, <code>sqlite</code>, <code>mssql</code>, <code>postgres</code> oder <code>mysql</code>. Eine falsche Typangabe wie <code>sqlserver</code> schlägt innerhalb von Millisekunden mit <code>UNEXPECTED_ERROR</code> fehl, ohne brauchbare Details; prüfe zuerst die Schreibweise des Typs, wenn eine Verbindung vor jeder Netzwerkaktivität scheitert.</li>
-<li>Anmeldedaten können in die JDBC-URL eingebettet oder als JSON-Felder angegeben werden: <code>user</code> (oder <code>username</code>) und <code>password</code> werden beide gelesen, und <code>password</code> akzeptiert <code>"env:VAR_NAME"</code>, um das Geheimnis aus einer Umgebungsvariable zu lesen, statt es in der Datei zu speichern. Das Feld <code>properties</code> übergibt zusätzliche Treibereigenschaften als Schlüssel-Wert-Paare. Siehe die <a href="reference--connections-de.html">Referenz zur Verbindungskonfiguration</a>.</li>
+<li>Anmeldedaten können in die Verbindungs-URL eingebettet oder als JSON-Felder angegeben werden: <code>user</code> (oder <code>username</code>) und <code>password</code> werden beide gelesen, und <code>password</code> akzeptiert <code>"env:VAR_NAME"</code>, um das Geheimnis aus einer Umgebungsvariable zu lesen, statt es in der Datei zu speichern. Das Feld <code>properties</code> übergibt zusätzliche Treibereigenschaften als Schlüssel-Wert-Paare. Siehe die <a href="reference--connections-de.html">Referenz zur Verbindungskonfiguration</a>.</li>
 <li>URL-Formen: SQL Server <code>jdbc:dmlc:sqlserver://host:1433;databaseName=db;encrypt=false;user=…;password=…</code> (<code>encrypt=false</code> ist für einen lokalen Server ohne vertrauenswürdiges Zertifikat erforderlich, sonst schlägt die Verbindung mit einem Zertifikatsfehler fehl); PostgreSQL <code>jdbc:dmlc:postgresql://host:port/db?user=…&amp;password=…</code>; MySQL <code>jdbc:dmlc:mysql://host:port/db?user=…&amp;password=…</code>.</li>
 <li>Treiber für die fünf eingebauten Dialekte werden mit der Distribution ausgeliefert — kein externes jar nötig. Für andere Datenbanken legen Sie das Treiber-jar in den Workspace-Root oder verweisen mit <code>driverPath</code> darauf.</li>
-<li>Das Verbindungs-Flag <code>readOnly</code> ist standardmäßig aktiv: Es beschränkt ad-hoc natives SQL auf schreibgeschützte Formen (<code>SELECT</code>, <code>EXPLAIN</code>, <code>WITH</code>, <code>VALUES</code>, <code>SHOW</code>, <code>PRAGMA</code>, …). Setzen Sie <code>readOnly: false</code> auf einer Verbindung, die Schreibanweisungen oder Materialisierungsskripte ausführen muss. Es ersetzt keine Datenbankberechtigungen — Ausführungspfade, die den Systemkalender oder Materialisierungsobjekte pflegen, benötigen weiterhin die passenden Schreibrechte.</li>
+<li>Das Verbindungs-Flag <code>readOnly</code> ist standardmäßig aktiv. Setzen Sie <code>readOnly: false</code>, damit dmlc eigene Laufzeitobjekte anlegen und pflegen kann (Systemkalender, Materialisierungen, sitzungsbezogene Temporärobjekte). <code>dmlc -q</code> bleibt auf jeder Verbindung eine reine Abfragefläche — Ad-hoc-Schreib-SQL wird stets abgelehnt (<code>READ_ONLY_VIOLATION</code>); führen Sie eigene DDL/DML mit Ihrem Datenbank-Client aus. <code>readOnly</code> ersetzt keine Datenbankberechtigungen — die verwalteten Schreibpfade benötigen weiterhin passende Privilegien auf diesen Objekten.</li>
 <li>Dateibasierte DuckDB-Verbindungen verwenden standardmäßig <code>autoClose</code>: Jeder Befehl schließt die Verbindung und gibt die Dateisperre frei, sodass mehrere <code>dmlc</code>-Prozesse abwechselnd dieselbe <code>.duckdb</code>-Datei abfragen können. <code>duckdb.read_only: true</code> in <code>properties</code> öffnet die Datei zusätzlich im schreibgeschützten Datenbankmodus und erlaubt mehrere gleichzeitige Leser.</li>
 </ul>
 <p><code>dmlc --connections</code> listet die konfigurierten Verbindungen mit ihrem Status auf; verwende es, um vor der Validierung zu bestätigen, dass die Konfiguration erkannt wurde.</p>
@@ -89,19 +89,18 @@ process.exitCode = result.status ?? 1;
 <p>Führen Sie die Beispiele zum <a href="examples--compound-key.de.html">zusammengesetzten Schlüssel</a> und zum <a href="examples--range-lookup.de.html">Gültigkeitsbereich</a> aus. Verfolgen Sie die reguläre Validierung, einen absichtlich herbeigeführten Fehler durch eine Dublette oder Überlappung und die Validierung nach der Korrektur mit anschließendem Ergebnisvergleich. So erkennen Sie Abweichungen zwischen dem deklarierten Schlüssel und den tatsächlichen Daten, bevor Sie sich auf ein Nachschlageergebnis verlassen. Validierung und Abfrageausführung sind getrennte Vorgänge. Eine erfolgreiche Prüfung garantiert weder, dass beide denselben Datenstand verwenden, noch, dass die Schlüsselwerte künftig eindeutig bleiben.</p>
 <h2 id="inspect-a-change-or-recover-an-existing-query">Eine Änderung untersuchen oder eine bestehende Abfrage wiederherstellen <a class="section-link" aria-label="Link zum Abschnitt" href="#inspect-a-change-or-recover-an-existing-query">#</a></h2>
 <p>Geben Sie bei <code>--explain-change</code> die Kennzahl, den Vergleichszeitraum und den aktuellen Zeitraum an. Im folgenden Beispiel dient die Vorperiode als Vergleich. Die erforderlichen Angaben finden Sie unter <code>dmlc --advanced-help</code>. Für ein Modell mit <code>Nettoumsatz</code>, <code>dt_month</code> und <code>Region</code> wurde folgender Aufruf geprüft:</p>
-<p>Legen Sie in einer leeren DuckDB-Datenbank die folgenden vier Verkäufe an. Bei jedem Betrag sind Erstattungen bereits abgezogen. Speichern Sie die Anweisungen unter <code>monthly-sales.sql</code> und führen Sie <code>dmlc -q monthly-sales.sql</code> über die DuckDB-Verbindung aus.</p>
-<pre><code class="language-sql">CREATE TABLE monthly_sales (id INTEGER, dt_month DATE, region VARCHAR, net_amount INTEGER);
-INSERT INTO monthly_sales VALUES
-  (1, DATE '2025-01-01', 'North', 100),
-  (2, DATE '2025-01-01', 'South', 200),
-  (3, DATE '2025-02-01', 'North', 300),
-  (4, DATE '2025-02-01', 'South', 100);
+<p>Speichern Sie in einem leeren Ordner die folgenden vier Verkäufe als <code>monthly_sales.csv</code>. Bei jedem Betrag sind Erstattungen bereits abgezogen. Ein <code>table: &lt;file&gt;.csv</code>-Dataset liest die Datei direkt — kein Ladeschritt ist nötig, und <code>dmlc -q</code> führt niemals Ad-hoc-Schreib-SQL aus.</p>
+<pre><code class="language-csv">id,dt_month,region,net_amount
+1,2025-01-01,North,100
+2,2025-01-01,South,200
+3,2025-02-01,North,300
+4,2025-02-01,South,100
 </code></pre>
 <p>Speichern Sie das folgende Modell im Beispielverzeichnis als <code>model.dml</code>. Vergleichen Sie anschließend Februar mit Januar.</p>
 <pre><code class="language-yaml">dialect: duckdb
 Transaktionen:
     type: dataset
-    table: monthly_sales
+    table: monthly_sales.csv
     dimension: [VerkaufspositionID]
     columns:
         VerkaufspositionID:

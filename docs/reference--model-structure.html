@@ -200,7 +200,7 @@ runtime checks the selected database identity. An incompatible pair fails with
 <code>CONNECTION_DIALECT_UNKNOWN</code>. No generated model SQL is sent in either case.
 Set the intended model dialect or select a compatible connection. Selecting a
 connection and SQL dialect comments on a Model Query do not retarget the model.</p>
-<p>Contradictory configured type and recognized JDBC subprotocol fail with
+<p>Contradictory configured type and recognized connection subprotocol fail with
 <code>CONNECTION_DIALECT_CONFLICT</code>. Native SQL without a model remains pass-through.</p>
 <h2 id="column-metadata-is-not-a-sql-type-declaration">Column metadata is not a SQL type declaration <a class="section-link" aria-label="Link to section" href="#column-metadata-is-not-a-sql-type-declaration">#</a></h2>
 <p>Column properties must conform to the DML schema. Nest properties under the intended column: a sibling <code>type: text</code> inside <code>columns:</code> instead defines a different column named <code>type</code>, so accepting that model says nothing about the intended column&#39;s type. In the checked build, both <code>type: text</code> and <code>type: banana</code> under a column are rejected as an unsupported property. This is metadata-schema validation, not evidence of complete static expression type checking. Define physical column types in the database and use supported expressions or casts when a conversion is required. Top-level <code>type: dataset</code> and <code>type: measure</code> identify DML object kinds; they do not declare SQL value types.</p>

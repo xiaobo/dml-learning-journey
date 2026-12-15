@@ -31,7 +31,7 @@
 <pre><code class="language-yaml">dialect: duckdb
 対応表:
   type: dataset
-  table: DIM
+  table: DIM.csv
   dimension: [番号, 'range(適用開始日, 適用終了日)']
   columns:
     番号:
@@ -44,7 +44,7 @@
       abbr: label
 売上明細:
   type: dataset
-  table: FACT
+  table: FACT.csv
   dimension: [売上明細番号]
   columns:
     売上明細番号:
@@ -58,11 +58,6 @@
     名称: 'pk({番号}, {dt_date}).{対応表}.名称'
   measures:
     売上額: SUM({注文金額})
-</code></pre>
-</details>
-<details><summary>完全なファイル: range/setup.sql</summary>
-
-<pre><code class="language-sql">CREATE TABLE DIM(id INTEGER, valid_from DATE,valid_to DATE,label VARCHAR); INSERT INTO DIM VALUES (1,'2024-01-01','2024-02-01','Jan'),(1,'2024-02-01','2024-03-01','Feb'); CREATE TABLE FACT(fid INTEGER,id INTEGER,event_date DATE,amount INTEGER); INSERT INTO FACT VALUES (1,1,'2024-01-01',10),(2,1,'2024-02-01',20);
 </code></pre>
 </details>
 <details><summary>完全なファイル: range/normal.sql</summary>

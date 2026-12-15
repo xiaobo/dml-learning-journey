@@ -11,7 +11,7 @@
 <p>Bei der Abfragevorbereitung wird zuerst geprüft, welche Monate in der vorgelagerten Materialisierung benötigt werden. Anschließend wird das Quartal in der nachgelagerten Materialisierung aufgebaut. Für jede Partition, die neu aufgebaut werden muss, erfolgt ein eigener Commit.</p>
 <h2 id="prepare-the-first-quarter">Das erste Quartal vorbereiten <a class="section-link" aria-label="Link zum Abschnitt" href="#prepare-the-first-quarter">#</a></h2>
 <ol>
-<li>Führen Sie das Einrichtungsskript des interaktiven Tutorials in einer leeren Übungsdatenbank auf SQL Server aus. Wenn Sie diese Übung bereits durchgeführt haben, verwenden Sie dieselbe Datenbank weiter.</li>
+<li>Führen Sie das Setup-Skript der interaktiven Journey in einer leeren SQL-Server-Übungsdatenbank mit <code>sqlcmd</code> oder SQL Server Management Studio aus — <code>dmlc -q</code> ist eine reine Abfragefläche und führt niemals Ad-hoc-Schreibskripte aus. Wenn Sie diese Übung bereits durchgeführt haben, verwenden Sie weiterhin dieselbe Datenbank.</li>
 <li>Führen Sie die unten gezeigte Kalendererweiterung aus. Der Übungskalender aus dem Tutorial enthält nur Datum und Monat und endet im Februar 2025. Dieser Schritt ergänzt die Quartalsangaben und füllt den Kalender bis Ende Juni auf.</li>
 <li>Speichern Sie eine Kopie der Datei <code>model.dml</code> aus dem Tutorial als <code>quarterly_sales.dml</code>. Lassen Sie die vorhandene Zeile <code>dialect: mssql</code> stehen und fügen Sie die folgenden Definitionen für die Materialisierungen und den Bericht am Dateiende ein.</li>
 </ol>
@@ -154,7 +154,7 @@ EXEC dbo.DML_REFRESH_MAZ
 </tr>
 <tr>
 <td>Autocommit wird verlangt</td>
-<td>Verwenden Sie eine JDBC-Verbindung mit <code>autoCommit=true</code> und ohne explizite oder implizite Transaktion. Senden Sie Invalidierungsaufrufe erst, nachdem die Transaktion zum Schreiben der Quelldaten per Commit abgeschlossen wurde.</td>
+<td>Verwenden Sie eine Verbindung mit <code>autoCommit=true</code> und ohne explizite oder implizite Transaktion. Senden Sie Invalidierungsaufrufe erst nach dem Commit der Quellschreib-Transaktion.</td>
 </tr>
 <tr>
 <td>Die Invalidierung meldet fehlende, vertauschte oder nicht abgedeckte Datumswerte</td>

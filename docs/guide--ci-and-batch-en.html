@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gate models and queries in scripts and CI · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Every check is a CLI call, so a pipeline stage is a loop over files plus an exit-code branch. One invocation handles one input file; results and reports are machine-readable."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/guide--ci-and-batch-en.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/guide--ci-and-batch-en.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/guide--ci-and-batch-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/guide--ci-and-batch-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/guide--ci-and-batch-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Gate models and queries in scripts and CI · DML"><meta property="og:description" content="Every check is a CLI call, so a pipeline stage is a loop over files plus an exit-code branch. One invocation handles one input file; results and reports are machine-readable."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/guide--ci-and-batch-en.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="guide--ci-and-batch-de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="guide--ci-and-batch-ja.html">日本語</a> <a lang="zh" hreflang="zh" href="guide--ci-and-batch-zh.html">中文</a></header><main><h1 id="gate-models-and-queries-in-scripts-and-ci">Gate models and queries in scripts and CI</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#exit-codes">Exit codes</a></li><li><a href="#machine-readable-output">Machine-readable output</a></li><li><a href="#a-validation-gate">A validation gate</a></li><li><a href="#keep-the-compiled-evidence">Keep the compiled evidence</a></li></ul></details>
+<p>Every check is a CLI call, so a pipeline stage is a loop over files plus an exit-code branch. One invocation handles one input file; results and reports are machine-readable.</p>
+<h2 id="exit-codes">Exit codes <a class="section-link" aria-label="Link to section" href="#exit-codes">#</a></h2>
+<p>Branch on the code, not on message text. The same category appears as the error code inside the JSON envelope.</p>
+<table>
+<thead>
+<tr>
+<th align="right">Exit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td>Success</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td>Findings under <code>--strict</code> — the compile succeeded, warnings exist</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>Compile or execution failed</td>
+</tr>
+<tr>
+<td align="right">64</td>
+<td>Usage error — wrong flags, or input the mode rejects</td>
+</tr>
+<tr>
+<td align="right">65</td>
+<td>Invalid input — parse or validation failure the user can fix</td>
+</tr>
+<tr>
+<td align="right">66</td>
+<td>A required file or object was not found</td>
+</tr>
+<tr>
+<td align="right">69</td>
+<td>Timeout</td>
+</tr>
+<tr>
+<td align="right">70</td>
+<td>Internal error — worth reporting</td>
+</tr>
+<tr>
+<td align="right">77</td>
+<td>Blocked by policy, for example a read-only connection</td>
+</tr>
+<tr>
+<td align="right">78</td>
+<td>Configuration error — missing or invalid connection or dialect setup</td>
+</tr>
+</tbody></table>
+<h2 id="machine-readable-output">Machine-readable output <a class="section-link" aria-label="Link to section" href="#machine-readable-output">#</a></h2>
+<ul>
+<li><code>--json</code> prints a <code>dmlc.result/v1</code> envelope on stdout.</li>
+<li><code>--report-file &lt;file&gt;</code> writes the same report as UTF-8 JSON, immune to console encoding.</li>
+<li><code>--output &lt;file&gt;</code> exports query results as csv, tsv, json, jsonl, typed.jsonl or xlsx.</li>
+</ul>
+<h2 id="a-validation-gate">A validation gate <a class="section-link" aria-label="Link to section" href="#a-validation-gate">#</a></h2>
+<p>Order the checks so cheap failures stop early: <code>--check</code> for SQL syntax, <code>--lint</code> for model and schema issues, <code>--validate</code> against the live connection, and <code>--with-validation</code> to guard execution. See <a href="how-to--compile-and-validate.html">compile and validate</a> for what each level proves.</p>
+<pre><code class="language-powershell">$failed = $false
+Get-ChildItem queries -Filter *.sql | ForEach-Object {
+  dmlc --lint --strict --json --model=model.dml $_.FullName &gt; &quot;reports/$($_.BaseName).json&quot;
+  if ($LASTEXITCODE -ne 0) { $failed = $true }
+}
+if ($failed) { exit 1 }
+</code></pre>
+<h2 id="keep-the-compiled-evidence">Keep the compiled evidence <a class="section-link" aria-label="Link to section" href="#keep-the-compiled-evidence">#</a></h2>
+<p><code>-c --artifacts &lt;dir&gt;</code> writes the generated SQL alongside the model&#39;s readable <code>.md</code> documentation and the intermediate query files, so reviewers can diff what CI produced. <code>--init --dialect &lt;dialect&gt; --artifacts &lt;dir&gt;</code> emits the provisioning SQL — the calendar table and runtime objects — for a database administrator to review and apply by hand.</p>
+<p><a href="reference--integration.html">Integration surfaces</a> lists the other entries, and <a href="reference--connections.html">connection configuration</a> shows how CI supplies credentials without committing them.</p>
+</main></body></html>

@@ -11,7 +11,7 @@
 <p>Query preparation first checks which months the upstream needs, then builds the downstream quarter. Each partition that needs rebuilding commits separately.</p>
 <h2 id="prepare-the-first-quarter">Prepare the first quarter <a class="section-link" aria-label="Link to section" href="#prepare-the-first-quarter">#</a></h2>
 <ol>
-<li>Run the interactive journey&#39;s setup script in an empty SQL Server practice database. If you already ran that exercise, keep using the same database.</li>
+<li>Run the interactive journey&#39;s setup script in an empty SQL Server practice database with <code>sqlcmd</code> or SQL Server Management Studio — <code>dmlc -q</code> is a query-only surface and never executes ad-hoc write scripts. If you already ran that exercise, keep using the same database.</li>
 <li>Run the calendar extension below. The tutorial&#39;s practice calendar has only date and month and ends in February 2025; this step adds quarters and fills the calendar through the end of June.</li>
 <li>Save a copy of the tutorial&#39;s <code>model.dml</code> as <code>quarterly_sales.dml</code>. Keep the existing <code>dialect: mssql</code> line and append the materialization and report definitions below.</li>
 </ol>
@@ -154,7 +154,7 @@ EXEC dbo.DML_REFRESH_MAZ
 </tr>
 <tr>
 <td>Asked for autocommit</td>
-<td>Use a JDBC connection with <code>autoCommit=true</code> and no explicit or implicit transaction. Send invalidation calls only after the source-write transaction commits.</td>
+<td>Use a connection with <code>autoCommit=true</code> and no explicit or implicit transaction. Send invalidation calls only after the source-write transaction commits.</td>
 </tr>
 <tr>
 <td>Invalidation reports missing, reversed, or uncovered dates</td>

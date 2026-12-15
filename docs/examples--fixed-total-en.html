@@ -35,7 +35,7 @@
 <pre><code class="language-yaml">dialect: duckdb
 F:
   type: dataset
-  table: FACT
+  table: FACT.csv
   dimension: [id]
   columns:
     id:
@@ -56,11 +56,6 @@ running_sales:
   formula: 'SUM({sales}) OVER (ORDER BY {dt_month} ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)'
   dimensions:
     - [dt_month]
-</code></pre>
-</details>
-<details><summary>完整文件 / Complete file: fixed/setup.sql</summary>
-
-<pre><code class="language-sql">CREATE TABLE FACT(id INTEGER,region VARCHAR, month DATE,amount INTEGER); INSERT INTO FACT VALUES (1,'a','2024-01-01',10),(2,'a','2024-02-01',20),(3,'b','2024-01-01',30);
 </code></pre>
 </details>
 <details><summary>完整文件 / Complete file: fixed/january.sql</summary>

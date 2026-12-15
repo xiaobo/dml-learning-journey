@@ -56,17 +56,16 @@
 <p>Custom modifiers keep analytical intent in the model and use the same invocation syntax as built-in modifiers. Database functions reuse logic close to the data, but introduce a dependency on that database&#39;s function implementation. Neither removes the need to choose the correct evaluation grain.</p>
 <h2 id="a-verified-composition-example">A verified composition example <a class="section-link" aria-label="Link to section" href="#a-verified-composition-example">#</a></h2>
 <p>Custom modifiers use the same reference form as built-in modifiers. They do not require editing the compiler.</p>
-<p>Start in an isolated DuckDB practice database with two sales:</p>
-<pre><code class="language-sql">CREATE TABLE sales(id INTEGER, dt_month DATE, amount DECIMAL(12,2));
-INSERT INTO sales VALUES
-  (1, DATE '2025-01-01', 20),
-  (2, DATE '2025-02-01', 30);
+<p>Start in an empty folder with two sales saved as <code>sales.csv</code>:</p>
+<pre><code class="language-csv">id,dt_month,amount
+1,2025-01-01,20
+2,2025-02-01,30
 </code></pre>
 <p>Save this complete model as <code>model.dml</code>:</p>
 <pre><code class="language-yaml">dialect: duckdb
 S:
   type: dataset
-  table: sales
+  table: sales.csv
   dimension: [id]
   columns:
     id:

@@ -36,7 +36,6 @@
 <h2 id="replay-the-examples">Beispiele nachvollziehen <a class="section-link" aria-label="Link zum Abschnitt" href="#replay-the-examples">#</a></h2>
 <p><a href="task-examples.de.zip">Laden Sie das Projekt herunter</a> und entpacken Sie es in einen neuen Ordner. Starten Sie dort das Beispiel zum Nettoerlös:</p>
 <pre><code class="language-sh">cd net-revenue
-dmlc -q setup.sql
 dmlc -q --with-validation --model=model.dml monthly.sql
 dmlc -q --with-validation --model=model.dml regional.sql
 cd ..
@@ -45,7 +44,7 @@ cd ..
 <pre><code class="language-powershell">./verify.ps1 -Output practice-output
 </code></pre>
 <p>Verwenden Sie für jeden Durchlauf einen neuen Ausgabeordner.</p>
-<p>Bei einem erfolgreichen Durchlauf werden die Fälle am Ende als bestanden ausgewiesen. Im Ausgabeverzeichnis werden <code>results.json</code>, die unverarbeiteten Diagnosemeldungen und der generierte SQL-Code gespeichert. Fälle, für die ein Fehler erwartet wird, müssen zunächst mit den vorgegebenen Diagnosemeldungen fehlschlagen und nach der Korrektur erfolgreich sein. Die mitgelieferte README beschreibt auch den Aufruf über JDBC. Das Paket enthält lesbare Quelldateien und erwartete Ausgaben. Compiler-Binärdateien und Laufzeitumgebungen von Drittanbietern sind nicht enthalten. Für die JDBC-Prüfungen müssen zusätzlich ein JDK und die passenden JAR-Dateien installiert sein.</p>
+<p>Ein erfolgreicher Replay endet mit bestandenen Fallstatus und protokolliert <code>results.json</code>, rohe Diagnosen und erzeugte SQL im Ausgabeverzeichnis. Erwartete Fehlschlagfälle müssen mit ihren angegebenen Diagnosen fehlschlagen, bevor die Reparatur gelingt. Das Paket enthält lesbare Quellen und erwartete Ausgaben, keine Compiler-Binärdateien oder Drittanbieter-Laufzeiten.</p>
 <p>Kompilierung, Validierung an der laufenden Datenbank, Ausführung und Ergebnisvergleich werden separat geprüft. Absichtlich ungültige Fälle müssen wie erwartet fehlschlagen und nach der Korrektur die Prüfung bestehen. Prüfen Sie vor dem Einsatz eigener Tabellen, ob die Schlüssel vollständig sind und welche Zeitfelder, Gruppierungen und Filtergeltungsbereiche verwendet werden.</p>
 <p>Ein erfolgreiches Beispiel auf einer Datenbank belegt nicht, dass es für alle Dialekte, Kennzahlen oder Ebenen gilt, auf denen eine Abfrage Zeilen oder Summen definiert. Die Syntax ist in der Sprachreferenz beschrieben. Diese Anleitungen zeigen konkrete Aufgaben mit reproduzierbaren Ergebnissen.</p>
 </main></body></html>

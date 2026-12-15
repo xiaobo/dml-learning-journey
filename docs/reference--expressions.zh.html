@@ -361,7 +361,7 @@ SELECT AGG(销售额, '+f', 地区 = 'North') FROM MODEL
 <p><strong>别名规则</strong>：正式规则表见<a href="reference--model-query-sql.zh.html#33-alias-rules">Model Query 别名规则</a>。<code>AGG(销售额)</code> 会自动获得别名，<code>AGG({销售额: yoy})</code> 则必须使用 <code>AS</code>。</p>
 <hr>
 <h2 id="runtime-variables">运行时变量 <a class="section-link" aria-label="本节链接" href="#runtime-variables">#</a></h2>
-<p>这些变量是求值上下文的占位符，而非调用方提供的查询参数。有关应用程序中的绑定，请参见<a href="reference--model-query-sql.zh.html#jdbc-parameters-and-query-kind">JDBC 参数和查询类型</a>。物理 SQL 层的绑定即使通过检查，也不会建立 Model Query 的语义绑定。</p>
+<p>这些是求值上下文占位符，不是调用方提供的查询参数。应用侧绑定见<a href="reference--model-query-sql.zh.html#caller-parameters-and-query-kind">调用方参数与查询种类</a>：已验证的物理 SQL 绑定并不代表语义 Model Query 绑定。</p>
 <table>
 <thead>
 <tr>

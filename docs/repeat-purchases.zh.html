@@ -34,8 +34,7 @@
   formula: 'DISTINCTCOUNTIF({门店编号}, {下单天数: {+d: 门店编号}} &gt; 1)'</code></pre><p>这里有 1 家符合条件。除以本周下过单的 4 家店，复购率就是 25%。</p><pre><code>按下单天数算的复购率:
   type: measure
   abbr: repeat_purchase_rate_by_days
-  formula: 'DIVIDE(1.0 * {按下单天数算的复购门店数}, {下单门店数})'</code></pre></details></div></div><details><summary>查看每家店下了几单、分几天下单</summary><table><thead><tr><th>门店</th><th>订单数</th><th>下单天数</th></tr></thead><tbody><tr><td>A 店</td><td>2</td><td>1</td></tr><tr><td>B 店</td><td>2</td><td>2</td></tr><tr><td>C 店</td><td>2</td><td>1</td></tr><tr><td>D 店</td><td>2</td><td>1</td></tr></tbody></table></details></section></section><section><h2>用自己的周报核对</h2><p>先选定周报要用哪种复购口径，再让现有的 SQL 和 DML 查询同一周的订单。先对照门店名单，再核对复购率。即使比例相同，两份名单也可能不同。</p><h3>用这六张订单试算</h3><p>上面的数字来自 DML 查询。示例中的核对脚本会用同一份订单再跑一遍 SQL，逐店核对订单数和下单天数，再检查两种复购率。</p><p><a href="repurchase.zh.zip" download>下载六张订单、DML 模型和核对脚本（ZIP）</a></p><details><summary>运行示例</summary><p>解压后，在示例文件夹中运行以下命令。先把订单读进 DuckDB，再查每家店下了几单、分几天下单，以及两种复购率。</p><pre><code>dmlc -q setup.sql
-dmlc -q --with-validation --model=repurchase.dml stores.sql
+  formula: 'DIVIDE(1.0 * {按下单天数算的复购门店数}, {下单门店数})'</code></pre></details></div></div><details><summary>查看每家店下了几单、分几天下单</summary><table><thead><tr><th>门店</th><th>订单数</th><th>下单天数</th></tr></thead><tbody><tr><td>A 店</td><td>2</td><td>1</td></tr><tr><td>B 店</td><td>2</td><td>2</td></tr><tr><td>C 店</td><td>2</td><td>1</td></tr><tr><td>D 店</td><td>2</td><td>1</td></tr></tbody></table></details></section></section><section><h2>用自己的周报核对</h2><p>先选定周报要用哪种复购口径，再让现有的 SQL 和 DML 查询同一周的订单。先对照门店名单，再核对复购率。即使比例相同，两份名单也可能不同。</p><h3>用这六张订单试算</h3><p>上面的数字来自 DML 查询。示例中的核对脚本会用同一份订单再跑一遍 SQL，逐店核对订单数和下单天数，再检查两种复购率。</p><p><a href="repurchase.zh.zip" download>下载六张订单、DML 模型和核对脚本（ZIP）</a></p><details><summary>运行示例</summary><p>解压后，在示例文件夹中运行以下命令。先把订单读进 DuckDB，再查每家店下了几单、分几天下单，以及两种复购率。</p><pre><code>dmlc -q --with-validation --model=repurchase.dml stores.sql
 dmlc -q --with-validation --model=repurchase.dml rates.sql</code></pre><p>可选：用 PowerShell 自动核对结果。</p><pre><code>./verify.ps1</code></pre><p>脚本会依次核对原始订单、A 店改期和 C、D 两店拆单这三种情况。</p></details><details><summary>查看周报用到的两条查询</summary><p>先看每家店下了几单、分几天下单。</p><pre><code>SELECT 门店编号, AGG(订单数), AGG(下单天数)
 FROM repurchase
 GROUP BY 门店编号
@@ -47,7 +46,7 @@ WHERE dt_date = '2025-02-04'</code></pre><pre><code>dmlc -q --model=repurchase.d
 
 进货订单:
   type: dataset
-  table: receipts
+  table: orders.csv
   dimension: [订单号]
   columns:
     订单号:

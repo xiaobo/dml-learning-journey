@@ -1,0 +1,342 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>コマンドラインリファレンス · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="dmlc [options] [&lt;file&gt;] — モードフラグを付けない場合、&lt;file&gt; または stdin のクエリを実行します（-q/--query は省略可能）。値は --option=VALUE の形式で指定します。省略時は以下のデフォルトが適用されます。dmlc --help は主要なサブセットを、dmlc --advanced-help は本ページに載せていない内部向けモードを含む全フラグを表示します"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--cli.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="コマンドラインリファレンス · DML"><meta property="og:description" content="dmlc [options] [&lt;file&gt;] — モードフラグを付けない場合、&lt;file&gt; または stdin のクエリを実行します（-q/--query は省略可能）。値は --option=VALUE の形式で指定します。省略時は以下のデフォルトが適用されます。dmlc --help は主要なサブセットを、dmlc --advanced-help は本ページに載せていない内部向けモードを含む全フラグを表示します"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--cli-de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--cli.html">English</a> <a lang="zh" hreflang="zh" href="reference--cli-zh.html">中文</a></header><main><h1 id="コマンドラインリファレンス">コマンドラインリファレンス</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#モードいずれか-1-つ">モード（いずれか 1 つ）</a></li><li><a href="#共通オプション">共通オプション</a></li><li><a href="#結果オプション">結果オプション</a></li><li><a href="#コンパイルオプション">コンパイルオプション</a></li><li><a href="#クエリオプション">クエリオプション</a></li><li><a href="#to-dml-オプション">To-DML オプション</a></li><li><a href="#prettify-オプション">Prettify オプション</a></li><li><a href="#explain-change-オプション">Explain-change オプション</a></li><li><a href="#出力拡張子">出力拡張子</a></li><li><a href="#終了コードとレポート">終了コードとレポート</a></li><li><a href="#環境変数">環境変数</a></li><li><a href="#注意">注意</a></li></ul></details>
+<p><code>dmlc [options] [&lt;file&gt;]</code> — モードフラグを付けない場合、<code>&lt;file&gt;</code> または stdin のクエリを実行します（<code>-q</code>/<code>--query</code> は省略可能）。値は <code>--option=VALUE</code> の形式で指定します。省略時は以下のデフォルトが適用されます。<code>dmlc --help</code> は主要なサブセットを、<code>dmlc --advanced-help</code> は本ページに載せていない内部向けモードを含む全フラグを表示します。</p>
+<h2 id="モードいずれか-1-つ">モード（いずれか 1 つ） <a class="section-link" aria-label="この節へのリンク" href="#モードいずれか-1-つ">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>フラグ</th>
+<th>動作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-q</code>, <code>--query</code></td>
+<td><code>&lt;file&gt;</code> または stdin のクエリを実行（デフォルトモード）。クエリ専用の面：アドホックな書き込み SQL はすべての接続で拒否されます（<code>READ_ONLY_VIOLATION</code>）。必要に応じてマテリアライズプロシージャを自動インストール・更新します。</td>
+</tr>
+<tr>
+<td><code>-c</code>, <code>--compile</code></td>
+<td>DML/Model クエリを実行可能な SQL にコンパイルします。</td>
+</tr>
+<tr>
+<td><code>--validate</code></td>
+<td>クエリやモデルを実行せずに検証します（宣言キーとデータベース受容性のレポート）。</td>
+</tr>
+<tr>
+<td><code>--lint</code></td>
+<td>DML/Model クエリファイルの構文をチェックします。</td>
+</tr>
+<tr>
+<td><code>-t</code>, <code>--to-dml</code></td>
+<td>SQL または csv/xlsx/parquet データファイルから DML を生成します。</td>
+</tr>
+<tr>
+<td><code>--prettify</code></td>
+<td>DML ファイルを整形します（レイアウトのみ、コメントは保持）。</td>
+</tr>
+<tr>
+<td><code>-e</code>, <code>--explain-change</code></td>
+<td>基準期との指標差異を分析。次元または <code>parent|child</code> チェーンで内訳を出し、<code>--analysis-path</code> でドリルします。</td>
+</tr>
+<tr>
+<td><code>--init</code></td>
+<td>モデル非依存のランタイム（カレンダー + マテリアライズカタログ/プロシージャ）を接続先にインストール、または <code>--artifacts</code> でスクリプトを出力します。</td>
+</tr>
+<tr>
+<td><code>-s</code>, <code>--setup</code></td>
+<td>このモデルのマテリアライズ定義を対象データベースに登録します。先に <code>--init</code> が必要です。</td>
+</tr>
+<tr>
+<td><code>--connections</code></td>
+<td>設定済みの接続とその状態を一覧表示します。</td>
+</tr>
+<tr>
+<td><code>--list-columns</code></td>
+<td>クエリ名と SELECT 出力列を一覧表示します。</td>
+</tr>
+<tr>
+<td><code>-v</code>, <code>--version</code></td>
+<td>バージョン情報を表示します。</td>
+</tr>
+<tr>
+<td><code>-h</code>, <code>--help</code></td>
+<td>主要なヘルプを表示します。</td>
+</tr>
+<tr>
+<td><code>--advanced-help</code></td>
+<td>隠しコマンドを含む全フラグを表示します。</td>
+</tr>
+</tbody></table>
+<h2 id="共通オプション">共通オプション <a class="section-link" aria-label="この節へのリンク" href="#共通オプション">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>オプション</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--workspace=PATH</code></td>
+<td>プロジェクトルート。接続、デフォルトモデル、相対出力をここで解決します（デフォルト: カレントディレクトリから最も近い <code>.dmlc</code> 祖先）。</td>
+</tr>
+<tr>
+<td><code>--model=PATH</code></td>
+<td>モデルディレクトリまたは <code>.dml</code> ファイル。省略時はクエリ/コンパイルが自動検出します。</td>
+</tr>
+<tr>
+<td><code>--connection=ID</code></td>
+<td>接続 ID。省略時は設定済みのデフォルトを使います。</td>
+</tr>
+<tr>
+<td><code>--timeout-seconds=SEC</code></td>
+<td>タイムアウト秒数（デフォルト 30、explain-change は 120、<code>0</code> で無効）。</td>
+</tr>
+</tbody></table>
+<h2 id="結果オプション">結果オプション <a class="section-link" aria-label="この節へのリンク" href="#結果オプション">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>オプション</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--output=FILE</code></td>
+<td>結果を <code>FILE</code> に保存。形式は拡張子から推測されます（下表）。</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>JSON 実行レポート（<code>dmlc.result/v1</code>）を stdout に書き込みます。</td>
+</tr>
+<tr>
+<td><code>--report-file=FILE</code></td>
+<td>同じ UTF-8 JSON レポートをファイルに書き込みます。シェルエンコーディングの影響を受けません。</td>
+</tr>
+<tr>
+<td><code>--overwrite</code></td>
+<td>既存の出力ファイルやコンパイルディレクトリを上書きします。</td>
+</tr>
+<tr>
+<td><code>--verbose</code></td>
+<td>実行の進行を stderr に表示します。</td>
+</tr>
+</tbody></table>
+<p><code>--output</code> と <code>--json</code> を併用すると、ファイルには結果、stdout にはレポートが出力されます。<code>--artifacts</code> と <code>--output</code> のパスは分離し、入れ子にしないでください。コンパイルディレクトリは dmlc が作成し余分なファイルを含まない場合にのみ置き換えられます。</p>
+<h2 id="コンパイルオプション">コンパイルオプション <a class="section-link" aria-label="この節へのリンク" href="#コンパイルオプション">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>オプション</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--artifacts=DIR</code></td>
+<td>メイン SQL、setup/prepare SQL、デバッグファイルを <code>DIR</code> に保存します。</td>
+</tr>
+<tr>
+<td><code>--embed</code></td>
+<td>サブクエリ埋め込み可能な SQL のみを出力: <code>ORDER BY</code> を除去し、一時オブジェクトや CTE を使いません。特殊用途です。単独レポートでは付けないでください。</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>コンパイルで警告が出た場合にコード 1 で終了します。</td>
+</tr>
+<tr>
+<td><code>--normalize-names=true|false</code></td>
+<td><code>false</code> で SQL 識別子の表記を維持します（デフォルト <code>true</code>）。</td>
+</tr>
+</tbody></table>
+<h2 id="クエリオプション">クエリオプション <a class="section-link" aria-label="この節へのリンク" href="#クエリオプション">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>オプション</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--with-validation</code></td>
+<td>宣言されたデータセットキーを検証し、選択した接続でクエリプランをチェック。検証が通った場合のみ実行します。</td>
+</tr>
+<tr>
+<td><code>--row-limit=N</code></td>
+<td>返す行数の上限（デフォルト無制限、<code>-1</code> で無制限）。</td>
+</tr>
+<tr>
+<td><code>--title=TITLE</code></td>
+<td>JSON レポートにタイトルを含めます。</td>
+</tr>
+</tbody></table>
+<h2 id="to-dml-オプション">To-DML オプション <a class="section-link" aria-label="この節へのリンク" href="#to-dml-オプション">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>オプション</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--name=NAME</code></td>
+<td>生成するクエリ名（デフォルト: <code>--output</code> のファイル名幹、なければ入力ファイル名幹、インライン SQL/stdin では <code>query</code>）。</td>
+</tr>
+<tr>
+<td><code>--with-validation</code></td>
+<td>SQL/DSQL からの <code>--to-dml</code> 後、選択した接続で結果がソース SQL と一致するか確認します。</td>
+</tr>
+<tr>
+<td><code>--mismatch-limit=N</code></td>
+<td>結果が一致しない場合に表示する相違行数（デフォルト 20）。</td>
+</tr>
+<tr>
+<td><code>--scope-query=NAME</code></td>
+<td><code>--list-columns</code> に列挙されたクエリを選択。単一クエリファイルでは省略可。</td>
+</tr>
+<tr>
+<td><code>--range=L1,C1,L2,C2</code></td>
+<td>変換するステートメントの行/列範囲。</td>
+</tr>
+<tr>
+<td><code>--tab=N</code></td>
+<td><code>--range</code> と併用する整形タブ幅（デフォルト 4）。</td>
+</tr>
+<tr>
+<td><code>--materialize[=NAME]</code></td>
+<td>各データセットにマテリアライズを追加。<code>NAME</code> を省略すると自動で <code>MAZ_</code> 名が付きます。</td>
+</tr>
+</tbody></table>
+<h2 id="prettify-オプション">Prettify オプション <a class="section-link" aria-label="この節へのリンク" href="#prettify-オプション">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>オプション</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--print-width=N</code></td>
+<td>数式整形の最大行幅（デフォルト 60）。</td>
+</tr>
+<tr>
+<td><code>--tab=N</code></td>
+<td>数式整形のインデント幅（デフォルト 4）。</td>
+</tr>
+</tbody></table>
+<h2 id="explain-change-オプション">Explain-change オプション <a class="section-link" aria-label="この節へのリンク" href="#explain-change-オプション">#</a></h2>
+<p>必須: <code>--model=FILE</code>、<code>--measure=NAME</code>、<code>--dim_dt=FIELD</code>、<code>--current=VALUE</code>。</p>
+<table>
+<thead>
+<tr>
+<th>オプション</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--measure=NAME</code></td>
+<td>モデル内の対象メジャー名。</td>
+</tr>
+<tr>
+<td><code>--dim_dt=FIELD</code></td>
+<td>時間次元フィールド: <code>dt_date</code>、<code>dt_week</code>、<code>dt_month</code>、<code>dt_quarter</code>、<code>dt_year</code> のいずれか。</td>
+</tr>
+<tr>
+<td><code>--current=VALUE</code></td>
+<td>現在期 <code>YYYY-MM-DD</code>（週=月曜、月/四半期/年=期首）。</td>
+</tr>
+<tr>
+<td><code>--baseline-modifier=MOD</code></td>
+<td>基準 dt マクロ（デフォルト <code>pp</code>、ほかに <code>ppp</code>、<code>ya</code>。<code>pop</code>/<code>yoy</code> は不可）。</td>
+</tr>
+<tr>
+<td><code>--formula=FORMULA</code></td>
+<td>構造要因分解のためのメジャー分解式（例: <code>{店舗数} * {sales_per_store}</code>）。</td>
+</tr>
+<tr>
+<td><code>--dimensions=LIST</code></td>
+<td>内訳軸。平坦または <code>parent|child</code>。省略で自動検出。</td>
+</tr>
+<tr>
+<td><code>--analysis-path=JSON</code></td>
+<td>ドリルスライス JSON <code>[{"dimension":…,"value":…,"operator":…},…]</code>。</td>
+</tr>
+<tr>
+<td><code>--filter=WHERE_CLAUSE</code></td>
+<td>分析をデータスライスに限定（任意のモデル列）。</td>
+</tr>
+<tr>
+<td><code>--validate-only</code></td>
+<td>ドライバー/ファクターを実行せず検証のみ。<code>--json</code> と併用。<code>--output</code> とは併用不可。</td>
+</tr>
+<tr>
+<td><code>--min-impact-value=VAL</code></td>
+<td>分析スライス内でドライバー行を残す最小絶対影響値。省略で下限なし。</td>
+</tr>
+<tr>
+<td><code>--min-share-of-slice-delta=FRAC</code></td>
+<td>スライス変化の最小絶対シェア（デフォルト 0.3、<code>0</code> で無効）。</td>
+</tr>
+<tr>
+<td><code>--max-displayed-drivers=N</code></td>
+<td>次元ごとおよび最終リストの最大ドライバー行数（デフォルト 10）。</td>
+</tr>
+<tr>
+<td><code>--max-dimension-cardinality=N</code></td>
+<td>提案次元の最大カーディナリティ（デフォルト 60）。</td>
+</tr>
+<tr>
+<td><code>--detail</code></td>
+<td>次元ごとの実行 SQL と結果行を出力に含めます（ペイロードが増えます）。</td>
+</tr>
+</tbody></table>
+<h2 id="出力拡張子">出力拡張子 <a class="section-link" aria-label="この節へのリンク" href="#出力拡張子">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>モード</th>
+<th>拡張子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>query</td>
+<td><code>.csv</code>、<code>.tsv</code>、<code>.json</code>、<code>.jsonl</code>、<code>.typed.jsonl</code>、<code>.xlsx</code></td>
+</tr>
+<tr>
+<td>compile</td>
+<td><code>.sql</code></td>
+</tr>
+<tr>
+<td>to-dml、prettify</td>
+<td><code>.dml</code></td>
+</tr>
+<tr>
+<td>connections、explain-change</td>
+<td><code>.json</code>、<code>.csv</code></td>
+</tr>
+<tr>
+<td>lint、setup、list-columns</td>
+<td><code>.json</code>、<code>.txt</code></td>
+</tr>
+</tbody></table>
+<h2 id="終了コードとレポート">終了コードとレポート <a class="section-link" aria-label="この節へのリンク" href="#終了コードとレポート">#</a></h2>
+<p>終了コードはエラークラスを区別します — 成功、検出項目、コンパイル/実行失敗、用法エラー、ファイル未検出、タイムアウト、設定・内部エラー — これによりシェルはメッセージ本文ではなくカテゴリでゲートできます。カテゴリ一覧は<a href="reference--error-codes.ja.html">エラーコードリファレンス</a>、<code>dmlc.result/v1</code> エンベロープと <code>--report-file</code> を使ったゲート手順は<a href="guide--ci-and-batch-ja.html">スクリプトと CI ガイド</a>を参照してください。</p>
+<h2 id="環境変数">環境変数 <a class="section-link" aria-label="この節へのリンク" href="#環境変数">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>変数</th>
+<th>効果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>WORKSPACE_FOLDER</code></td>
+<td><code>--workspace</code> がない場合のワークスペースフォールバック。</td>
+</tr>
+<tr>
+<td><code>DML_PARAMETER_FORMAT</code></td>
+<td>物理 SQL コンパイル経路で <code>${name}</code> テンプレートパラメータを対象ツールのネイティブ構文に書き換えます — <a href="reference--model-query-sql.ja.html#caller-parameters-and-query-kind">呼び出し元パラメータとクエリ種別</a>を参照。</td>
+</tr>
+</tbody></table>
+<h2 id="注意">注意 <a class="section-link" aria-label="この節へのリンク" href="#注意">#</a></h2>
+<ul>
+<li><code>--analysis-path</code> のクォート方法はシェルに依存します。ターミナルで <code>dmlc --advanced-help</code> を実行するとコピー可能な行が得られます。</li>
+<li>PowerShell 5.x は <code>2&gt;&amp;1</code> の stderr を <code>NativeCommandError</code> として包みます。<code>cmd /c</code> または PowerShell 7.2+ を使ってください。</li>
+</ul>
+</main></body></html>

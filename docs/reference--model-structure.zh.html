@@ -190,7 +190,7 @@
 </code></pre>
 <p>缺失或不受支持的方言声明会导致编译失败。被包含的片段可以省略声明并继承入口模型方言。被包含的声明若冲突则编译失败。依赖隐式 <code>mssql</code> 的模型必须在入口模型中加上 <code>dialect: mssql</code>。</p>
 <p>编译报告标量 <code>dialect</code>；离线编译不需要连接。在生成的模型 SQL 被校验、安装、准备或执行之前，运行时会检查所选数据库标识。不兼容的组合报 <code>MODEL_DIALECT_MISMATCH</code>；未知的数据库标识报 <code>CONNECTION_DIALECT_UNKNOWN</code>。两种情况下都不会发送生成的模型 SQL。设置正确的模型方言或选择兼容的连接。选择连接以及在 Model Query 注释中的 SQL 方言都不会重新定向模型。</p>
-<p>配置的类型与识别出的 JDBC 子协议相矛盾时报 <code>CONNECTION_DIALECT_CONFLICT</code>。没有模型的原生 SQL 保持透传。</p>
+<p>配置类型与识别出的连接子协议相互矛盾时会以 <code>CONNECTION_DIALECT_CONFLICT</code> 失败。无模型的原生 SQL 仍是透传。</p>
 <h2 id="column-metadata-is-not-a-sql-type-declaration">列元数据不是 SQL 类型声明 <a class="section-link" aria-label="本节链接" href="#column-metadata-is-not-a-sql-type-declaration">#</a></h2>
 <p>列属性必须符合 DML 架构。请将属性嵌套在目标列下。如果在 <code>columns:</code> 中将 <code>type: text</code> 写在与目标列同级的位置，就会定义另一个名为 <code>type</code> 的列。因此，即使模型通过验证，也无法据此判断目标列的类型。在已验证的构建版本中，写在列下的 <code>type: text</code> 和 <code>type: banana</code> 都会因属性不受支持而被拒绝。这属于元数据架构验证，无法证明系统会对表达式执行完整的静态类型检查。请在数据库中定义物理列的类型。需要转换类型时，请使用受支持的表达式或类型转换。顶层的 <code>type: dataset</code> 和 <code>type: measure</code> 用于标识 DML 对象的种类，并不声明 SQL 值的类型。</p>
 <h2 id="system-calendar">系统日历 <a class="section-link" aria-label="本节链接" href="#system-calendar">#</a></h2>

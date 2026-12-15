@@ -143,7 +143,7 @@
 <h2 id="5-reuse-and-integration">5. 复用与集成 <a class="section-link" aria-label="本节链接" href="#5-reuse-and-integration">#</a></h2>
 <p>自定义 <code>fn-macro</code> 定义会包裹调用方的指标公式，而 <code>dt-macro</code> 定义会改变该公式的时间上下文。两者可以通过修饰符语法组合使用，无需修改编译器。数据库标量函数调用复用执行连接上已安装的函数。<a href="how-to--define-macros.zh.html">扩展指南</a>展示了实际执行的示例和因缺少函数而失败的示例。这些机制既不构成通用模块系统，也不为所有类型的 UDF 提供跨环境支持。</p>
 <p>请显式设置模型的 <a href="reference--model-structure.zh.html#sql-dialect">SQL 方言</a>。方言能被识别，并不能证明所有功能都已在该数据库引擎上成功执行。生成的 SQL 可能包含多条语句、中间关系和日历依赖项，因此也要验证执行环境。</p>
-<p>经过验证的 JDBC 驱动程序会在物理 SQL 中绑定位置参数。对于 Model Query，该驱动程序会在筛选条件和指标表达式中绑定位置参数。请参阅 <a href="reference--model-query-sql.zh.html#jdbc-parameters-and-query-kind">JDBC 参数示例</a>。物化参数和内部字面量参数化是不同的机制。</p>
+<p>物理 SQL 以及 Model Query 的筛选与指标表达式中的位置参数 <code>?</code> 由调用方应用绑定。参见<a href="reference--model-query-sql.zh.html#caller-parameters-and-query-kind">调用方参数示例</a>；物化参数和内部字面量参数化是不同机制。</p>
 <p><a href="how-to--compile-and-validate-zh.html">编译、验证和执行</a>各自检查不同的事情。在实际数据上校验键，可以提前发现会让同一条记录在关联时被匹配多次的重复键。校验和随后的执行可能读到不同的数据快照。数据库接受 EXPLAIN 并不能证明数值正确。请在相同的数据范围内，与独立得出的结果逐项核对完整键、每行出现的次数、NULL 和舍入前的数值。</p>
 <h2 id="time-comparisons-and-row-membership">时间比较与结果行的纳入条件 <a class="section-link" aria-label="本节链接" href="#time-comparisons-and-row-membership">#</a></h2>
 <p>查询中处理上一期的分支可以借助日历，将上一期的分组带入没有当月事实数据的月份。该分组是否纳入报表，取决于查询的时间窗口以及仅保留当期有数据的分组的筛选条件。请参阅<a href="reference--troubleshooting--time.zh.html#extra-month-after-the-latest-source-data">比较中额外出现的月份</a>。</p>

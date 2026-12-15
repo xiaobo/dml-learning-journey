@@ -204,6 +204,14 @@
 <li><strong>推奨される対処方法</strong>：クエリを再試行してください。</li>
 <li><strong>例</strong>：<code>Query execution interrupted</code></li>
 </ul>
+<h4 id="read_only_violation">READ_ONLY_VIOLATION</h4>
+<ul>
+<li><strong>カテゴリ</strong>：EXECUTION</li>
+<li><strong>コード</strong>：READ_ONLY_VIOLATION</li>
+<li><strong>よくある原因</strong>：<code>dmlc -q</code>/<code>run_query</code> にアドホックな書き込み SQL（DDL/DML、セッション <code>SET</code>、複数文スクリプト）の実行を求めたか、<code>readOnly: true</code> の接続で管理対象の書き込み（<code>--init</code>、<code>--setup</code>、クエリ時の prepare/refresh）を試行しました。</li>
+<li><strong>推奨される対処方法</strong>：<code>dmlc -q</code> はクエリ専用の面です — アドホックな書き込みを許可するフラグはありません。ユーザー自身の DDL/DML はデータベースクライアントで実行してください。管理対象オブジェクト（カレンダー、マテリアライゼーション）については、接続で <code>readOnly: false</code> を設定して <code>dmlc --init</code>/<code>dmlc -s</code> を使うか、クエリパスに自動維持させてください。<code>setup_sql</code>/<code>prepare_sql</code> のコンパイル成果物は監査用であり、<code>-q</code> の入力ではありません。</li>
+<li><strong>例</strong>：<code>dmlc -q is a query-only surface: ad-hoc write SQL is never executed on any connection.</code></li>
+</ul>
 <h4 id="timeout_error">TIMEOUT_ERROR</h4>
 <ul>
 <li><strong>カテゴリ</strong>：TIMEOUT</li>

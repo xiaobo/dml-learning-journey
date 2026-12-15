@@ -26,7 +26,7 @@
 <pre><code class="language-yaml">dialect: duckdb
 対応表:
   type: dataset
-  table: DIM
+  table: DIM.csv
   dimension: [番号, 地域]
   columns:
     番号:
@@ -37,7 +37,7 @@
       abbr: label
 売上明細:
   type: dataset
-  table: FACT
+  table: FACT.csv
   dimension: [売上明細番号]
   columns:
     売上明細番号:
@@ -51,11 +51,6 @@
     名称: 'pk({番号}, {地域}).{対応表}.名称'
   measures:
     売上額: SUM({注文金額})
-</code></pre>
-</details>
-<details><summary>ファイル全体：compound/setup.sql</summary>
-
-<pre><code class="language-sql">CREATE TABLE DIM(id INTEGER, region VARCHAR, label VARCHAR); INSERT INTO DIM VALUES (1,'east','East'),(1,'west','West'); CREATE TABLE FACT(fid INTEGER,id INTEGER,region VARCHAR,amount INTEGER); INSERT INTO FACT VALUES (1,1,'east',10),(2,1,'west',20);
 </code></pre>
 </details>
 <details><summary>ファイル全体：compound/normal.sql</summary>

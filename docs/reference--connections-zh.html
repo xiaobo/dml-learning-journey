@@ -36,7 +36,7 @@
 </tr>
 <tr>
 <td><code>url</code></td>
-<td><code>jdbc:dmlc:&lt;目标库 JDBC URL&gt;</code>——把底层驱动的 URL 包在 <code>jdbc:dmlc:</code> 前缀里</td>
+<td><code>jdbc:dmlc:&lt;目标库 URL&gt;</code>——把底层驱动的 URL 包在 <code>jdbc:dmlc:</code> 前缀里</td>
 </tr>
 <tr>
 <td><code>modelPath</code></td>
@@ -44,7 +44,7 @@
 </tr>
 <tr>
 <td><code>driverPath</code></td>
-<td>外部 JDBC 驱动 jar 的路径；五种内置方言不需要</td>
+<td>外部驱动 jar 的路径；五种内置方言不需要</td>
 </tr>
 <tr>
 <td><code>user</code> / <code>username</code></td>
@@ -60,7 +60,7 @@
 </tr>
 <tr>
 <td><code>readOnly</code></td>
-<td>默认 <code>true</code>。把即席原生 SQL 限制为只读形态；要执行写语句或物化脚本的连接需显式置 <code>false</code>。它不代替数据库权限</td>
+<td>默认 <code>true</code>。置 <code>false</code> 授权 dmlc 创建和维护自己的运行时对象（<code>DML_CALENDAR</code>、物化/<code>MAZ_*</code>、会话临时对象）。无论该标志如何，<code>dmlc -q</code>/<code>run_query</code> 一律拒绝执行即席写 SQL（<code>READ_ONLY_VIOLATION</code>）。它不代替数据库权限</td>
 </tr>
 <tr>
 <td><code>autoClose</code></td>
@@ -111,7 +111,7 @@
 <ul>
 <li>编译（<code>-c</code>、<code>--to-dml</code>、<code>--lint</code>）不建连接，无权限要求。</li>
 <li>查询执行需要源表 <code>SELECT</code>。用到时间选项或时间修饰符时，标准查询路径会自动维护 <code>DML_CALENDAR</code>，因此要求对该表有读写权限——纯只读数据库账号在这类查询上会失败（已知限制）。预置方式见<a href="reference--execution-contract-zh.html#calendar-dependency">生成 SQL 的执行契约</a>。</li>
-<li>物化（maz）的准备与刷新要求对物化对象有 DDL/DML 权限；<code>readOnly</code> 为 <code>true</code> 的连接不能运行写脚本。</li>
+<li>物化（maz）的准备与刷新要求对物化对象有 DDL/DML 权限；<code>readOnly: true</code> 的连接拒绝这些托管写——显式的 prepare/init 命令报 <code>READ_ONLY_VIOLATION</code>，<code>dmlc -q</code> 回退到只读实现。</li>
 </ul>
 <p><code>dmlc --connections</code> 列出已配置连接及状态；接入前用它确认配置已被读取。</p>
 </main></body></html>

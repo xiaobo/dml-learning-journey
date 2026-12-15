@@ -204,6 +204,14 @@
 <li><strong>建议的解决方法</strong>：重试查询。</li>
 <li><strong>示例</strong>：<code>Query execution interrupted</code></li>
 </ul>
+<h4 id="read_only_violation">READ_ONLY_VIOLATION</h4>
+<ul>
+<li><strong>类别</strong>：EXECUTION</li>
+<li><strong>代码</strong>：READ_ONLY_VIOLATION</li>
+<li><strong>常见原因</strong>：要求 <code>dmlc -q</code>/<code>run_query</code> 执行即席写 SQL（DDL/DML、会话 <code>SET</code>、多语句脚本），或在 <code>readOnly: true</code> 的连接上尝试托管写（<code>--init</code>、<code>--setup</code>、查询时 prepare/refresh）。</li>
+<li><strong>建议的解决方法</strong>：<code>dmlc -q</code> 是纯查询面——没有任何开关放行即席写；用户自己的 DDL/DML 请用数据库客户端执行。托管对象（日历、物化）请在连接上设置 <code>readOnly: false</code> 并使用 <code>dmlc --init</code>/<code>dmlc -s</code>，或让查询路径自动维护。<code>setup_sql</code>/<code>prepare_sql</code> 编译产物是审计材料，不是 <code>-q</code> 的输入。</li>
+<li><strong>示例</strong>：<code>dmlc -q is a query-only surface: ad-hoc write SQL is never executed on any connection.</code></li>
+</ul>
 <h4 id="timeout_error">TIMEOUT_ERROR</h4>
 <ul>
 <li><strong>类别</strong>：TIMEOUT</li>

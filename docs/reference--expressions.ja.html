@@ -361,7 +361,7 @@ SELECT AGG(売上高, '+f', 地域 = 'North') FROM MODEL
 <p><strong>エイリアスのルール</strong>：正式なルールの一覧は、<a href="reference--model-query-sql.ja.html#33-alias-rules">Model Query のエイリアスルール</a>を参照してください。<code>AGG(売上高)</code> にはエイリアスが自動で付き、<code>AGG({売上高: yoy})</code> には <code>AS</code> が必要です。</p>
 <hr>
 <h2 id="runtime-variables">実行時変数 <a class="section-link" aria-label="この節へのリンク" href="#runtime-variables">#</a></h2>
-<p>これらの変数は評価コンテキストのプレースホルダーであり、呼び出し元が指定するクエリパラメーターではありません。アプリケーションでのバインドについては、<a href="reference--model-query-sql.ja.html#jdbc-parameters-and-query-kind">JDBC パラメーターとクエリの種類</a>を参照してください。物理 SQL レベルでバインドを検証しても、Model Query のセマンティックレベルでバインドされるわけではありません。</p>
+<p>これらは評価コンテキストのプレースホルダーであり、呼び出し元が指定するクエリパラメータではありません。アプリケーション側のバインドについては<a href="reference--model-query-sql.ja.html#caller-parameters-and-query-kind">呼び出し元パラメータとクエリ種別</a>を参照してください。検証済みの物理 SQL バインドがセマンティック Model Query のバインドを保証するわけではありません。</p>
 <table>
 <thead>
 <tr>

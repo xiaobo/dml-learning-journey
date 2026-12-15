@@ -2,8 +2,7 @@
 <p>日付や日の境界を求める前に、時点を業務で使用するタイムゾーンに変換します。この例では America/New_York を使用し、DuckDB の物理 SQL を検証します。この例は、DML がユーザーごとのタイムゾーンやデータベースをまたぐタイムゾーン処理に自動で対応することを示すものではありません。</p>
 <h2 id="identify-what-the-input-represents">入力値が何を表すかを確認する <a class="section-link" aria-label="この節へのリンク" href="#identify-what-the-input-represents">#</a></h2>
 <p>入力値は、UTC オフセットが明示された <code>TIMESTAMPTZ</code> 型の時点です。接続のセッションタイムゾーンは UTC、業務で使用するタイムゾーンは America/New_York です。オフセットのないタイムスタンプが自動的に UTC として扱われるわけではありません。まず、データソースでの記録方法を確認します。</p>
-<pre><code class="language-sql">SET TimeZone = 'UTC';
-SELECT timezone('America/New_York', TIMESTAMPTZ '2024-01-01 02:00:00+00');
+<pre><code class="language-sql">SELECT timezone('America/New_York', TIMESTAMPTZ '2024-01-01 02:00:00+00');
 </code></pre>
 <p>現地時刻は 2023-12-31 21:00:00 なので、営業日の日付は前日になります。グループ化に使う日付を取り出す前に、時点を業務で使用するタイムゾーンに変換します。</p>
 <h2 id="bound-a-day-with-two-local-midnights">現地時刻の午前0時を2つ使って1日の範囲を定める <a class="section-link" aria-label="この節へのリンク" href="#bound-a-day-with-two-local-midnights">#</a></h2>
@@ -21,11 +20,7 @@ WHERE ts &gt;= timezone('America/New_York', TIMESTAMP '2024-03-10 00:00:00')
 <h2 id="preserve-distinct-instants-during-a-repeated-local-hour">現地時刻で同じ時間帯が繰り返される場合に異なる時点を区別する <a class="section-link" aria-label="この節へのリンク" href="#preserve-distinct-instants-during-a-repeated-local-hour">#</a></h2>
 <p>2024-11-03 05:30 UTC と 06:30 UTC は、どちらも現地時刻の 01:30 に対応します。この2つは異なる時点です。現地時刻のタイムスタンプだけで重複を除外せず、イベントキーと元の時点を保持します。</p>
 <h2 id="replay-and-adapt-the-recipe">例を再実行して調整する <a class="section-link" aria-label="この節へのリンク" href="#replay-and-adapt-the-recipe">#</a></h2>
-<p><a href="task-examples.ja.zip">プロジェクトをダウンロード</a>し、README に記載されている JDBC の手順に従って <code>jdbc/VerifyJdbc.java</code> を実行します。既存の JDK とインストール済みの対応する JAR ファイルを使い、展開したプロジェクトのディレクトリから次のコマンドを実行します。</p>
-<pre><code class="language-powershell">java -cp "C:/path/to/dmlc-assembly.jar;C:/path/to/duckdb-jdbc.jar" jdbc/VerifyJdbc.java "$PWD/jdbc" C:/path/to/driver-directory
-</code></pre>
-<p>パスを置き換えます。他のシステムでは、クラスパスの区切りにセミコロンではなくコロンを使います。プログラムは、物理クエリとセマンティッククエリのパラメータバインドも検証します。最後に表示される成功メッセージと、プロセスの終了コードを確認します。プログラムがサードパーティのランタイムをダウンロードすることはありません。</p>
-<p>検証プログラムは、午前0時、繰り返される時間帯、23 時間および 25 時間の日、半開区間による絞り込みを検証します。検証に失敗すると、プログラムはゼロ以外のコードで終了します。</p>
-<p>検証対象の JDBC ディストリビューションでは、DuckDB 1.5.4 のドライバーを使用します。DML で営業日の日付を再利用するには、データベースビューで先にタイムスタンプを正規化し、営業日の日付をモデルの列として公開できます。使用するモデルと接続で、この連携が機能することを確認してください。この物理 SQL の例は、タイムゾーンを扱う任意のモデルへの対応を示すものではありません。</p>
+<p><a href="task-examples.ja.zip">タスク例</a>には、これらのチェックをプレーンな物理SQLとして<code>dmlc -q</code>経由で再現する<code>timezone</code>ケースが含まれています：業務日付の変換、重複する現地時刻、23/25時間の切替日、DuckDBでの半開区間フィルタリング。<code>verify.ps1</code>がモデルケースと一緒に実行し、すべての結果行を比較します。</p>
+<p>DML で業務日を再利用するには、データベースビューで先にタイムスタンプを正規化し、業務日をモデル列として公開できます。この統合はご自身のモデルと接続で検証してください。この物理 SQL のレシピは、任意のタイムゾーン対応モデルを保証するものではありません。</p>
 <p><a hreflang="zh" href="examples--duckdb-timezone-zh.html">中文</a> · <a href="examples--index.ja.html">実例集</a> · <a href="how-to--compile-and-validate.ja.html">コンパイルと検証</a></p>
 </main></body></html>

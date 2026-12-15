@@ -36,7 +36,7 @@
 </tr>
 <tr>
 <td><code>url</code></td>
-<td><code>jdbc:dmlc:&lt;target JDBC URL&gt;</code> — die URL des zugrunde liegenden Treibers mit dem Präfix <code>jdbc:dmlc:</code> versehen</td>
+<td><code>jdbc:dmlc:&lt;target database URL&gt;</code> — die URL des zugrunde liegenden Treibers mit dem Präfix <code>jdbc:dmlc:</code> versehen</td>
 </tr>
 <tr>
 <td><code>modelPath</code></td>
@@ -44,7 +44,7 @@
 </tr>
 <tr>
 <td><code>driverPath</code></td>
-<td>Pfad zu einem externen JDBC-Treiber-Jar; für die fünf eingebauten Dialekte nicht nötig</td>
+<td>Pfad zu einem externen Treiber-Jar; für die fünf eingebauten Dialekte nicht nötig</td>
 </tr>
 <tr>
 <td><code>user</code> / <code>username</code></td>
@@ -60,7 +60,7 @@
 </tr>
 <tr>
 <td><code>readOnly</code></td>
-<td>Standardmäßig <code>true</code>. Beschränkt ad-hoc natives SQL auf schreibgeschützte Anweisungsformen; auf <code>false</code> setzen bei Verbindungen, die Schreibanweisungen oder Materialisierungsskripte ausführen müssen. Es ersetzt keine Datenbankberechtigungen</td>
+<td>Standardmäßig <code>true</code>. <code>false</code> erlaubt dmlc, eigene Laufzeitobjekte anzulegen und zu pflegen (<code>DML_CALENDAR</code>, Materialisierung/<code>MAZ_*</code>, sitzungsbezogene Temporärobjekte). Ad-hoc-Schreib-SQL über <code>dmlc -q</code>/<code>run_query</code> wird unabhängig von diesem Flag auf jeder Verbindung abgelehnt (<code>READ_ONLY_VIOLATION</code>). Es ersetzt keine Datenbankberechtigungen</td>
 </tr>
 <tr>
 <td><code>autoClose</code></td>
@@ -111,7 +111,7 @@
 <ul>
 <li>Die Kompilierung (<code>-c</code>, <code>--to-dml</code>, <code>--lint</code>) öffnet keine Verbindung und benötigt keine Berechtigungen.</li>
 <li>Die Abfrageausführung benötigt <code>SELECT</code> auf den Quelltabellen. Werden Zeitoptionen oder Zeitmodifikatoren verwendet, pflegt der Standard-Abfragepfad <code>DML_CALENDAR</code> automatisch und benötigt daher Schreib-Lese-Berechtigungen auf dieser Tabelle — ein schreibgeschütztes Datenbankkonto schlägt bei solchen Abfragen fehl (eine bekannte Einschränkung). Die Bereitstellung beschreibt der <a href="reference--execution-contract.de.html#calendar-dependency">Ausführungsvertrag für generiertes SQL</a>.</li>
-<li>Materialisierung (maz) prepare und refresh benötigen DDL/DML auf den Materialisierungsobjekten; eine Verbindung mit <code>readOnly: true</code> kann keine Schreibskripte ausführen.</li>
+<li>Materialisierung (maz) prepare und refresh benötigen DDL/DML auf den Materialisierungsobjekten; eine Verbindung mit <code>readOnly: true</code> verweigert diese verwalteten Schreibvorgänge — explizite prepare-/init-Befehle schlagen mit <code>READ_ONLY_VIOLATION</code> fehl, und <code>dmlc -q</code> fällt auf die schreibgeschützte Realisierung zurück.</li>
 </ul>
 <p><code>dmlc --connections</code> listet die konfigurierten Verbindungen mit ihrem Status; verwenden Sie es, um vor dem Verbinden zu bestätigen, dass die Konfiguration erkannt wurde.</p>
 </main></body></html>

@@ -1,0 +1,71 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>スクリプトと CI でモデルとクエリをゲートする · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="すべてのチェックは CLI 呼び出しなので、パイプラインのステージは「ファイルをループし、終了コードで分岐する」だけです。1 回の呼び出しで処理する入力ファイルは 1 つ。結果とレポートは機械可読です。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/guide--ci-and-batch-ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/guide--ci-and-batch-en.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/guide--ci-and-batch-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/guide--ci-and-batch-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/guide--ci-and-batch-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="スクリプトと CI でモデルとクエリをゲートする · DML"><meta property="og:description" content="すべてのチェックは CLI 呼び出しなので、パイプラインのステージは「ファイルをループし、終了コードで分岐する」だけです。1 回の呼び出しで処理する入力ファイルは 1 つ。結果とレポートは機械可読です。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/guide--ci-and-batch-ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="guide--ci-and-batch-de.html">Deutsch</a> <a lang="en" hreflang="en" href="guide--ci-and-batch-en.html">English</a> <a lang="zh" hreflang="zh" href="guide--ci-and-batch-zh.html">中文</a></header><main><h1 id="スクリプトと-ci-でモデルとクエリをゲートする">スクリプトと CI でモデルとクエリをゲートする</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#終了コード">終了コード</a></li><li><a href="#機械可読の出力">機械可読の出力</a></li><li><a href="#検証ゲート">検証ゲート</a></li><li><a href="#コンパイル済みの証跡を残す">コンパイル済みの証跡を残す</a></li></ul></details>
+<p>すべてのチェックは CLI 呼び出しなので、パイプラインのステージは「ファイルをループし、終了コードで分岐する」だけです。1 回の呼び出しで処理する入力ファイルは 1 つ。結果とレポートは機械可読です。</p>
+<h2 id="終了コード">終了コード <a class="section-link" aria-label="この節へのリンク" href="#終了コード">#</a></h2>
+<p>メッセージ文ではなくコードで分岐してください。同じ分類が JSON エンベロープ内のエラーコードにも現れます。</p>
+<table>
+<thead>
+<tr>
+<th align="right">終了コード</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td>成功</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td><code>--strict</code> で指摘あり — コンパイルは成功、警告が存在</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>コンパイルまたは実行の失敗</td>
+</tr>
+<tr>
+<td align="right">64</td>
+<td>用法エラー — フラグの誤り、またはそのモードで受け付けない入力</td>
+</tr>
+<tr>
+<td align="right">65</td>
+<td>入力が無効 — ユーザーが修正できるパース/検証の失敗</td>
+</tr>
+<tr>
+<td align="right">66</td>
+<td>必要なファイルまたはオブジェクトが見つからない</td>
+</tr>
+<tr>
+<td align="right">69</td>
+<td>タイムアウト</td>
+</tr>
+<tr>
+<td align="right">70</td>
+<td>内部エラー — 報告の価値あり</td>
+</tr>
+<tr>
+<td align="right">77</td>
+<td>ポリシーによるブロック（例: 読み取り専用接続）</td>
+</tr>
+<tr>
+<td align="right">78</td>
+<td>設定エラー — 接続または方言の設定が欠落・無効</td>
+</tr>
+</tbody></table>
+<h2 id="機械可読の出力">機械可読の出力 <a class="section-link" aria-label="この節へのリンク" href="#機械可読の出力">#</a></h2>
+<ul>
+<li><code>--json</code> は <code>dmlc.result/v1</code> エンベロープを stdout に出力します。</li>
+<li><code>--report-file &lt;ファイル&gt;</code> は同じレポートを UTF-8 JSON として書き出し、コンソールの文字コードの影響を受けません。</li>
+<li><code>--output &lt;ファイル&gt;</code> はクエリ結果を csv、tsv、json、jsonl、typed.jsonl、xlsx でエクスポートします。</li>
+</ul>
+<h2 id="検証ゲート">検証ゲート <a class="section-link" aria-label="この節へのリンク" href="#検証ゲート">#</a></h2>
+<p>安い失敗から順に止めます: <code>--check</code> で SQL 構文、<code>--lint</code> でモデルとスキーマ、<code>--validate</code> で実接続に対する検証、<code>--with-validation</code> で実行前のガード。各段階が何を保証するかは<a href="how-to--compile-and-validate.ja.html">コンパイルと検証（英語）</a>を参照してください。</p>
+<pre><code class="language-powershell">$failed = $false
+Get-ChildItem queries -Filter *.sql | ForEach-Object {
+  dmlc --lint --strict --json --model=model.dml $_.FullName &gt; &quot;reports/$($_.BaseName).json&quot;
+  if ($LASTEXITCODE -ne 0) { $failed = $true }
+}
+if ($failed) { exit 1 }
+</code></pre>
+<h2 id="コンパイル済みの証跡を残す">コンパイル済みの証跡を残す <a class="section-link" aria-label="この節へのリンク" href="#コンパイル済みの証跡を残す">#</a></h2>
+<p><code>-c --artifacts &lt;ディレクトリ&gt;</code> は生成 SQL に加え、人間が読める <code>.md</code> のモデルドキュメントと中間クエリファイルを書き出すので、レビュアーは CI の産物をそのまま diff できます。<code>--init --dialect &lt;方言&gt; --artifacts &lt;ディレクトリ&gt;</code> はプロビジョニング SQL — カレンダーテーブルとランタイムオブジェクト — を出力し、データベース管理者が確認して手動で適用できます。</p>
+<p>他の入口は <a href="reference--integration-ja.html">Integration surfaces（英語）</a> に、資格情報をコミットせず CI に渡す方法は<a href="reference--connections-ja.html">接続設定（英語）</a>にあります。</p>
+</main></body></html>

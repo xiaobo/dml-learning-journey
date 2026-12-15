@@ -1,0 +1,46 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leistung und Kapazität · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Gemessen auf dmlc 0.3.16 (Build 2026-12-12, windows/amd64, natives Image). Die Zahlen stammen aus einer kleinen Übungsvorlage und beschreiben die Untergrenze pro Aufruf, nicht den Durchsatz bei Datengröße — mes"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--performance-de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--performance.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--performance-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--performance-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--performance-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Leistung und Kapazität · DML"><meta property="og:description" content="Gemessen auf dmlc 0.3.16 (Build 2026-12-12, windows/amd64, natives Image). Die Zahlen stammen aus einer kleinen Übungsvorlage und beschreiben die Untergrenze pro Aufruf, nicht den Durchsatz bei Datengröße — mes"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--performance-de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--performance-ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--performance.html">English</a> <a lang="zh" hreflang="zh" href="reference--performance-zh.html">中文</a></header><main><h1 id="leistung-und-kapazität">Leistung und Kapazität</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#was-die-architektur-bedeutet">Was die Architektur bedeutet</a></li><li><a href="#auf-diesem-build-gemessen">Auf diesem Build gemessen</a></li><li><a href="#eigenen-workload-messen">Eigenen Workload messen</a></li><li><a href="#bekannte-grenzen-und-ungeprüfter-bereich">Bekannte Grenzen und ungeprüfter Bereich</a></li></ul></details>
+<p>Gemessen auf dmlc 0.3.16 (Build 2026-12-12, windows/amd64, natives Image). Die Zahlen stammen aus einer kleinen Übungsvorlage und beschreiben die Untergrenze pro Aufruf, nicht den Durchsatz bei Datengröße — messen Sie auf eigenem Modell und eigener Hardware nach, bevor Sie Kapazität planen.</p>
+<h2 id="was-die-architektur-bedeutet">Was die Architektur bedeutet <a class="section-link" aria-label="Link zum Abschnitt" href="#was-die-architektur-bedeutet">#</a></h2>
+<ul>
+<li><strong>Native Binärdatei, kein JVM-Start</strong> — <code>dmlc --version</code> ist in etwa 0,1 s fertig.</li>
+<li><strong>Zustandslos pro Aufruf</strong> — parallele Läufe teilen nur einen lokalen Compile-Cache; es gibt keinen residenten Serverzustand, der dimensioniert werden müsste.</li>
+<li><strong>Ausführungskosten liegen in der Datenbank</strong> — ein kompiliertes Artefakt ist ein einzelnes SQL-Skript, das die Ziel-Engine ausführt; Scan- und Join-Kosten bei Datenvolumen trägt die Datenbank, nicht dmlc.</li>
+<li><strong>Materialisierung verlagert wiederkehrende Kosten</strong> — maz-Definitionen verlagern wiederholte Aggregate in vorberechnete Tabellen, die Datenbankprozeduren pflegen; schwere Zeitmodifikator-Abfragen lesen dann kleine gepflegte Tabellen statt Quelldaten erneut zu scannen.</li>
+</ul>
+<h2 id="auf-diesem-build-gemessen">Auf diesem Build gemessen <a class="section-link" aria-label="Link zum Abschnitt" href="#auf-diesem-build-gemessen">#</a></h2>
+<p>Vorlage: das checked-exercise-Modell (zwei kleine CSV-Tabellen) auf einer lokalen DuckDB-Verbindung.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Gemessene Laufzeit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>dmlc --version</code></td>
+<td>~0,1 s</td>
+</tr>
+<tr>
+<td><code>dmlc -c query.sql --model=...</code> (nur Kompilierung)</td>
+<td>~2,5–2,9 s</td>
+</tr>
+<tr>
+<td><code>dmlc -q query.sql --model=...</code> (Verbindung + Kompilierung + Ausführung)</td>
+<td>~1,9–3,0 s</td>
+</tr>
+</tbody></table>
+<p>Die Kompilier- und Abfragewerte werden auf dem winzigen Modell von Prozessstart und Planerstellung dominiert — das ist die Untergrenze pro Aufruf. Ein lokaler Compile-Cache macht identische Wiederholungskompilierungen günstiger.</p>
+<h2 id="eigenen-workload-messen">Eigenen Workload messen <a class="section-link" aria-label="Link zum Abschnitt" href="#eigenen-workload-messen">#</a></h2>
+<ul>
+<li><strong>Kompilierungskosten</strong>: <code>dmlc -c &lt;query&gt; --model=&lt;dir&gt;</code> direkt stoppen; zweimal laufen lassen, um kalten von cache-warmem Lauf zu trennen.</li>
+<li><strong>End-to-End-Abfragekosten</strong>: <code>dmlc -q &lt;query&gt; --with-validation</code> stoppen; enthält die Schlüssel- und Planprüfungen, die ein Produktions-Gate laufen würde.</li>
+<li><strong>Kosten des generierten SQL</strong>: das Haupt-SQL aus <code>--artifacts</code> im eigenen Timing-/<code>EXPLAIN</code>-Werkzeug der Datenbank laufen lassen, um die Artefaktkosten vom CLI-Overhead zu trennen.</li>
+<li><strong>Regression-Umschläge</strong>: die eigenen Fälle mit <code>--json --report-file</code> in Schleife fahren und die <code>dmlc.result/v1</code>-Berichte sammeln; das Schleifenmuster steht im <a href="guide--ci-and-batch-de.html">Skript- und CI-Leitfaden</a>.</li>
+</ul>
+<h2 id="bekannte-grenzen-und-ungeprüfter-bereich">Bekannte Grenzen und ungeprüfter Bereich <a class="section-link" aria-label="Link zum Abschnitt" href="#bekannte-grenzen-und-ungeprüfter-bereich">#</a></h2>
+<ul>
+<li>Sehr große Modelle (hunderte Datasets), sehr große maz-Materialisierungen (zig Millionen Zeilen) und dauerhafte hohe Parallelität wurden auf diesem Build nicht gemessen.</li>
+<li>Schreibgeschützte Verbindungen können den Standard-Zeitmodifikator-Abfragepfad nicht nutzen, weil die Kalenderpflege Schreibzugriff auf <code>DML_CALENDAR</code> braucht — siehe <a href="reference--connections-de.html#mindestberechtigungen">Mindestrechte</a>.</li>
+<li>Anweisungszahl, temporäre Objekte und dialektabhängige Formen der Kompilierausgabe behandelt der <a href="reference--execution-contract.de.html">Ausführungsvertrag für generiertes SQL</a>.</li>
+</ul>
+</main></body></html>

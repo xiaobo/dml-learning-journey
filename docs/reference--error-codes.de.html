@@ -204,6 +204,14 @@
 <li><strong>Empfohlene Maßnahmen</strong>: Führen Sie die Abfrage erneut aus.</li>
 <li><strong>Beispiel</strong>: <code>Query execution interrupted</code></li>
 </ul>
+<h4 id="read_only_violation">READ_ONLY_VIOLATION</h4>
+<ul>
+<li><strong>Kategorie</strong>: EXECUTION</li>
+<li><strong>Code</strong>: READ_ONLY_VIOLATION</li>
+<li><strong>Häufige Ursachen</strong>: <code>dmlc -q</code>/<code>run_query</code> sollte Ad-hoc-Schreib-SQL ausführen (DDL/DML, Session-<code>SET</code>, mehrteilige Skripte), oder ein verwalteter Schreibvorgang (<code>--init</code>, <code>--setup</code>, Prepare/Refresh zur Abfragezeit) wurde auf einer Verbindung mit <code>readOnly: true</code> versucht</li>
+<li><strong>Empfohlene Maßnahmen</strong>: <code>dmlc -q</code> ist eine reine Abfragefläche — kein Flag autorisiert Ad-hoc-Schreibvorgänge; führen Sie eigene DDL/DML mit Ihrem Datenbank-Client aus. Für verwaltete Objekte (Kalender, Materialisierungen) setzen Sie <code>readOnly: false</code> auf der Verbindung und verwenden <code>dmlc --init</code>/<code>dmlc -s</code>, oder lassen Sie den Abfragepfad sie automatisch pflegen. <code>setup_sql</code>/<code>prepare_sql</code>-Kompilierartefakte sind Auditing-Material, keine Eingabe für <code>-q</code>.</li>
+<li><strong>Beispiel</strong>: <code>dmlc -q is a query-only surface: ad-hoc write SQL is never executed on any connection.</code></li>
+</ul>
 <h4 id="timeout_error">TIMEOUT_ERROR</h4>
 <ul>
 <li><strong>Kategorie</strong>: TIMEOUT</li>

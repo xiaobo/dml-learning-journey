@@ -31,7 +31,7 @@
 <pre><code class="language-yaml">dialect: duckdb
 Zuordnung:
   type: dataset
-  table: DIM
+  table: DIM.csv
   dimension: [Kennung, 'range(GültigAb, GültigBis)']
   columns:
     Kennung:
@@ -44,7 +44,7 @@ Zuordnung:
       abbr: label
 Verkäufe:
   type: dataset
-  table: FACT
+  table: FACT.csv
   dimension: [Verkaufsnummer]
   columns:
     Verkaufsnummer:
@@ -58,11 +58,6 @@ Verkäufe:
     Bezeichnung: 'pk({Kennung}, {dt_date}).{Zuordnung}.Bezeichnung'
   measures:
     Umsatz: SUM({Bestellwert})
-</code></pre>
-</details>
-<details><summary>Vollständige Datei: range/setup.sql</summary>
-
-<pre><code class="language-sql">CREATE TABLE DIM(id INTEGER, valid_from DATE,valid_to DATE,label VARCHAR); INSERT INTO DIM VALUES (1,'2024-01-01','2024-02-01','Jan'),(1,'2024-02-01','2024-03-01','Feb'); CREATE TABLE FACT(fid INTEGER,id INTEGER,event_date DATE,amount INTEGER); INSERT INTO FACT VALUES (1,1,'2024-01-01',10),(2,1,'2024-02-01',20);
 </code></pre>
 </details>
 <details><summary>Vollständige Datei: range/normal.sql</summary>

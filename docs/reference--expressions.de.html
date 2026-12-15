@@ -361,7 +361,7 @@ SELECT AGG(Umsatz, '+f', Region = 'North') FROM MODEL
 <p><strong>Aliasregeln</strong>: Die maßgebliche Tabelle steht unter <a href="reference--model-query-sql.de.html#33-alias-rules">Aliasregeln für Model Query</a>. <code>AGG(Umsatz)</code> erhält automatisch einen Alias, bei <code>AGG({Umsatz: yoy})</code> ist <code>AS</code> erforderlich.</p>
 <hr>
 <h2 id="runtime-variables">Laufzeitvariablen <a class="section-link" aria-label="Link zum Abschnitt" href="#runtime-variables">#</a></h2>
-<p>Diese Variablen sind Platzhalter für den Auswertungskontext und keine vom Aufrufer übergebenen Abfrageparameter. Informationen zur Bindung durch die Anwendung finden Sie unter <a href="reference--model-query-sql.de.html#jdbc-parameters-and-query-kind">JDBC-Parameter und Abfrageart</a>. Eine geprüfte Bindung auf physischer SQL-Ebene stellt keine semantische Bindung in Model Query her.</p>
+<p>Dies sind Auswertungskontext-Platzhalter, keine vom Aufrufer gelieferten Abfrageparameter. Für die Anwendungsbindung siehe <a href="reference--model-query-sql.de.html#caller-parameters-and-query-kind">Aufruferparameter und Abfrageart</a>: geprüfte physische SQL-Bindung begründet keine semantische Model-Query-Bindung.</p>
 <table>
 <thead>
 <tr>

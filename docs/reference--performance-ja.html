@@ -1,0 +1,46 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>パフォーマンスと容量 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="dmlc 0.3.16（ビルド 2026-12-12、windows/amd64、ネイティブイメージ）で実測。以下の数値は小さな練習用フィクスチャ由来で、呼び出し 1 回あたりの下限を示すものであり、データ規模でのスループットではありません。容量計画の前にご自身のモデルとハードウェアで再測定してください。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--performance-ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--performance.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--performance-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--performance-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--performance-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="パフォーマンスと容量 · DML"><meta property="og:description" content="dmlc 0.3.16（ビルド 2026-12-12、windows/amd64、ネイティブイメージ）で実測。以下の数値は小さな練習用フィクスチャ由来で、呼び出し 1 回あたりの下限を示すものであり、データ規模でのスループットではありません。容量計画の前にご自身のモデルとハードウェアで再測定してください。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--performance-ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--performance-de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--performance.html">English</a> <a lang="zh" hreflang="zh" href="reference--performance-zh.html">中文</a></header><main><h1 id="パフォーマンスと容量">パフォーマンスと容量</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#アーキテクチャが意味するもの">アーキテクチャが意味するもの</a></li><li><a href="#本ビルドでの実測">本ビルドでの実測</a></li><li><a href="#自分のワークロードを測るには">自分のワークロードを測るには</a></li><li><a href="#既知の限界と未検証の範囲">既知の限界と未検証の範囲</a></li></ul></details>
+<p>dmlc 0.3.16（ビルド 2026-12-12、windows/amd64、ネイティブイメージ）で実測。以下の数値は小さな練習用フィクスチャ由来で、呼び出し 1 回あたりの下限を示すものであり、データ規模でのスループットではありません。容量計画の前にご自身のモデルとハードウェアで再測定してください。</p>
+<h2 id="アーキテクチャが意味するもの">アーキテクチャが意味するもの <a class="section-link" aria-label="この節へのリンク" href="#アーキテクチャが意味するもの">#</a></h2>
+<ul>
+<li><strong>ネイティブ実行ファイル、JVM 起動なし</strong> — <code>dmlc --version</code> は約 0.1 秒で完了します。</li>
+<li><strong>呼び出しごとにステートレス</strong> — 並行実行が共有するのはローカルのコンパイルキャッシュのみで、サイジングが必要な常駐サーバー状態はありません。</li>
+<li><strong>実行コストはデータベース側</strong> — コンパイル済みアーティファクトはターゲットエンジンが実行する単一の SQL スクリプトであり、データ規模でのスキャン・結合コストは dmlc ではなくデータベースのものです。</li>
+<li><strong>マテリアライズが繰り返しコストを移す</strong> — maz 定義は繰り返しの集計をデータベースプロシージャで管理される事前計算テーブルに移すため、重い時間修飾クエリはソース行を再スキャンせず、管理された小さなテーブルを読みます。</li>
+</ul>
+<h2 id="本ビルドでの実測">本ビルドでの実測 <a class="section-link" aria-label="この節へのリンク" href="#本ビルドでの実測">#</a></h2>
+<p>フィクスチャ: checked-exercise モデル（小さな CSV 2 テーブル）+ ローカル DuckDB 接続。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>実測時間</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>dmlc --version</code></td>
+<td>~0.1 s</td>
+</tr>
+<tr>
+<td><code>dmlc -c query.sql --model=...</code>（コンパイルのみ）</td>
+<td>~2.5–2.9 s</td>
+</tr>
+<tr>
+<td><code>dmlc -q query.sql --model=...</code>（接続 + コンパイル + 実行）</td>
+<td>~1.9–3.0 s</td>
+</tr>
+</tbody></table>
+<p>コンパイルとクエリの数値は、この小さなモデルではプロセス起動とプラン生成に支配されています — これは呼び出し 1 回あたりの下限です。ローカルのコンパイルキャッシュにより、同一内容の再コンパイルはより安くなります。</p>
+<h2 id="自分のワークロードを測るには">自分のワークロードを測るには <a class="section-link" aria-label="この節へのリンク" href="#自分のワークロードを測るには">#</a></h2>
+<ul>
+<li><strong>コンパイルコスト</strong>: <code>dmlc -c &lt;query&gt; --model=&lt;dir&gt;</code> を直接計測。2 回実行してコールドとキャッシュヒットを分けます。</li>
+<li><strong>エンドツーエンドのクエリコスト</strong>: <code>dmlc -q &lt;query&gt; --with-validation</code> を計測。本番ゲートが行う宣言キーとプランのチェックを含みます。</li>
+<li><strong>生成 SQL のコスト</strong>: <code>--artifacts</code> のメイン SQL をデータベース側の計時/<code>EXPLAIN</code> ツールで実行し、コンパイル生成物のコストを CLI オーバーヘッドから切り分けます。</li>
+<li><strong>回帰エンベロープ</strong>: <code>--json --report-file</code> でケースをループし <code>dmlc.result/v1</code> レポートを集めます。ループの型は<a href="guide--ci-and-batch-ja.html">スクリプトと CI ガイド</a>にあります。</li>
+</ul>
+<h2 id="既知の限界と未検証の範囲">既知の限界と未検証の範囲 <a class="section-link" aria-label="この節へのリンク" href="#既知の限界と未検証の範囲">#</a></h2>
+<ul>
+<li>非常に大きなモデル（数百のデータセット）、非常に大きな maz マテリアライズ（数千万行）、持続的な高並行呼び出しはこのビルドでは未測定です。</li>
+<li>読み取り専用接続は標準の時間修飾クエリ経路を使えません。カレンダー管理が <code>DML_CALENDAR</code> への書き込み権限を必要とするためです — <a href="reference--connections-ja.html#%E6%9C%80%E5%B0%8F%E6%A8%A9%E9%99%90">最小権限</a>を参照。</li>
+<li>コンパイル出力のステートメント数、一時オブジェクト、方言ごとの形状は<a href="reference--execution-contract.ja.html">生成 SQL 実行契約</a>で説明しています。</li>
+</ul>
+</main></body></html>

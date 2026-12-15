@@ -57,10 +57,10 @@ process.exitCode = result.status ?? 1;
 <ul>
 <li>Place <code>connections.json</code> under <code>.dmlc/</code> in the workspace root. When you run the CLI from another directory, pass <code>--workspace=PATH</code> pointing at that root; without it the command fails with <code>NO_PROJECT_CONFIG</code>.</li>
 <li>The connection <code>type</code> must be the exact dialect identifier — <code>duckdb</code>, <code>sqlite</code>, <code>mssql</code>, <code>postgres</code> or <code>mysql</code>. A wrong type string such as <code>sqlserver</code> fails within milliseconds with <code>UNEXPECTED_ERROR</code> and no useful detail; check the type spelling first when a connection fails before any network activity.</li>
-<li>Credentials can be embedded in the JDBC URL or given as JSON fields: <code>user</code> (or <code>username</code>) and <code>password</code> are both read, and <code>password</code> accepts <code>"env:VAR_NAME"</code> to read the secret from an environment variable instead of storing it in the file. The <code>properties</code> field passes extra driver properties as key-value pairs. See the <a href="reference--connections.html">connection configuration reference</a>.</li>
+<li>Credentials can be embedded in the connection URL or given as JSON fields: <code>user</code> (or <code>username</code>) and <code>password</code> are both read, and <code>password</code> accepts <code>"env:VAR_NAME"</code> to read the secret from an environment variable instead of storing it in the file. The <code>properties</code> field passes extra driver properties as key-value pairs. See the <a href="reference--connections.html">connection configuration reference</a>.</li>
 <li>URL forms: SQL Server <code>jdbc:dmlc:sqlserver://host:1433;databaseName=db;encrypt=false;user=…;password=…</code> (<code>encrypt=false</code> is required for a local server without a trusted certificate, otherwise the connection fails with a certificate error); PostgreSQL <code>jdbc:dmlc:postgresql://host:port/db?user=…&amp;password=…</code>; MySQL <code>jdbc:dmlc:mysql://host:port/db?user=…&amp;password=…</code>.</li>
 <li>Drivers for the five built-in dialects ship with the distribution — no external jar is needed. For other databases, put the driver jar in the workspace root or point <code>driverPath</code> at it.</li>
-<li>The <code>readOnly</code> connection flag defaults on: it restricts ad-hoc native SQL to read-only shapes (<code>SELECT</code>, <code>EXPLAIN</code>, <code>WITH</code>, <code>VALUES</code>, <code>SHOW</code>, <code>PRAGMA</code>, …). Set <code>readOnly: false</code> on a connection that must run write statements or materialization scripts. It does not replace database permissions — execution paths that maintain the system calendar or materialization objects still need the matching write privileges.</li>
+<li>The <code>readOnly</code> connection flag defaults on. Set <code>readOnly: false</code> to let dmlc create and maintain its own runtime objects (system calendar, materializations, session temporaries). <code>dmlc -q</code> stays a query-only surface on every connection — ad-hoc write SQL is always denied (<code>READ_ONLY_VIOLATION</code>); run user DDL/DML with your own database client. <code>readOnly</code> does not replace database permissions — the managed-write paths still need matching privileges on those objects.</li>
 <li>File-backed DuckDB connections default to <code>autoClose</code>: each command closes the connection and releases the file lock, so several <code>dmlc</code> processes can take turns querying the same <code>.duckdb</code> file. Setting <code>duckdb.read_only: true</code> in <code>properties</code> additionally opens the file in database read-only mode, which permits multiple concurrent readers.</li>
 </ul>
 <p><code>dmlc --connections</code> lists the configured connections with their status; use it to confirm the configuration is picked up before validating.</p>
@@ -90,19 +90,18 @@ Use <code>--validate</code> by itself for a report. Add <code>--with-validation<
 <p>Run the <a href="examples--compound-key-en.html">compound-key</a> and <a href="examples--range-lookup-en.html">effective-range</a> examples to observe normal validation, a deliberate duplicate or overlap failure, and repaired validation followed by result comparison. This catches inconsistencies between the declared key and observed data before trusting a lookup result. Validation and query execution are separate operations; a successful check is not a same-snapshot or future-uniqueness guarantee.</p>
 <h2 id="inspect-a-change-or-recover-an-existing-query">Inspect a change or recover an existing query <a class="section-link" aria-label="Link to section" href="#inspect-a-change-or-recover-an-existing-query">#</a></h2>
 <p>For a supported variance analysis, use <code>--explain-change</code> with a named measure, baseline and explicit time scope. Read the required inputs from <code>dmlc --advanced-help</code>. For a model containing <code>net_sales</code>, <code>dt_month</code> and <code>region</code>, the checked invocation is:</p>
-<p>In an empty DuckDB database, use the following four sales. Each amount is the sale after refunds. Save the statements as <code>monthly-sales.sql</code> and run <code>dmlc -q monthly-sales.sql</code> using the DuckDB connection.</p>
-<pre><code class="language-sql">CREATE TABLE monthly_sales (id INTEGER, dt_month DATE, region VARCHAR, net_amount INTEGER);
-INSERT INTO monthly_sales VALUES
-  (1, DATE '2025-01-01', 'North', 100),
-  (2, DATE '2025-01-01', 'South', 200),
-  (3, DATE '2025-02-01', 'North', 300),
-  (4, DATE '2025-02-01', 'South', 100);
+<p>In an empty folder, save the following four sales as <code>monthly_sales.csv</code>. Each amount is the sale after refunds. A <code>table: &lt;file&gt;.csv</code> dataset reads the file directly — no loading step is needed, and <code>dmlc -q</code> never executes ad-hoc write SQL.</p>
+<pre><code class="language-csv">id,dt_month,region,net_amount
+1,2025-01-01,North,100
+2,2025-01-01,South,200
+3,2025-02-01,North,300
+4,2025-02-01,South,100
 </code></pre>
 <p>Save the following model as <code>model.dml</code> in the example directory. Then compare February with January.</p>
 <pre><code class="language-yaml">dialect: duckdb
 transactions:
     type: dataset
-    table: monthly_sales
+    table: monthly_sales.csv
     dimension: [id]
     columns:
         id:

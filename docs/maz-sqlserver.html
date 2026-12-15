@@ -11,7 +11,7 @@
 <p>查询准备先检查上游需要的月份，再构建下游季度。每个需要重建的分片单独提交。</p>
 <h2 id="准备第一季度">准备第一季度 <a class="section-link" aria-label="本节链接" href="#准备第一季度">#</a></h2>
 <ol>
-<li>在空的 SQL Server 练习库运行互动教程的安装脚本。若已运行过该练习，继续使用同一个练习库。</li>
+<li>在空的 SQL Server 练习库中用 <code>sqlcmd</code> 或 SQL Server Management Studio 运行互动教程的安装脚本——<code>dmlc -q</code> 是纯查询面，不执行即席写脚本。若已运行过该练习，继续使用同一个练习库。</li>
 <li>运行下方的日历扩展。教程的练习日历只有日期和月份，范围截至 2025 年 2 月。这一步增加季度并补齐到 6 月底。</li>
 <li>将教程的 <code>model.dml</code> 另存为 <code>quarterly_sales.dml</code>。保留已有的 <code>dialect: mssql</code>，在文件末尾加上下面的物化和报表定义。</li>
 </ol>
@@ -151,7 +151,7 @@ EXEC dbo.DML_REFRESH_MAZ
 </tr>
 <tr>
 <td>提示需要自动提交</td>
-<td>使用 <code>autoCommit=true</code> 的 JDBC 连接，确认没有显式或隐式事务。在源写入事务提交后再发出失效调用。</td>
+<td>使用 <code>autoCommit=true</code> 的连接，确认没有显式或隐式事务。在源写入事务提交后再发出失效调用。</td>
 </tr>
 <tr>
 <td>失效报日期缺失、反向或日历未覆盖</td>

@@ -35,7 +35,7 @@
 <pre><code class="language-yaml">dialect: duckdb
 売上明細:
   type: dataset
-  table: FACT
+  table: FACT.csv
   dimension: [番号]
   columns:
     番号:
@@ -59,11 +59,6 @@
   formula: 'SUM({売上額}) OVER (ORDER BY {dt_month} ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)'
   dimensions:
     - [dt_month]
-</code></pre>
-</details>
-<details><summary>ファイル全体: fixed/setup.sql</summary>
-
-<pre><code class="language-sql">CREATE TABLE FACT(id INTEGER,region VARCHAR, month DATE,amount INTEGER); INSERT INTO FACT VALUES (1,'a','2024-01-01',10),(2,'a','2024-02-01',20),(3,'b','2024-01-01',30);
 </code></pre>
 </details>
 <details><summary>ファイル全体: fixed/january.sql</summary>

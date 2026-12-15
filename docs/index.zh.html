@@ -25,7 +25,7 @@
 <pre><code>dialect: duckdb
 销售订单:
   type: dataset
-  table: orders
+  table: orders.csv
   dimension: [订单号]
   columns:
     订单号:
@@ -47,8 +47,7 @@
 <h3>月报</h3>
 <pre><code>SELECT dt_month, AGG(净收入) FROM MODEL GROUP BY dt_month ORDER BY dt_month</code></pre>
 <h3>地区报表</h3>
-<pre><code>SELECT 地区, AGG(净收入) FROM MODEL GROUP BY 地区 ORDER BY 地区</code></pre><h3>二月的上月净收入是多少？</h3><p>dt_month 对应订单表里的月份列 report_month。按月查询时，pp 取上一个月的净收入。扣除退款后，二月是 200，上月（一月）是 90。</p><pre><code>SELECT AGG(净收入), AGG(上月净收入) FROM MODEL WHERE dt_month='2025-02-01'</code></pre><a href="task-examples.zh.zip" class="">下载可运行的示例</a><p>解压后，进入 net-revenue 文件夹，运行以下命令：</p><pre><code>dmlc -q setup.sql
-dmlc -q --model=model.dml monthly.sql
+<pre><code>SELECT 地区, AGG(净收入) FROM MODEL GROUP BY 地区 ORDER BY 地区</code></pre><h3>二月的上月净收入是多少？</h3><p>dt_month 对应订单表里的月份列 report_month。按月查询时，pp 取上一个月的净收入。扣除退款后，二月是 200，上月（一月）是 90。</p><pre><code>SELECT AGG(净收入), AGG(上月净收入) FROM MODEL WHERE dt_month='2025-02-01'</code></pre><a href="task-examples.zh.zip" class="">下载可运行的示例</a><p>解压后，进入 net-revenue 文件夹，运行以下命令：</p><pre><code>dmlc -q --model=model.dml monthly.sql
 dmlc -q --model=model.dml regional.sql
 dmlc -q --model=after-refunds/model.dml monthly.sql
 dmlc -q --model=after-refunds/model.dml regional.sql

@@ -56,17 +56,16 @@
 <p>自定义修饰符将分析逻辑保留在模型中，调用语法与内置修饰符相同。数据库函数可在数据所在的数据库中复用逻辑，但会引入对该数据库函数实现的依赖。无论使用哪种方式，都需要正确选择求值时定义行或汇总值的层级。</p>
 <h2 id="a-verified-composition-example">经过验证的组合示例 <a class="section-link" aria-label="本节链接" href="#a-verified-composition-example">#</a></h2>
 <p>自定义修饰符的引用形式与内置修饰符相同，无需修改编译器。</p>
-<p>先在隔离的 DuckDB 练习数据库中准备两条销售记录：</p>
-<pre><code class="language-sql">CREATE TABLE sales(id INTEGER, dt_month DATE, amount DECIMAL(12,2));
-INSERT INTO sales VALUES
-  (1, DATE '2025-01-01', 20),
-  (2, DATE '2025-02-01', 30);
+<p>在空文件夹中开始，将两笔销售保存为 <code>sales.csv</code>：</p>
+<pre><code class="language-csv">id,dt_month,amount
+1,2025-01-01,20
+2,2025-02-01,30
 </code></pre>
 <p>将以下完整模型保存为 <code>model.dml</code>：</p>
 <pre><code class="language-yaml">dialect: duckdb
 S:
   type: dataset
-  table: sales
+  table: sales.csv
   dimension: [销售明细编号]
   columns:
     销售明细编号:

@@ -56,17 +56,16 @@
 <p>Mit benutzerdefinierten Modifikatoren legen Sie die fachliche Logik im Modell fest. Für den Aufruf gilt dieselbe Syntax wie bei integrierten Modifikatoren. Datenbankfunktionen greifen auf Logik direkt in der Datenbank zurück und hängen damit von deren Funktionsimplementierung ab. Bei beiden Varianten müssen Sie die passende Ebene wählen, auf der Zeilen oder Summen für die Auswertung definiert sind.</p>
 <h2 id="a-verified-composition-example">Geprüftes Beispiel für die Kombination von Modifikatoren <a class="section-link" aria-label="Link zum Abschnitt" href="#a-verified-composition-example">#</a></h2>
 <p>Benutzerdefinierte Modifikatoren werden genauso referenziert wie integrierte Modifikatoren. Änderungen am Compiler sind dafür nicht erforderlich.</p>
-<p>Beginnen Sie mit zwei Verkäufen in einer isolierten DuckDB-Übungsdatenbank:</p>
-<pre><code class="language-sql">CREATE TABLE sales(id INTEGER, dt_month DATE, amount DECIMAL(12,2));
-INSERT INTO sales VALUES
-  (1, DATE '2025-01-01', 20),
-  (2, DATE '2025-02-01', 30);
+<p>Beginnen Sie in einem leeren Ordner mit zwei Verkäufen, gespeichert als <code>sales.csv</code>:</p>
+<pre><code class="language-csv">id,dt_month,amount
+1,2025-01-01,20
+2,2025-02-01,30
 </code></pre>
 <p>Speichern Sie dieses vollständige Modell als <code>model.dml</code>:</p>
 <pre><code class="language-yaml">dialect: duckdb
 S:
   type: dataset
-  table: sales
+  table: sales.csv
   dimension: [VerkaufspositionID]
   columns:
     VerkaufspositionID:

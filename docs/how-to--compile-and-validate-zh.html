@@ -52,10 +52,10 @@ process.exitCode = result.status ?? 1;
 <ul>
 <li><code>connections.json</code> 放在工作区根目录的 <code>.dmlc/</code> 下。从其他目录运行 CLI 时，用 <code>--workspace=PATH</code> 指向该根目录；否则命令报 <code>NO_PROJECT_CONFIG</code>。</li>
 <li>连接的 <code>type</code> 必须是精确的方言标识符——<code>duckdb</code>、<code>sqlite</code>、<code>mssql</code>、<code>postgres</code> 或 <code>mysql</code>。错误的类型串（如 <code>sqlserver</code>）会在毫秒级失败，报 <code>UNEXPECTED_ERROR</code> 且无有效细节；连接在任何网络活动之前就失败时，先检查 type 拼写。</li>
-<li>凭据可以嵌入 JDBC URL，也可以用 JSON 字段：<code>user</code>（或 <code>username</code>）与 <code>password</code> 都会被读取；<code>password</code> 支持 <code>"env:变量名"</code> 从环境变量取凭据，不必把口令写进配置文件。<code>properties</code> 字段以键值对追加驱动属性。字段参考见<a href="reference--connections-zh.html">连接配置</a>。</li>
+<li>凭据可以嵌入连接 URL，也可以用 JSON 字段：<code>user</code>（或 <code>username</code>）与 <code>password</code> 都会被读取；<code>password</code> 支持 <code>"env:变量名"</code> 从环境变量取凭据，不必把口令写进配置文件。<code>properties</code> 字段以键值对追加驱动属性。字段参考见<a href="reference--connections-zh.html">连接配置</a>。</li>
 <li>URL 形式：SQL Server <code>jdbc:dmlc:sqlserver://host:1433;databaseName=db;encrypt=false;user=…;password=…</code>（本地服务器无受信证书时 <code>encrypt=false</code> 必需，否则连接报证书错误）；PostgreSQL <code>jdbc:dmlc:postgresql://host:port/db?user=…&amp;password=…</code>；MySQL <code>jdbc:dmlc:mysql://host:port/db?user=…&amp;password=…</code>。</li>
 <li>五种内置方言（<code>duckdb</code>、<code>sqlite</code>、<code>mssql</code>、<code>postgres</code>、<code>mysql</code>）的驱动已随发行包打包，无需外部 jar；其他数据库的驱动 jar 放在工作区根目录或用 <code>driverPath</code> 指定。</li>
-<li><code>readOnly</code> 连接标志默认开启：它把即席原生 SQL 限制为只读形态（<code>SELECT</code>、<code>EXPLAIN</code>、<code>WITH</code>、<code>VALUES</code>、<code>SHOW</code>、<code>PRAGMA</code> 等）。需要执行写语句或物化脚本时在该连接上显式置 <code>readOnly: false</code>。它不代替数据库侧权限——涉及系统日历或物化对象的执行路径仍要求账号有相应写权限。</li>
+<li><code>readOnly</code> 连接标志默认开启。置 <code>readOnly: false</code> 允许 dmlc 创建和维护自己的运行时对象（系统日历、物化对象、会话临时对象）。<code>dmlc -q</code> 在任何连接上都是纯查询面——即席写 SQL 一律被拒绝（<code>READ_ONLY_VIOLATION</code>）；用户自己的 DDL/DML 请用数据库客户端执行。<code>readOnly</code> 不代替数据库侧权限——托管写路径仍要求账号对这些对象有相应权限。</li>
 <li>文件型 DuckDB 连接默认 <code>autoClose</code>：每条命令结束后关闭连接、释放文件锁，多个 <code>dmlc</code> 进程可以交替查询同一个 <code>.duckdb</code> 文件。在 <code>properties</code> 中设 <code>duckdb.read_only: true</code> 还可以数据库只读模式打开文件，支持多个并发读者。</li>
 </ul>
 <p><code>dmlc --connections</code> 列出已配置连接及其状态；校验前用它确认配置已被读取。</p>
@@ -85,19 +85,18 @@ process.exitCode = result.status ?? 1;
 <p><a id="inspect-a-change-or-recover-an-existing-query"></a></p>
 <h2 id="分析指标变化或从现有-sql-生成模型草稿">分析指标变化，或从现有 SQL 生成模型草稿 <a class="section-link" aria-label="本节链接" href="#分析指标变化或从现有-sql-生成模型草稿">#</a></h2>
 <p>要看不同地区对指标变化的贡献，可以用 <code>--explain-change</code> 指定指标、当前期间和比较期间。用 <code>dmlc --advanced-help</code> 查看所需参数。模型中有 <code>净销售额</code>、<code>dt_month</code> 和 <code>地区</code> 时，下面的命令按地区比较二月与上月的净收入。</p>
-<p>在一个空的 DuckDB 数据库中准备下面四笔销售。每笔金额都已扣除退款。把语句保存为 <code>monthly-sales.sql</code>，用 DuckDB 连接运行 <code>dmlc -q monthly-sales.sql</code>。</p>
-<pre><code class="language-sql">CREATE TABLE monthly_sales (id INTEGER, dt_month DATE, region VARCHAR, net_amount INTEGER);
-INSERT INTO monthly_sales VALUES
-  (1, DATE '2025-01-01', 'North', 100),
-  (2, DATE '2025-01-01', 'South', 200),
-  (3, DATE '2025-02-01', 'North', 300),
-  (4, DATE '2025-02-01', 'South', 100);
+<p>在空目录中把下面四笔销售保存为 <code>monthly_sales.csv</code>。每笔金额都已扣除退款。<code>table: &lt;file&gt;.csv</code> 数据集直接读取文件，无需装载步骤——<code>dmlc -q</code> 不执行即席写 SQL。</p>
+<pre><code class="language-csv">id,dt_month,region,net_amount
+1,2025-01-01,North,100
+2,2025-01-01,South,200
+3,2025-02-01,North,300
+4,2025-02-01,South,100
 </code></pre>
 <p>在示例目录中把下面的模型保存为 <code>model.dml</code>，然后比较二月与一月。</p>
 <pre><code class="language-yaml">dialect: duckdb
 交易明细:
     type: dataset
-    table: monthly_sales
+    table: monthly_sales.csv
     dimension: [销售明细编号]
     columns:
         销售明细编号:

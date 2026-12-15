@@ -36,7 +36,7 @@
 </tr>
 <tr>
 <td><code>url</code></td>
-<td><code>jdbc:dmlc:&lt;target JDBC URL&gt;</code> — wrap the underlying driver&#39;s URL in the <code>jdbc:dmlc:</code> prefix</td>
+<td><code>jdbc:dmlc:&lt;target database URL&gt;</code> — wrap the underlying driver&#39;s URL in the <code>jdbc:dmlc:</code> prefix</td>
 </tr>
 <tr>
 <td><code>modelPath</code></td>
@@ -44,7 +44,7 @@
 </tr>
 <tr>
 <td><code>driverPath</code></td>
-<td>Path to an external JDBC driver jar; not needed for the five built-in dialects</td>
+<td>Path to an external driver jar; not needed for the five built-in dialects</td>
 </tr>
 <tr>
 <td><code>user</code> / <code>username</code></td>
@@ -60,7 +60,7 @@
 </tr>
 <tr>
 <td><code>readOnly</code></td>
-<td>Defaults <code>true</code>. Restricts ad-hoc native SQL to read-only shapes; set <code>false</code> on connections that must run write statements or materialization scripts. It does not replace database permissions</td>
+<td>Defaults <code>true</code>. <code>false</code> grants dmlc permission to create and maintain its own runtime objects (<code>DML_CALENDAR</code>, materialization/<code>MAZ_*</code>, session temporaries). Ad-hoc write SQL via <code>dmlc -q</code>/<code>run_query</code> is denied on every connection regardless of this flag (<code>READ_ONLY_VIOLATION</code>). It does not replace database permissions</td>
 </tr>
 <tr>
 <td><code>autoClose</code></td>
@@ -111,7 +111,7 @@
 <ul>
 <li>Compilation (<code>-c</code>, <code>--to-dml</code>, <code>--lint</code>) opens no connection and needs no privileges.</li>
 <li>Query execution needs <code>SELECT</code> on the source tables. When time options or time modifiers are used, the standard query path maintains <code>DML_CALENDAR</code> automatically and therefore needs read-write privileges on that table — a read-only database account fails on such queries (a known limitation). Provisioning is covered in the <a href="reference--execution-contract.html#calendar-dependency">generated SQL execution contract</a>.</li>
-<li>Materialization (maz) prepare and refresh need DDL/DML on the materialization objects; a connection with <code>readOnly: true</code> cannot run write scripts.</li>
+<li>Materialization (maz) prepare and refresh need DDL/DML on the materialization objects; a connection with <code>readOnly: true</code> denies those managed writes — explicit prepare/init commands fail with <code>READ_ONLY_VIOLATION</code>, and <code>dmlc -q</code> falls back to the read-only realization.</li>
 </ul>
 <p><code>dmlc --connections</code> lists configured connections with their status; use it to confirm the configuration is picked up before connecting.</p>
 </main></body></html>

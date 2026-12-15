@@ -36,7 +36,7 @@
 </tr>
 <tr>
 <td><code>url</code></td>
-<td><code>jdbc:dmlc:&lt;target JDBC URL&gt;</code> — 基底ドライバの URL に <code>jdbc:dmlc:</code> プレフィックスを付けます</td>
+<td><code>jdbc:dmlc:&lt;target database URL&gt;</code> — 基底ドライバの URL に <code>jdbc:dmlc:</code> プレフィックスを付けます</td>
 </tr>
 <tr>
 <td><code>modelPath</code></td>
@@ -44,7 +44,7 @@
 </tr>
 <tr>
 <td><code>driverPath</code></td>
-<td>外部 JDBC ドライバ jar へのパス。5 つの組み込み方言では不要です</td>
+<td>外部ドライバ jar へのパス。5 つの組み込み方言では不要です</td>
 </tr>
 <tr>
 <td><code>user</code> / <code>username</code></td>
@@ -60,7 +60,7 @@
 </tr>
 <tr>
 <td><code>readOnly</code></td>
-<td>既定は <code>true</code>。アドホックなネイティブ SQL を読み取り専用の文形に制限します。書き込み文やマテリアライゼーションスクリプトを実行する接続では <code>false</code> に設定します。データベース権限を代替するものではありません</td>
+<td>既定は <code>true</code>。<code>false</code> は dmlc が自身のランタイムオブジェクト（<code>DML_CALENDAR</code>、マテリアライゼーション/<code>MAZ_*</code>、セッション一時オブジェクト）の作成・維持を許可します。このフラグにかかわらず、<code>dmlc -q</code>/<code>run_query</code> 経由のアドホック書き込み SQL はすべての接続で拒否されます（<code>READ_ONLY_VIOLATION</code>）。データベース権限を代替するものではありません</td>
 </tr>
 <tr>
 <td><code>autoClose</code></td>
@@ -111,7 +111,7 @@
 <ul>
 <li>コンパイル（<code>-c</code>、<code>--to-dml</code>、<code>--lint</code>）は接続を開かず、権限も不要です。</li>
 <li>クエリ実行にはソーステーブルへの <code>SELECT</code> が必要です。時間オプションや時間修飾子を使う場合、標準クエリパスは <code>DML_CALENDAR</code> を自動的に維持するため、そのテーブルへの読み書き権限が必要です — 読み取り専用のデータベースアカウントではそのようなクエリが失敗します（既知の制限）。プロビジョニングは<a href="reference--execution-contract.ja.html#calendar-dependency">生成 SQL の実行契約</a>を参照してください。</li>
-<li>マテリアライゼーション（maz）の prepare と refresh には、マテリアライゼーションオブジェクトへの DDL/DML が必要です。<code>readOnly: true</code> の接続では書き込みスクリプトを実行できません。</li>
+<li>マテリアライゼーション（maz）の prepare と refresh には、マテリアライゼーションオブジェクトへの DDL/DML が必要です。<code>readOnly: true</code> の接続ではこれらの管理対象の書き込みが拒否されます — 明示的な prepare/init コマンドは <code>READ_ONLY_VIOLATION</code> で失敗し、<code>dmlc -q</code> は読み取り専用の実現形にフォールバックします。</li>
 </ul>
 <p><code>dmlc --connections</code> は設定済み接続をステータス付きで一覧します。接続前に設定が認識されているか確認するのに使ってください。</p>
 </main></body></html>
