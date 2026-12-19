@@ -1,5 +1,5 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aggregate-on-drive クエリ · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="行母集団が結果グループ化より細かく、メジャーがロールアップ前にそれらの細かい行を見る必要がある場合に使用します。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Aggregate-on-drive クエリ · DML"><meta property="og:description" content="行母集団が結果グループ化より細かく、メジャーがロールアップ前にそれらの細かい行を見る必要がある場合に使用します。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="explanation--aggregate-on-drive.de.html">Deutsch</a> <a lang="en" hreflang="en" href="explanation--aggregate-on-drive.html">English</a> <a lang="zh" hreflang="zh" href="explanation--aggregate-on-drive.zh.html">中文</a></header><main><h1 id="aggregate-on-drive-queries">Aggregate-on-drive クエリ</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#1-three-query-shapes">1. 3つのクエリ形状</a></li><li><a href="#2-why-it-exists">2. 存在理由</a></li><li><a href="#3-pinning-the-fine-gate">3. 細かいゲートの固定</a></li><li><a href="#4-related-roles">4. 関連する役割</a></li></ul></details>
-<p><strong>行母集団</strong>が<strong>結果グループ化</strong>より細かく、メジャーがロールアップ前にそれらの細かい行を見る必要がある場合に使用します。</p>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aggregate-on-drive クエリ · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="行母集団が結果グループ化より細かく、指標がロールアップ前にそれらの細かい行を見る必要がある場合に使用します。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Aggregate-on-drive クエリ · DML"><meta property="og:description" content="行母集団が結果グループ化より細かく、指標がロールアップ前にそれらの細かい行を見る必要がある場合に使用します。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/explanation--aggregate-on-drive.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="explanation--aggregate-on-drive.de.html">Deutsch</a> <a lang="en" hreflang="en" href="explanation--aggregate-on-drive.html">English</a> <a lang="zh" hreflang="zh" href="explanation--aggregate-on-drive.zh.html">中文</a></header><main><h1 id="aggregate-on-drive-queries">Aggregate-on-drive クエリ</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#1-three-query-shapes">1. 3つのクエリ形状</a></li><li><a href="#2-why-it-exists">2. 存在理由</a></li><li><a href="#3-pinning-the-fine-gate">3. 細かいゲートの固定</a></li><li><a href="#4-related-roles">4. 関連する役割</a></li></ul></details>
+<p><strong>行母集団</strong>が<strong>結果グループ化</strong>より細かく、指標がロールアップ前にそれらの細かい行を見る必要がある場合に使用します。</p>
 <h2 id="1-three-query-shapes">1. 3つのクエリ形状 <a class="section-link" aria-label="この節へのリンク" href="#1-three-query-shapes">#</a></h2>
 <table>
 <thead>
@@ -17,7 +17,7 @@
 <tr>
 <td>集計</td>
 <td><code>columns.dimension</code> のみ（<code>dataset:</code> なし）</td>
-<td>リストされた粒度ごとに1つの出力行。メジャーは独自の母集団をもたらす</td>
+<td>リストされた粒度ごとに1つの出力行。指標は独自の母集団をもたらす</td>
 </tr>
 <tr>
 <td><strong>Aggregate-on-drive</strong></td>
@@ -27,7 +27,7 @@
 </tbody></table>
 <p>データセット識別はクエリ粒度と<strong>同じかそれより細かく</strong>なければなりません。コンパイラはクエリディメンションフィールドを生成できない駆動データセットを拒否します。</p>
 <h2 id="2-why-it-exists">2. 存在理由 <a class="section-link" aria-label="この節へのリンク" href="#2-why-it-exists">#</a></h2>
-<p>古典的な集計クエリはキーユニオン/FOJ セマンティクスでメジャーを合成します。生命表のすべての <code>(payment_id, merchant_id)</code> など、細かい行の<strong>特定の駆動セット</strong>が必要で、<code>merchant_id</code> にグループ化する前に<strong>その細かい粒度で</strong>カウントまたは合計する場合、それは間違っています。</p>
+<p>古典的な集計クエリはキーユニオン/FOJ セマンティクスで指標を合成します。生命表のすべての <code>(payment_id, merchant_id)</code> など、細かい行の<strong>特定の駆動セット</strong>が必要で、<code>merchant_id</code> にグループ化する前に<strong>その細かい粒度で</strong>カウントまたは合計する場合、それは間違っています。</p>
 <p>Aggregate-on-drive は駆動を明示化します：</p>
 <pre><code class="language-yaml">DATASET_LIFE:
     type: dataset
@@ -95,7 +95,7 @@ GROUP BY t1.merchant_id
 <ul>
 <li>データセット <code>dimension:</code> はレポート <code>GROUP BY</code> ではなく<strong>識別</strong>のままです。</li>
 <li>クエリ <code>columns.dimension</code> は<strong>結果粒度</strong>のままです。</li>
-<li>メジャー <code>{dimension: …}</code>/<code>{+d: …}</code> は引き続き1つの参照のみの<strong>評価粒度</strong>を変更します。</li>
+<li>指標 <code>{dimension: …}</code>/<code>{+d: …}</code> は引き続き1つの参照のみの<strong>評価粒度</strong>を変更します。</li>
 </ul>
 <p><a href="explanation--dimensions.ja.html">ディメンションの役割</a>、<a href="reference--query-yaml.ja.html#42-detail-vs-aggregation">YAML クエリ</a>、<a href="reference--examples--aggregation.ja.html#count-gate-on-a-finer-drive">細粒度集計</a>を参照してください。</p>
 </main></body></html>

@@ -97,7 +97,7 @@
 	</style>
 	<link rel="stylesheet" href="course.css?v=10eaab4b0a">
 	<link rel="stylesheet" href="course-zh.css?v=c0af81f790">
-<style>.course-site-nav{display:flex;justify-content:flex-end;gap:1.25em;padding:6px 4vw;font:14px/1.5 system-ui}</style><meta name="description" content="12 章で 2 月の売上レポートを作ります。4 件の売上から始め、メジャーを再利用し、最後にプロジェクトをダウンロードします。結果を予想し、操作して、答えを確かめましょう。架空のデータでオフラインでも学べます。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/journey.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/journey.en.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/journey.zh.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/journey.ja.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/journey.de.html"><link rel="alternate" hreflang="x-default" href="https://xiaobo.github.io/dml-learning-journey/journey.en.html"><meta property="og:type" content="website"><meta property="og:title" content="DML 入門：業務指標を学ぶインタラクティブチュートリアル"><meta property="og:description" content="12 章で 2 月の売上レポートを作ります。4 件の売上から始め、メジャーを再利用し、最後にプロジェクトをダウンロードします。結果を予想し、操作して、答えを確かめましょう。架空のデータでオフラインでも学べます。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/journey.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head>
+<style>.course-site-nav{display:flex;justify-content:flex-end;gap:1.25em;padding:6px 4vw;font:14px/1.5 system-ui}</style><meta name="description" content="12 章で 2 月の売上レポートを作ります。4 件の売上から始め、指標を再利用し、最後にプロジェクトをダウンロードします。結果を予想し、操作して、答えを確かめましょう。架空のデータでオフラインでも学べます。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/journey.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/journey.en.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/journey.zh.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/journey.ja.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/journey.de.html"><link rel="alternate" hreflang="x-default" href="https://xiaobo.github.io/dml-learning-journey/journey.en.html"><meta property="og:type" content="website"><meta property="og:title" content="DML 入門：業務指標を学ぶインタラクティブチュートリアル"><meta property="og:description" content="12 章で 2 月の売上レポートを作ります。4 件の売上から始め、指標を再利用し、最後にプロジェクトをダウンロードします。結果を予想し、操作して、答えを確かめましょう。架空のデータでオフラインでも学べます。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/journey.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head>
 <body>
 	<a class="skip" href="#journey" data-i18n="common.text1">はじめにへ移動</a>
 	<header class="topbar">
@@ -129,7 +129,7 @@
 			<div class="eyebrow" data-i18n="common.text2">イラストで学ぶ対話型チュートリアル</div>
 			<h1 id="title" data-i18n="common.text3">DML をめぐる<br>小さな旅</h1>
 			<p class="lead" data-i18n="common.text4">指標を定義し、組み合わせる。<br>文脈を変え、結果を確かめる。</p>
-			<p class="offline-note" data-i18n="common.text5">12 章で 2 月の売上レポートを作ります。4 件の売上から始め、メジャーを再利用し、最後にプロジェクトをダウンロードします。結果を予想し、操作して、答えを確かめましょう。架空のデータでオフラインでも学べます。</p>
+			<p class="offline-note" data-i18n="common.text5">12 章で 2 月の売上レポートを作ります。4 件の売上から始め、指標を再利用し、最後にプロジェクトをダウンロードします。結果を予想し、操作して、答えを確かめましょう。架空のデータでオフラインでも学べます。</p>
 			<div class="journey-start"><a class="download-link" id="start-learning" href="#identity">Start chapter 1</a></div>
 			<figure>
 				<img src="assets--little-worlds.png" width="1672" height="941" alt="金色のマフラーを巻いた小さな旅人が、庭、ノート、望遠鏡、紙のカードが浮かぶ水彩の世界を眺めています。" data-i18n-alt="common.a11y3">
@@ -140,7 +140,7 @@
 			<a href="#identity"><span>01</span>The rows</a><a href="#model"><span>02</span>The model</a><a href="#expressions"><span>03</span>The expression</a><a href="#grouping"><span>04</span>The question</a><a href="#compiler"><span>05</span>The compiler</a>
 			<a href="#filters"><span>06</span>The filters</a><a href="#shares"><span>07</span>The denominator</a><a href="#grain"><span>08</span>The intermediate grain</a><a href="#time"><span>09</span>The previous month</a><a href="#lookups"><span>10</span>The lookup</a><a href="#missing"><span>11</span>The missing value</a><a href="#capstone"><span>12</span>Your report</a>
 		</nav>
-		<noscript><p>Enable JavaScript for the exercises, or follow the <a href="tutorials--interactive-journey.ja.html">text exercise guide</a>. The source examples and compiler snapshots are included in the downloadable project.</p></noscript>
+		<noscript><p>Enable JavaScript for the exercises, or follow the <a href="tutorials--interactive-journey.ja.html">text exercise guide</a>. The source examples are included in the downloadable project.</p></noscript>
 		<section class="chapter" id="identity" aria-labelledby="identity-title">
 			<div>
 				<span class="chapter-no" data-i18n="identity.text1">01 / データ行</span><h2 id="identity-title" data-i18n="identity.text2">まず、1 行が何を<br>表すかを知ろう。</h2>
@@ -162,9 +162,9 @@
 			<div>
 				<span class="chapter-no" data-i18n="model.text1">02 / DML</span><h2 id="model-title" data-i18n="model.text2">定義は一冊の<br>ノートにまとめよう。</h2>
 				<p class="story" data-i18n="model.text3">「合計に、どんな名前をつけよう？」<br>旅人は sales と書きました。</p>
-				<p data-i18n="model.text4">DML は YAML でモデルを定義します。<code>FACT_SALES</code> はデータセット名、<code>TABLE_SALES</code> は物理的な元テーブルです。メジャーは再利用できる業務計算に名前をつけます。</p>
-				<p data-i18n="model.text5">原子メジャーは1つのデータセットに結び付き、その行または列の式を集計します。他のメジャーは参照しません。ここでは <code>sales</code> が金額を合計し、<code>cnt</code> が行数を数えます。</p>
-				<details><summary data-i18n="model.text6">モデル内の名前を確認する</summary><p data-i18n="model.text7">この教材では、<code>FACT_</code> はファクトデータセット、<code>DIM_</code> は属性データセット、<code>TABLE_</code> は物理テーブルを表します。フィールドとメジャーは <code>lower_snake_case</code> で命名します。</p><p data-i18n="model.text8">再利用する計算はモデルに、レポートのグループ化とフィルターはクエリに置きます。<a href="explanation--core-concepts.ja.html">DML・DMX・Model Query</a> を参照してください。</p></details>
+				<p data-i18n="model.text4">DML は YAML でモデルを定義します。<code>FACT_SALES</code> はデータセット名、<code>TABLE_SALES</code> は物理的な元テーブルです。指標は再利用できる業務計算に名前をつけます。</p>
+				<p data-i18n="model.text5">アトミック指標は1つのデータセットに結び付き、その行または列の式を集計します。他の指標は参照しません。ここでは <code>sales</code> が金額を合計し、<code>cnt</code> が行数を数えます。</p>
+				<details><summary data-i18n="model.text6">モデル内の名前を確認する</summary><p data-i18n="model.text7">この教材では、<code>FACT_</code> はファクトデータセット、<code>DIM_</code> は属性データセット、<code>TABLE_</code> は物理テーブルを表します。フィールドと指標は <code>lower_snake_case</code> で命名します。</p><p data-i18n="model.text8">再利用する計算はモデルに、レポートのグループ化とフィルターはクエリに置きます。<a href="explanation--core-concepts.ja.html">DML・DMX・Model Query</a> を参照してください。</p></details>
 			</div>
 			<div><p class="code-label" data-i18n="model.text9">model.dml · 再利用するモデル</p><pre><code>FACT_SALES:
   type: dataset
@@ -182,21 +182,21 @@
 			<div>
 				<span class="chapter-no" data-i18n="expressions.text1">03 / DMX</span><h2 id="expressions-title" data-i18n="expressions.text2">すでにある定義を<br>計算に生かそう。</h2>
 				<p data-i18n="expressions.text3">旅人は 1 件あたりの平均売上を知りたくなりました。モデルには、すでに合計と件数があります。</p>
-				<p data-i18n="expressions.text4">DMX は数式内の式の構文です。<code>{sales}</code> の波括弧はモデルのメジャー定義を参照し、その値はこの参照のグループ化とフィルターで計算されます。</p>
-				<p data-i18n="expressions.text5"><code>average_sale</code> は他のメジャーを再利用する複合メジャーです。分母がゼロの場合、<code>DIVIDE</code> は値がないことを示す NULL を返します。</p>
+				<p data-i18n="expressions.text4">DMX は数式内の式の構文です。<code>{sales}</code> の波括弧はモデルの指標定義を参照し、その値はこの参照のグループ化とフィルターで計算されます。</p>
+				<p data-i18n="expressions.text5"><code>average_sale</code> は他の指標を再利用する複合指標です。分母がゼロの場合、<code>DIVIDE</code> は値がないことを示す NULL を返します。</p>
 				<p class="small" data-i18n="expressions.text6">North は 30 ÷ 2 = 15、全体は 100 ÷ 4 = 25 です。この例は両地域とも2件なので、地域別平均の単純平均も偶然一致します。件数が異なる場合は合計額を合計件数で割り直します。</p>
 			</div>
 			<div>
 				<div class="formula"><div class="caption-label" data-i18n="expressions.text7">DMX で書いた式</div><code>DIVIDE({sales}, {cnt})</code></div>
 				<div class="formula-parts"><p data-i18n="expressions.text8"><strong>sales</strong>金額を合計します。</p><p data-i18n="expressions.text9"><strong>cnt</strong>元データの行数を数えます。</p></div>
-				<details><summary data-i18n="expressions.text10">メジャーの完全な定義を見る</summary><pre><code>average_sale:
+				<details><summary data-i18n="expressions.text10">指標の完全な定義を見る</summary><pre><code>average_sale:
   type: measure
-  formula: 'DIVIDE({sales}, {cnt})'</code></pre><p class="small" data-i18n="expressions.text11">この複合メジャーでは <code>dataset:</code> を省略しています。依存する原子メジャーによって元データセットが決まります。DMX はクエリの式にも使われます。</p></details>
+  formula: 'DIVIDE({sales}, {cnt})'</code></pre><p class="small" data-i18n="expressions.text11">この複合指標では <code>dataset:</code> を省略しています。依存するアトミック指標によって元データセットが決まります。DMX はクエリの式にも使われます。</p></details>
 			</div>
 		</section>
 		<section class="chapter full" id="grouping" aria-labelledby="grouping-title">
-			<span class="chapter-no" data-i18n="grouping.text1">04 / Model Query</span><h2 id="grouping-title" data-i18n="grouping.text2">同じメジャーを、<br>別の視点から。</h2>
-			<div class="explorer-intro"><p class="story" data-i18n="grouping.text3">旅人は望遠鏡を地域に向けました。</p><p data-i18n="grouping.text4">クエリ次元はレポートのグループ化で、結果の1行が何を表すかを決めます。<code>AGG(sales)</code> は名前付きメジャーを要求し、<code>SUM({amount})</code> はモデルに置きます。モデル定義は変わりません。</p><p class="small" data-i18n="grouping.text5">ピボットテーブルなら、<code>GROUP BY region</code> は region を「行」に置く操作に似ています。<code>AGG</code> は Model Query 独自の関数で、標準 SQL の関数ではありません。</p></div>
+			<span class="chapter-no" data-i18n="grouping.text1">04 / Model Query</span><h2 id="grouping-title" data-i18n="grouping.text2">同じ指標を、<br>別の視点から。</h2>
+			<div class="explorer-intro"><p class="story" data-i18n="grouping.text3">旅人は望遠鏡を地域に向けました。</p><p data-i18n="grouping.text4">クエリ次元はレポートのグループ化で、結果の1行が何を表すかを決めます。<code>AGG(sales)</code> は名前付き指標を要求し、<code>SUM({amount})</code> はモデルに置きます。モデル定義は変わりません。</p><p class="small" data-i18n="grouping.text5">ピボットテーブルなら、<code>GROUP BY region</code> は region を「行」に置く操作に似ています。<code>AGG</code> は Model Query 独自の関数で、標準 SQL の関数ではありません。</p></div>
 			<fieldset id="grouping-controls"><legend data-i18n="grouping.text6">レポートのグループ化を選ぶ</legend><div class="choices">
 				<label class="choice"><input type="radio" name="grouping" value="all"><span data-i18n="grouping.label1">全売上</span></label>
 				<label class="choice"><input type="radio" name="grouping" value="region" checked=""><span data-i18n="grouping.label2">地域別</span></label>
@@ -206,65 +206,65 @@
 			<div class="explorer-grid">
 				<div><p class="code-label" data-i18n="grouping.text8">query.sql · Model Query</p><pre id="query-code"><code>SELECT region, AGG(sales), AGG(average_sale)
 FROM MODEL
-GROUP BY region</code></pre><p class="small" style="margin-top:16px" data-i18n="grouping.text9">FROM MODEL は、上のデータセットと 3 つのメジャーを含む model.dml を選びます。</p></div>
+GROUP BY region</code></pre><p class="small" style="margin-top:16px" data-i18n="grouping.text9">FROM MODEL は、上のデータセットと 3 つの指標を含む model.dml を選びます。</p></div>
 				<div class="paper-panel result-panel"><div class="result-title"><p class="caption-label" data-i18n="grouping.text10">結果の例</p><p class="result-count" id="result-count" role="status">4 source rows → 2 result rows</p></div>
 					<table id="results"><thead><tr><th scope="col">region</th><th scope="col">sales</th><th scope="col">average_sale</th></tr></thead><tbody><tr><td>North</td><td>30</td><td>15</td></tr><tr><td>South</td><td>70</td><td>35</td></tr></tbody></table>
 				</div>
 			</div>
 			<div class="grain-note"><p id="grain-note">Each result row represents one region. The source dataset still has dimension: [id].</p><p class="small" id="average-note" role="status">North: 30 ÷ 2 = 15. South: 70 ÷ 2 = 35. The formula is evaluated for each result group.</p></div>
-			<p class="small" id="compiler-note" style="margin-top:14px">The regional query for this four-row model passes strict compilation on the checked dmlc build.</p>
+			<p class="small" id="compiler-note" style="margin-top:14px">Compile this regional query locally and inspect its diagnostics. The browser result is illustrative; validate keys and compare values on your own data.</p>
 			<p class="small" style="margin-top:14px" data-i18n="grouping.text11">ブラウザー内で 4 行の例を計算します。このデモでは DML のコンパイル、SQL の実行、データベースの読み取りは行いません。</p>
 			<noscript><p>JavaScript is disabled. The regional example remains visible. For all sales together, sales = 100 and average_sale = 25. By sale, sales and average_sale both equal that row's amount.</p></noscript>
 		</section>
 		<section class="chapter full" id="compiler" aria-labelledby="compiler-title">
-			<span class="chapter-no" data-i18n="compiler.text1">05 / dmlc</span><h2 id="compiler-title" data-i18n="compiler.text2">コンパイラーは SQL を生成し、<br>データベースは行を返す。</h2>
+			<span class="chapter-no" data-i18n="compiler.text1">05 / dmlc</span><h2 id="compiler-title" data-i18n="compiler.text2">コンパイラは SQL を生成し、<br>データベースは行を返す。</h2>
 			<div class="flow" role="list" aria-label="コンパイルと実行" data-i18n-aria-label="compiler.a11y1">
 				<div class="flow-item" role="listitem" data-i18n="compiler.text3"><strong>モデル + クエリ</strong>定義とレポートの設定</div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-item" role="listitem" data-i18n="compiler.text4"><strong>dmlc</strong>SQL にコンパイル</div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-item" role="listitem" data-i18n="compiler.text5"><strong>データベース</strong>生成した SQL を実行</div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-item" role="listitem" data-i18n="compiler.text6"><strong>結果の行</strong>答えを読み取る</div>
 			</div>
-			<div class="verification"><p data-i18n="compiler.text7">コンパイルで確認用の SQL が生成されます。自分のデータでレポートを確かめるには、次の順に進めます。</p><ol><li><span data-i18n="compiler.step1">コンパイルし、診断と生成された SQL を確認する。</span></li><li><span data-i18n="compiler.step2">接続先で <code>--validate</code> を実行し、参照先データセットのキーと、EXPLAIN による SQL の検査を行う。</span></li><li><span data-i18n="compiler.step3">レポートを実行し、行と値を独立した結果と比較する。</span></li></ol><p class="small" data-i18n="compiler.text8">ブラウザーは計算例を表示します。実データの検証と結果比較にはデータベースが必要です。</p></div>
+			<div class="verification"><p data-i18n="compiler.text7">コンパイルで確認用の SQL が生成されます。自分のデータでレポートを確かめるには、次の順に進めます。</p><ol><li><span data-i18n="compiler.step1">コンパイルし、診断と生成された SQL を確認する。</span></li><li><span data-i18n="compiler.step2">接続先で <code>--validate</code> を実行し、参照先データセットのキーと、データベースがクエリを受け付けるかを確認する。</span></li><li><span data-i18n="compiler.step3">レポートを実行し、行と値を独立した結果と比較する。</span></li></ol><p class="small" data-i18n="compiler.text8">ブラウザーは計算例を表示します。実データの検証と結果比較にはデータベースが必要です。</p></div>
 			<div class="next-links"><a href="tutorials--first-query.ja.html" data-i18n="compiler.text9">最初のクエリをコンパイル</a><a href="explanation--core-concepts.ja.html" data-i18n="compiler.text10">基本概念を読む</a><a href="explanation--visual-introduction.ja.html" data-i18n="compiler.text11">テキスト版を読む</a></div>
 		</section>
 		<section class="chapter full" id="filters" aria-labelledby="filters-title">
-			<span class="chapter-no" data-i18n="filters.text1">06 / レポートとメジャーのフィルター</span><h2 id="filters-title" data-i18n="filters.text2">どの売上で、<br>どの問いに答えよう。</h2>
+			<span class="chapter-no" data-i18n="filters.text1">06 / レポートと指標のフィルター</span><h2 id="filters-title" data-i18n="filters.text2">どの売上で、<br>どの問いに答えよう。</h2>
 			<div class="lesson-start"><p class="story" data-i18n="filters.text3">旅人は領収書の中に返品を見つけました。</p><p data-i18n="filters.text4">4 件の売上に 2 月・顧客・ステータスを加えました。比較用に 1 月の 4 件も追加します。<strong>North</strong> を選ぶと、売上は 30、完了済み売上は 10 になります。</p></div>
 			<details><summary data-i18n="filters.text5">全 8 件の売上を見る</summary><div class="lesson-table" id="extended-source"></div></details>
 			<details><summary data-i18n="filters.text6">第 6〜12 章の完全なモデルを見る</summary><pre class="model-preview"><code id="full-model"></code></pre></details>
-			<p class="code-label" style="margin-top:24px" data-i18n="filters.text7">model.dml · 再利用するメジャー</p><pre><code>completed_sales:
+			<p class="code-label" style="margin-top:24px" data-i18n="filters.text7">model.dml · 再利用する指標</p><pre><code>completed_sales:
   type: measure
-  formula: '{sales: {+f: {status: completed}}}'</code></pre><p class="notation-note" data-i18n="filters.notation"><strong>修飾子（modifier）</strong>は、この参照をどう計算するかを指定します。<code>{sales: ...}</code> のコロンの前はメジャー、後は修飾設定です。ここでは <code>+f</code> で完了状態のフィルターを加え、sales の定義は変えません。</p>
+  formula: '{sales: {+f: {status: completed}}}'</code></pre><p class="notation-note" data-i18n="filters.notation"><strong>修飾子（modifier）</strong>は、この参照をどう計算するかを指定します。<code>{sales: ...}</code> のコロンの前は指標、後は修飾設定です。ここでは <code>+f</code> で完了状態のフィルターを加え、sales の定義は変えません。</p>
 			<p class="small notation-note" data-i18n="filters.memory"><code>f</code> = filter（フィルター）、<code>+</code> = 追加。「sales を計算し、今回は完了状態で絞る」と読みます。</p>
 			<details class="syntax-note"><summary data-i18n="syntax.summary">修飾設定の2つの書き方</summary><p data-i18n="syntax.named"><code>{sales: pp}</code> は名前付き修飾子です。「sales の前期値」と読みます。第9章で使います。</p><p data-i18n="syntax.configured"><code>{sales: {+f: {status: completed}}}</code> は値付き設定です。status = completed の条件を加えます。コロンの後の波括弧に修飾設定を入れます。</p><p class="small" data-i18n="syntax.reference">他の形式は<a href="reference--modifiers.ja.html">修飾子の規則と例</a>を参照してください。</p></details>
 			<div class="lab-controls"><label class="control"><span data-i18n="filters.label1">レポートの地域</span><select id="filter-region" aria-label="レポートの地域" data-i18n-aria-label="filters.a11y1"><option value="all" data-i18n="filters.text8">全地域</option><option>North</option><option>South</option></select></label></div>
 			<div class="explorer-grid"><pre><code id="filter-query"></code></pre><div class="paper-panel lesson-table" id="filter-result" aria-label="フィルター後の売上結果" data-i18n-aria-label="filters.a11y2"></div></div>
 			<p class="context-note" id="filter-note" role="status">Report WHERE selects the report's rows. +f restricts the inputs to completed_sales. The other measure still includes returned sales.</p>
-			<div class="compiler-observation" data-probe="filters"></div>
+
 		</section>
 		<section class="chapter full" id="shares" aria-labelledby="shares-title">
 			<span class="chapter-no" data-i18n="shares.text1">07 / 分母を明確に</span><h2 id="shares-title" data-i18n="shares.text2">30 は、何に対する割合？</h2>
 			<p class="story" data-i18n="shares.text3">割合には、部分と全体の両方が必要です。</p><p class="notation-note" data-i18n="shares.memory"><code>d</code> = dimension（次元）、<code>f</code> = filter（フィルター）。<code>-d</code> はグループ化を除き、<code>-df</code> は関連フィルターも除きます。どちらもこの参照だけに適用します。</p><p class="lesson-start" data-i18n="shares.text4">ここで <strong>North</strong> を選び、<code>-d</code> から <code>-df</code> に切り替えます。分母は30から100へ、割合は100%から30%へ変わります。</p>
 			<div class="lab-controls"><label class="control"><span data-i18n="shares.label1">レポートの地域</span><select id="share-region" aria-label="割合レポートの地域" data-i18n-aria-label="shares.a11y1"><option>North</option><option>South</option><option value="all" data-i18n="shares.text5">全地域</option></select></label><label class="control"><span data-i18n="shares.label2">分母の修飾子</span><select id="share-mode" aria-label="分母の修飾子" data-i18n-aria-label="shares.a11y2"><option value="keep" data-i18n="shares.text6">-d: region · フィルターを保持</option><option value="remove" data-i18n="shares.text7">-df: region · フィルターも解除</option></select></label></div>
-			<p class="code-label" data-i18n="common.modelCodeLabel">model.dml · メジャー定義</p><pre><code id="share-formula"></code></pre><div class="stage-board"><div class="paper-panel"><h3 data-i18n="shares.text8">分母</h3><p id="share-denominator" role="status" data-i18n="shares.text9"><span id="share-context"></span><span>どちらのコンテキストも 2 月のままです。</span></p></div><div class="paper-panel lesson-table" id="share-result"></div></div>
+			<p class="code-label" data-i18n="common.modelCodeLabel">model.dml · 指標定義</p><pre><code id="share-formula"></code></pre><div class="stage-board"><div class="paper-panel"><h3 data-i18n="shares.text8">分母</h3><p id="share-denominator" role="status" data-i18n="shares.text9"><span id="share-context"></span><span>どちらのコンテキストも 2 月のままです。</span></p></div><div class="paper-panel lesson-table" id="share-result"></div></div>
 			<details><summary data-i18n="shares.text10">Model Query を見る</summary><pre><code id="share-query"></code></pre></details>
-			<p class="small" data-i18n="shares.text11">変わるのは分母の評価だけです。2月のフィルター、ソースキー、レポートの GROUP BY は変わりません。関連する地域フィルターがなければ、この例の分母は両者で同じです。比率は小数で返り、ここでは百分率で表示します。</p><div class="compiler-observation" data-probe="shares"></div>
+			<p class="small" data-i18n="shares.text11">変わるのは分母の評価だけです。2月のフィルター、ソースキー、レポートの GROUP BY は変わりません。関連する地域フィルターがなければ、この例の分母は両者で同じです。比率は小数で返り、ここでは百分率で表示します。</p>
 		</section>
 		<section class="chapter full" id="grain" aria-labelledby="grain-title">
 			<span class="chapter-no" data-i18n="grain.text1">08 / 中間の粒度で計算</span><h2 id="grain-title" data-i18n="grain.text2">顧客ごとに売上を合計し、<br>その平均を取る。</h2>
 			<p class="lesson-start" data-i18n="grain.text3">South の 2 月の 2 件は、どちらも顧客 C の売上です。明細平均は 35、顧客の合計は 70。<strong>SUM</strong>、<strong>MAX</strong> を試すと North は 30、20 に変わり、South は 70 のままです。回答前に <strong>AVG</strong> に戻しましょう。</p>
 			<div class="lab-controls"><label class="control"><span data-i18n="grain.label1">外側の集計</span><select id="grain-operation" aria-label="外側の集計" data-i18n-aria-label="grain.a11y1"><option value="AVG" data-i18n="grain.text4">AVG · 顧客あたりの平均売上</option><option value="SUM" data-i18n="grain.text5">SUM · 顧客売上の合計</option><option value="MAX" data-i18n="grain.text6">MAX · 最大の顧客売上</option></select></label></div>
-			<p class="code-label" data-i18n="common.modelCodeLabel">model.dml · メジャー定義</p><pre><code id="grain-formula"></code></pre><div class="stage-board"><div class="paper-panel"><p class="stage-number" data-i18n="grain.text7">段階 1 · region + customer</p><div class="lesson-table" id="grain-detail"></div></div><div class="paper-panel"><p class="stage-number" data-i18n="grain.text8">段階 2 · region</p><div class="lesson-table" id="grain-result"></div></div></div>
-			<p class="context-note" data-i18n="grain.text9"><code>d</code> = dimension（次元）。<code>+d: customer</code> はこの参照の評価次元に customer を追加します。外側の AVG・SUM・MAX で顧客別合計をクエリ次元に戻します。ソースキーと GROUP BY は変わりません。</p><details><summary data-i18n="grain.text10">Model Query を見る</summary><pre><code id="grain-query"></code></pre><p data-i18n="grain.text11">この平均の対象は、選択した期間に売上がある顧客だけです。<a href="explanation--dimensions.ja.html">元・クエリ・評価のディメンション</a>を比較しましょう。それぞれ元の行の識別、結果のグループ化、中間計算を担います。</p></details><div class="compiler-observation" data-probe="grain_avg"></div>
+			<p class="code-label" data-i18n="common.modelCodeLabel">model.dml · 指標定義</p><pre><code id="grain-formula"></code></pre><div class="stage-board"><div class="paper-panel"><p class="stage-number" data-i18n="grain.text7">段階 1 · region + customer</p><div class="lesson-table" id="grain-detail"></div></div><div class="paper-panel"><p class="stage-number" data-i18n="grain.text8">段階 2 · region</p><div class="lesson-table" id="grain-result"></div></div></div>
+			<p class="context-note" data-i18n="grain.text9"><code>d</code> = dimension（次元）。<code>+d: customer</code> はこの参照の評価次元に customer を追加します。外側の AVG・SUM・MAX で顧客別合計をクエリ次元に戻します。ソースキーと GROUP BY は変わりません。</p><details><summary data-i18n="grain.text10">Model Query を見る</summary><pre><code id="grain-query"></code></pre><p data-i18n="grain.text11">この平均の対象は、選択した期間に売上がある顧客だけです。<a href="explanation--dimensions.ja.html">元・クエリ・評価のディメンション</a>を比較しましょう。それぞれ元の行の識別、結果のグループ化、中間計算を担います。</p></details>
 		</section>
 		<section class="chapter full" id="time" aria-labelledby="time-title">
 			<span class="chapter-no" data-i18n="time.text1">09 / 期間を比べる</span><h2 id="time-title" data-i18n="time.text2">ひと月前を振り返ろう。</h2>
 			<p class="story" data-i18n="time.text3">旅人は 1 月のページを、2 月の隣に置きました。</p>
-			<div class="time-definitions"><p class="code-label" data-i18n="time.text5">model.dml · 比較メジャー</p><div class="explorer-grid"><pre><code>previous_sales:
+			<div class="time-definitions"><p class="code-label" data-i18n="time.text5">model.dml · 比較指標</p><div class="explorer-grid"><pre><code>previous_sales:
   type: measure
   formula: '{sales: pp}'</code></pre><pre><code>sales_change:
   type: measure
-  formula: '{sales: pop}'</code></pre></div><p class="small" data-i18n="time.text6"><code>{sales: pp}</code> の sales はメジャー、<code>pp</code> は前期値を求める修飾子です。この例は月単位なので前月になります。<code>pop</code> は当期 ÷ 前期 − 1 の小数比率を返します。<a href="explanation--core-concepts.ja.html#3-time-context-and-dim_dt">時間コンテキスト</a>も参照してください。</p></div>
+  formula: '{sales: pop}'</code></pre></div><p class="small" data-i18n="time.text6"><code>{sales: pp}</code> の sales は指標、<code>pp</code> は前期値を求める修飾子です。この例は月単位なので前月になります。<code>pop</code> は当期 ÷ 前期 − 1 の小数比率を返します。<a href="explanation--core-concepts.ja.html#3-time-context-and-dim_dt">時間コンテキスト</a>も参照してください。</p></div>
 			<p class="lesson-start" data-i18n="time.text4"><strong>2 月</strong>の North の売上は 30、前期売上は 20。増加率は 30 ÷ 20 − 1 = 50% です。<strong>1 月</strong>に切り替えると、12 月の履歴がないため比較値は NULL になります。回答前に<strong>2 月</strong>へ戻しましょう。</p>
 			<div class="lab-controls"><label class="control"><span data-i18n="time.label1">対象月</span><select id="time-month" aria-label="対象月" data-i18n-aria-label="time.a11y1"><option value="2025-02-01" data-i18n="time.text7">2025 年 2 月</option><option value="2025-01-01" data-i18n="time.text8">2025 年 1 月</option></select></label></div>
-			<div class="explorer-grid"><div><p class="code-label" data-i18n="common.queryCodeLabel">query.sql · レポートの問い</p><pre><code id="time-query"></code></pre></div><div class="paper-panel lesson-table" id="time-result"></div></div><p class="context-note" data-i18n="time.text9">クエリのフィルターは対象月のままにします。前月の値と成長率はモデル内のメジャーが計算します。</p><div class="compiler-observation" data-probe="time"></div>
+			<div class="explorer-grid"><div><p class="code-label" data-i18n="common.queryCodeLabel">query.sql · レポートの問い</p><pre><code id="time-query"></code></pre></div><div class="paper-panel lesson-table" id="time-result"></div></div><p class="context-note" data-i18n="time.text9">クエリのフィルターは対象月のままにします。前月の値と成長率はモデル内の指標が計算します。</p>
 		</section>
 		<section class="chapter full" id="lookups" aria-labelledby="lookups-title">
 			<span class="chapter-no" data-i18n="lookups.text1">10 / 属性を関連づける</span><h2 id="lookups-title" data-i18n="lookups.text2">参照先には、<br>一意な一致が必要。</h2>
@@ -281,16 +281,16 @@ GROUP BY region</code></pre><p class="small" style="margin-top:16px" data-i18n="
 manager: 'pk(region).{DIM_REGION}.manager'</code></pre>
 			<div class="lab-controls"><label class="answer-option"><input type="checkbox" id="duplicate-key"><span data-i18n="lookups.label1">無効な 2 件目の North を一覧に追加</span></label></div><div class="stage-board"><div class="paper-panel"><h3 data-i18n="lookups.text4">地域一覧</h3><div class="lesson-table" id="lookup-directory"></div></div><div class="paper-panel"><h3 data-i18n="lookups.text5">参照後の 2 月の行</h3><div class="lesson-table" id="lookup-rows"></div></div></div><p class="context-note" id="lookup-note" role="status"></p>
 			<p class="small" data-i18n="lookups.text6">この切り替えは意図的に宣言したキーに違反します。通常のコンパイルでは元データを読みません。接続先で <code>dmlc --validate</code> を実行すると、参照先データセットの完全な次元を検証し、一意でなければ <code>VALIDATION_ERROR</code> を報告します。</p>
-			<details><summary data-i18n="lookups.text7">dmlc で重複キーを検出</summary><p data-i18n="lookups.text8">データベースで試すときは、ダウンロードした <code>model.dml</code> と同じ場所に <code>lookup.sql</code> を保存します。manager を選ぶことで DIM_REGION データセットが参照されます。</p><pre><code>SELECT manager, AGG(sales)
+			<details><summary data-i18n="lookups.text7">dmlc で重複キーを検出</summary><p data-i18n="lookups.text8">データベースで試すときは、ダウンロードした <code>model.dml</code> と同じ場所に <code>lookup.sql</code> を保存します。manager を選ぶことで DIM_REGION データセットが参照されます。</p><pre><code id="lookup-query">SELECT 地域担当者, AGG(売上高)
 FROM MODEL
 WHERE dt_month = '2025-02-01'
-GROUP BY manager</code></pre><p data-i18n="lookups.text9">サンプルテーブルがある接続先で検証します。<code>default</code> をその接続 ID に置き換えてください。</p><pre><code>dmlc.exe --validate lookup.sql --model=model.dml --connection=default --json</code></pre><p data-i18n="lookups.text10">接続先の TABLE_REGION に North が 2 件あれば、DIM_REGION に対する <code>VALIDATION_ERROR</code> が想定されます。次元の宣言か元データを修正し、再検証してください。</p><p class="small" data-i18n="lookups.text11">検証では実際のキーを調べ、EXPLAIN で主クエリを検査します。レポート結果の行は取得しません。この切り替えはページ内の架空データだけを変更し、データベースは変えません。</p></details>
-			<div class="compiler-observation" data-probe="lookup"></div>
+GROUP BY 地域担当者</code></pre><p data-i18n="lookups.text9">サンプルテーブルがある接続先で検証します。<code>default</code> をその接続 ID に置き換えてください。</p><pre><code>dmlc.exe --validate lookup.sql --model=model.dml --connection=default --json</code></pre><p data-i18n="lookups.text10">接続先の TABLE_REGION に North が 2 件あれば、DIM_REGION に対する <code>VALIDATION_ERROR</code> が想定されます。次元の宣言か元データを修正し、再検証してください。</p><p class="small" data-i18n="lookups.text11">検証では実際のキーと、データベースが主クエリを受け付けるかを確認します。レポート結果の行は取得しません。この切り替えはページ内の架空データだけを変更し、データベースは変えません。</p></details>
+
 		</section>
 		<section class="chapter full" id="missing" aria-labelledby="missing-title">
 			<span class="chapter-no" data-i18n="missing.text1">11 / 欠損の意味を考える</span><h2 id="missing-title" data-i18n="missing.text2">空白のページは、<br>ゼロとは限らない。</h2>
 			<p class="lesson-start" data-i18n="missing.text3"><strong>定数 0 で補う</strong>を選びましょう。1 月の地域 2 行はそのままで、前期売上が NULL から 0 に変わります。ここで NULL は前期の値がないことを示します。補完しても 12 月の売上がゼロだった証拠にはなりません。</p><div class="lab-controls"><label class="control"><span data-i18n="missing.label1">前期値の欠損</span><select id="missing-mode" aria-label="前期値の欠損" data-i18n-aria-label="missing.a11y1"><option value="null" data-i18n="missing.text4">NULL を保持</option><option value="zero" data-i18n="missing.text5">定数 0 で補う</option></select></label></div>
-			<div class="explorer-grid"><div><p class="code-label" data-i18n="common.modelCodeLabel">model.dml · メジャー定義</p><pre><code id="missing-formula"></code></pre></div><div class="paper-panel lesson-table" id="missing-result"></div></div><p class="context-note" data-i18n="missing.text6">最も外側の <code>ISNULL(..., 0)</code> は、このメジャーを使う場所で定数の代替値を返します。新しい月や顧客を作るものではありません。</p><div class="compiler-observation" data-probe="missing"></div>
+			<div class="explorer-grid"><div><p class="code-label" data-i18n="common.modelCodeLabel">model.dml · 指標定義</p><pre><code id="missing-formula"></code></pre></div><div class="paper-panel lesson-table" id="missing-result"></div></div><p class="context-note" data-i18n="missing.text6">最も外側の <code>ISNULL(..., 0)</code> は、この指標を使う場所で定数の代替値を返します。新しい月や顧客を作るものではありません。</p>
 		</section>
 		<section class="chapter full" id="capstone" aria-labelledby="capstone-title">
 			<span class="chapter-no" data-i18n="capstone.text1">12 / レポートを作る</span><h2 id="capstone-title" data-i18n="capstone.text2">ノートと問いを、<br>ひとつにつなげよう。</h2>
@@ -298,31 +298,30 @@ GROUP BY manager</code></pre><p data-i18n="lookups.text9">サンプルテーブ�
 			<fieldset><legend id="capstone-question" data-i18n="capstone.text3">やってみよう · North と South の 2025 年 2 月のレポートを作りましょう。</legend>
 			<p class="lesson-start" data-i18n="capstone.text4">地域ごとに 1 行で、sales（売上合計）、completed_sales（完了済み売上）、previous_sales（前月売上）、average_customer_sales（顧客別売上合計の平均）、all_region_share（全地域の売上に占める割合）を表示します。下で設定し、「答え合わせ」を押してください。sales_change は任意です。</p>
 			<div class="lab-controls"><label class="control"><span data-i18n="capstone.label1">レポートの月</span><select id="final-month" aria-label="レポートの月" data-i18n-aria-label="capstone.a11y1"><option value="2025-02-01" data-i18n="capstone.text5">2025 年 2 月</option><option value="2025-01-01" data-i18n="capstone.text6">2025 年 1 月</option></select></label><label class="control"><span data-i18n="capstone.label2">レポートのグループ化</span><select id="final-group" aria-label="レポートのグループ化" data-i18n-aria-label="capstone.a11y2"><option value="region" data-i18n="capstone.text7">地域別</option><option value="all" data-i18n="capstone.text8">全売上をまとめる</option></select></label><label class="control"><span data-i18n="capstone.label3">レポートの地域フィルター</span><select id="final-region" aria-label="レポートの地域フィルター" data-i18n-aria-label="capstone.a11y3"><option value="all" data-i18n="capstone.text9">全地域</option><option>North</option><option>South</option></select></label></div>
-			<fieldset><legend data-i18n="capstone.text10">含めるメジャー</legend><div class="metric-options" id="final-measures"><label><input type="checkbox" value="sales" checked="" disabled=""><span data-i18n="capstone.label4">sales · 必須</span></label><label><input type="checkbox" value="completed_sales">completed_sales</label><label><input type="checkbox" value="previous_sales">previous_sales</label><label><input type="checkbox" value="average_customer_sales">average_customer_sales</label><label><input type="checkbox" value="all_region_share">all_region_share</label><label><input type="checkbox" value="sales_change"><span data-i18n="capstone.label5">sales_change · 任意</span></label></div></fieldset>
+			<fieldset><legend data-i18n="capstone.text10">含める指標</legend><div class="metric-options" id="final-measures"><label><input type="checkbox" value="sales" checked="" disabled=""><span data-i18n="capstone.label4">sales · 必須</span></label><label><input type="checkbox" value="completed_sales">completed_sales</label><label><input type="checkbox" value="previous_sales">previous_sales</label><label><input type="checkbox" value="average_customer_sales">average_customer_sales</label><label><input type="checkbox" value="all_region_share">all_region_share</label><label><input type="checkbox" value="sales_change"><span data-i18n="capstone.label5">sales_change · 任意</span></label></div></fieldset>
 			</fieldset>
 			<p class="answer-submit-note" data-i18n="capstone.submitHelp">設定を選んだら、「答え合わせ」を押して回答を確認しましょう。</p><div class="actions"><button type="submit" id="check-final">Submit answer</button><button type="button" class="secondary" id="final-hint">Show explanation</button></div>
-			<div id="final-feedback" class="feedback" role="status" aria-atomic="true"></div><div id="course-finish" class="course-complete" hidden=""><h3>Your regional report is ready.</h3><p data-i18n="capstone.text11">North：売上 30、完了済み 10、前月 20、顧客平均 15、割合 30%。South：売上 70、完了済み 70、前月 50、顧客平均 70、割合 70%。</p><p data-i18n="capstone.text12">ブラウザー外で実行するには START-HERE.txt を開きます。空の練習用データベースにサンプルテーブルを作り、モデルを lint し、クエリを厳密にコンパイルして SQL を確認します。指摘事項を記録してから、実データの検証と結果比較に進みましょう。</p></div>
+			<div id="final-feedback" class="feedback" role="status" aria-atomic="true"></div><div id="course-finish" class="course-complete" hidden=""><h3>Your regional report is ready.</h3><p data-i18n="capstone.text11">North：売上 30、完了済み 10、前月 20、顧客平均 15、割合 30%。South：売上 70、完了済み 70、前月 50、顧客平均 70、割合 70%。</p><p data-i18n="capstone.text12">ブラウザー外で実行するには START-HERE.txt を開きます。新しい空の練習用データベースを使用し、dmlc で接続をプロビジョニングしてからサンプルソーステーブルを作ります。クエリを厳密にコンパイルして SQL を確認します。指摘事項を記録してから、実データの検証と結果比較に進みましょう。</p></div>
 			</form>
 			<div class="explorer-grid final-preview">
-				<div><h3 class="preview-title" id="final-model-title" data-i18n="capstone.notebookTitle">モデルのノート · model.dml</h3><p class="small preview-note" data-i18n="capstone.notebookNote">選択したメジャーと参照するメジャーの抜粋です。選択に合わせて更新されます。</p><pre class="notebook-preview" tabindex="0" aria-labelledby="final-model-title"><code id="final-model-excerpt"></code></pre><details><summary data-i18n="capstone.notebookFull">モデルのノートをすべて表示</summary><pre class="model-preview" tabindex="0" aria-labelledby="final-model-title"><code id="final-full-model"></code></pre><a href="model.ja.dml" download="model.dml" download="" data-i18n="capstone.notebookDownload">model.dml をダウンロード</a></details></div>
+				<div><h3 class="preview-title" id="final-model-title" data-i18n="capstone.notebookTitle">モデルのノート · model.dml</h3><p class="small preview-note" data-i18n="capstone.notebookNote">選択した指標と参照する指標の抜粋です。選択に合わせて更新されます。</p><pre class="notebook-preview" tabindex="0" aria-labelledby="final-model-title"><code id="final-model-excerpt"></code></pre><details><summary data-i18n="capstone.notebookFull">モデルのノートをすべて表示</summary><pre class="model-preview" tabindex="0" aria-labelledby="final-model-title"><code id="final-full-model"></code></pre><a href="model.ja.dml" download="model.dml" download="" data-i18n="capstone.notebookDownload">model.dml をダウンロード</a></details></div>
 				<div><h3 class="preview-title" data-i18n="capstone.queryTitle">レポートの問い · query.sql</h3><p class="small preview-note" data-i18n="capstone.queryNote">クエリはこれらの定義を再利用します。グループ化とフィルターはレポートの設定で決まります。</p><pre><code id="final-query"></code></pre></div>
 			</div>
-			<div class="paper-panel lesson-table final-result"><h3 class="preview-title" data-i18n="capstone.resultTitle">結果の例</h3><div id="final-result"></div></div><p class="small" style="margin-top:18px" data-i18n="capstone.text13">プレビューはこのページの架空データだけを計算し、任意の DML を実行するものではありません。コンパイラーの記録があるのは付属の検証済みクエリだけです。他の組み合わせは別途コンパイルが必要です。データベースには接続しません。</p>
-			<div class="download-row"><button type="button" class="secondary" id="download-query">Download my query.sql</button><a class="download-link" href="lesson-files.ja.zip" download="" data-i18n="capstone.text14">確認済みプロジェクトをダウンロード</a></div>
-			<div class="compiler-observation" data-probe="capstone"></div><details><summary data-i18n="capstone.text15">ローカルのコンパイルコマンドを見る</summary><pre><code>dmlc.exe --lint model.dml --json
-dmlc.exe --compile --strict query.sql --model=model.dml --json --artifacts=gen</code></pre><p class="small" data-i18n="capstone.text16">コンパイルにデータベース接続は不要です。検証付きで実行するには default を練習用の接続 ID に置き換えます。キーの和集合は情報レベルの診断です。比較月にしか存在しない地域を含めるか確認してください。</p><pre><code>dmlc.exe --query query.sql --model=model.dml --connection=default --with-validation --json</code></pre></details>
-			<div class="next-links"><a href="tutorials--first-query.ja.html" data-i18n="capstone.text17">コンパイラーの実習へ</a><a href="reference--README.ja.html" data-i18n="capstone.text18">言語リファレンスを見る</a><a href="tutorials--interactive-journey.ja.html" data-i18n="capstone.text19">演習ガイドを読む</a><a href="maz-sqlserver.html" hreflang="zh-CN" data-i18n="capstone.mazExtension">SQL Server Maz：データ準備状態と runner の進捗（中国語）</a></div>
-			<details><summary data-i18n="capstone.text20">自分のレポートに応用する</summary><ol><li><span data-i18n="capstone.step1">元データと結果の 1 行が何を表すかを述べ、元データの完全なキーを確認する。</span></li><li><span data-i18n="capstone.step2">各メジャーの入力、フィルター、期間、中間粒度を明確にする。</span></li><li><span data-i18n="capstone.step3">比率では分母の範囲を明確にし、欠損を埋める前に業務上の意味を決める。</span></li><li><span data-i18n="capstone.step4">コンパイルして SQL を確認し、対象の接続先で検証したうえで、キー・重複行・NULL・全メジャーを独立した結果と比較する。</span></li></ol><p data-i18n="capstone.text21">まずは<a href="how-to--build-analysis.ja.html">業務の問いからモデルを作る</a>へ。新しい計算には<a href="how-to--design-measures.ja.html">再利用できるメジャーの設計</a>を参照してください。</p></details>
+			<div class="paper-panel lesson-table final-result"><h3 class="preview-title" data-i18n="capstone.resultTitle">結果の例</h3><div id="final-result"></div></div><p class="small" style="margin-top:18px" data-i18n="capstone.text13">プレビューはこのページの架空データだけを計算し、任意の DML を実行するものではありません。自分で作る組み合わせは事前にコンパイルしてください。このページはデータベースに接続しません。</p>
+			<div class="download-row"><button type="button" class="secondary" id="download-query">Download my query.sql</button><a class="download-link" href="lesson-files.ja.zip" download="" data-i18n="capstone.text14">プロジェクトをダウンロード</a></div>
+			<details><summary data-i18n="capstone.text15">ローカルのコンパイルコマンドを見る</summary><pre><code>dmlc.exe --compile --strict query.sql --model=model.dml --json --artifacts=gen</code></pre><p class="small" data-i18n="capstone.text16">コンパイルコマンドにデータベース接続は不要です。比較月にだけ存在する地域がないか、生成された SQL を確認してください。</p><p class="small" data-i18n="capstone.dbPractice">オプションのデータベース演習では、初期化コマンドを実行し、setup-mssql.sql を確認してデータベースで実行してから、クエリコマンドを実行します。default は書き込み可能な練習用接続の ID に置き換えてください。</p><pre><code>dmlc.exe --init --connection=default</code></pre><pre><code>dmlc.exe --query query.sql --model=model.dml --connection=default --with-validation --json</code></pre></details>
+			<div class="next-links"><a href="tutorials--first-query.ja.html" data-i18n="capstone.text17">コンパイラの実習へ</a><a href="reference--README.ja.html" data-i18n="capstone.text18">言語リファレンスを見る</a><a href="tutorials--interactive-journey.ja.html" data-i18n="capstone.text19">演習ガイドを読む</a><a href="maz-sqlserver.html" hreflang="zh-CN" data-i18n="capstone.mazExtension">SQL Server Maz：準備して結果を検証（中国語）</a></div>
+			<details><summary data-i18n="capstone.text20">自分のレポートに応用する</summary><ol><li><span data-i18n="capstone.step1">元データと結果の 1 行が何を表すかを述べ、元データの完全なキーを確認する。</span></li><li><span data-i18n="capstone.step2">各指標の入力、フィルター、期間、中間粒度を明確にする。</span></li><li><span data-i18n="capstone.step3">比率では分母の範囲を明確にし、欠損を埋める前に業務上の意味を決める。</span></li><li><span data-i18n="capstone.step4">コンパイルして SQL を確認し、対象の接続先で検証したうえで、キー・重複行・NULL・全指標を独立した結果と比較する。</span></li></ol><p data-i18n="capstone.text21">まずは<a href="how-to--build-analysis.ja.html">業務の問いからモデルを作る</a>へ。新しい計算には<a href="how-to--design-measures.ja.html">再利用できる指標の設計</a>を参照してください。</p></details>
 		<p class="context-note" data-i18n="capstone.reuse">モデルを定義し、指標を組み合わせ、文脈を変えて結果を確認しました。同じ考え方を<a href="reference--examples--composable-metrics.ja.html">累計利益率の前年同期比較</a>にも使えます。</p>
 </section>
-		<details class="symbol-guide" id="symbol-guide"><summary data-i18n="recall.summary">手元に置きたい記号 · 早見表</summary><p data-i18n="recall.intro">参照は「どのメジャーか」、次に「今回はどう計算するか」と読みます。記憶の手がかりであり、追加構文や算術演算ではありません。</p><div class="lesson-table"><table><thead><tr><th data-i18n="recall.symbol">記号</th><th data-i18n="recall.meaning">意味を振り返る</th></tr></thead><tbody><tr><th scope="row"><code>+f</code></th><td data-help-entry="+f"></td></tr><tr><th scope="row"><code>+d</code></th><td data-help-entry="+d"></td></tr><tr><th scope="row"><code>-d</code></th><td data-help-entry="-d"></td></tr><tr><th scope="row"><code>-df</code></th><td data-help-entry="-df"></td></tr><tr><th scope="row"><code>pp</code></th><td data-help-entry="pp"></td></tr><tr><th scope="row"><code>pop</code></th><td data-help-entry="pop"></td></tr><tr><th scope="row"><code>AGG</code></th><td data-help-entry="AGG"></td></tr><tr><th scope="row"><code>pk</code></th><td data-help-entry="pk"></td></tr><tr><th scope="row"><code>ISNULL</code></th><td data-help-entry="ISNULL"></td></tr></tbody></table></div><p data-i18n="recall.roles">ソース次元 <code>dimension: [id]</code> は元の行を識別。クエリ次元 <code>GROUP BY region</code> は結果をグループ化。<code>+d: customer</code> は評価次元を調整し、中間の顧客別合計を計算します。</p><p class="small" data-i18n="syntax.reference">他の形式は<a href="reference--modifiers.ja.html">修飾子の規則と例</a>を参照してください。</p></details>
-		<footer><p data-i18n="common.text7">DML で定義し、DMX で式を書き、Model Query で選択とグループ化を行います。</p><p data-i18n="common.text8"><a href="compiler-observations.json">コンパイラーの記録</a> · <a href="explanation--visual-introduction.ja.html">元のテキスト版</a> · オフライン対応</p></footer>
+		<details class="symbol-guide" id="symbol-guide"><summary data-i18n="recall.summary">手元に置きたい記号 · 早見表</summary><p data-i18n="recall.intro">参照は「どの指標か」、次に「今回はどう計算するか」と読みます。記憶の手がかりであり、追加構文や算術演算ではありません。</p><div class="lesson-table"><table><thead><tr><th data-i18n="recall.symbol">記号</th><th data-i18n="recall.meaning">意味を振り返る</th></tr></thead><tbody><tr><th scope="row"><code>+f</code></th><td data-help-entry="+f"></td></tr><tr><th scope="row"><code>+d</code></th><td data-help-entry="+d"></td></tr><tr><th scope="row"><code>-d</code></th><td data-help-entry="-d"></td></tr><tr><th scope="row"><code>-df</code></th><td data-help-entry="-df"></td></tr><tr><th scope="row"><code>pp</code></th><td data-help-entry="pp"></td></tr><tr><th scope="row"><code>pop</code></th><td data-help-entry="pop"></td></tr><tr><th scope="row"><code>AGG</code></th><td data-help-entry="AGG"></td></tr><tr><th scope="row"><code>pk</code></th><td data-help-entry="pk"></td></tr><tr><th scope="row"><code>ISNULL</code></th><td data-help-entry="ISNULL"></td></tr></tbody></table></div><p data-i18n="recall.roles">ソース次元 <code>dimension: [id]</code> は元の行を識別。クエリ次元 <code>GROUP BY region</code> は結果をグループ化。<code>+d: customer</code> は評価次元を調整し、中間の顧客別合計を計算します。</p><p class="small" data-i18n="syntax.reference">他の形式は<a href="reference--modifiers.ja.html">修飾子の規則と例</a>を参照してください。</p></details>
+		<footer><p data-i18n="common.text7">DML で定義し、DMX で式を書き、Model Query で選択とグループ化を行います。</p><p data-i18n="common.text8"><a href="explanation--visual-introduction.ja.html">元のテキスト版</a> · オフライン対応</p></footer>
 	<nav aria-label="Languages" class="language-links" style="display:flex;flex-wrap:wrap;gap:1em;margin:1.5em 0"><a lang="en" hreflang="en" href="journey.en.html">English</a><a lang="zh" hreflang="zh" href="journey.zh.html">中文</a><a lang="ja" hreflang="ja" href="journey.ja.html">日本語</a><a lang="de" hreflang="de" href="journey.de.html">Deutsch</a></nav></main>
-	<script src="locales--en.js?v=3a90905f49"></script>
-	<script src="locales--zh.js?v=5ac8d285eb"></script>
-	<script src="locales--ja.js?v=a49d565b30"></script>
-	<script src="locales--de.js?v=64f4f229eb"></script>
-	<script src="journey-samples.js?v=d3a05f8c16"></script><script src="course-i18n.js?v=01b5f8c7a5"></script>
+	<script src="locales--en.js?v=2b5e75ea32"></script>
+	<script src="locales--zh.js?v=d0f6583e0d"></script>
+	<script src="locales--ja.js?v=8bd12e6c8e"></script>
+	<script src="locales--de.js?v=58083e011a"></script>
+	<script src="journey-samples.js?v=df071cedc4"></script><script src="course-i18n.js?v=01b5f8c7a5"></script>
 	<script>
 		(() => {
 			const i18n = window.SmallJourneyI18n, t = i18n.t;
@@ -374,10 +373,9 @@ dmlc.exe --compile --strict query.sql --model=model.dml --json --artifacts=gen</
 		})();
 	</script>
 	<script src="course-data.js?v=fa1f4bdbb5"></script>
-	<script src="course-definitions.js?v=91c429158b"></script>
-	<script src="compiler-observations.js?v=1ccf083713"></script>
+	<script src="course-definitions.js?v=5f45205195"></script>
 	<script src="course-rewards.js?v=445824a005"></script>
-	<script src="course.js?v=b1d732cb03"></script>
+	<script src="course.js?v=78657132dd"></script>
 	<script src="course-navigation.js?v=5181d006d7"></script>
 
 

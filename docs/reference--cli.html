@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Command line reference · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="dmlc [options] [&lt;file&gt;] — with no mode flag the command runs a query from &lt;file&gt; or stdin (-q/--query is optional). Supply values as --option=VALUE; the defaults listed below apply when an option is omitted. dm"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--cli.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--cli.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Command line reference · DML"><meta property="og:description" content="dmlc [options] [&lt;file&gt;] — with no mode flag the command runs a query from &lt;file&gt; or stdin (-q/--query is optional). Supply values as --option=VALUE; the defaults listed below apply when an option is omitted. dm"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--cli.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--cli-de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--cli-ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--cli-zh.html">中文</a></header><main><h1 id="command-line-reference">Command line reference</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#modes-choose-one">Modes (choose one)</a></li><li><a href="#common-options">Common options</a></li><li><a href="#result-options">Result options</a></li><li><a href="#compile-options">Compile options</a></li><li><a href="#query-options">Query options</a></li><li><a href="#to-dml-options">To-DML options</a></li><li><a href="#prettify-options">Prettify options</a></li><li><a href="#explain-change-options">Explain-change options</a></li><li><a href="#output-extensions">Output extensions</a></li><li><a href="#exit-codes-and-reports">Exit codes and reports</a></li><li><a href="#environment">Environment</a></li><li><a href="#notes">Notes</a></li></ul></details>
-<p><code>dmlc [options] [&lt;file&gt;]</code> — with no mode flag the command runs a query from <code>&lt;file&gt;</code> or stdin (<code>-q</code>/<code>--query</code> is optional). Supply values as <code>--option=VALUE</code>; the defaults listed below apply when an option is omitted. <code>dmlc --help</code> prints the common subset; <code>dmlc --advanced-help</code> prints every flag, including a few internal-facing modes not covered on this page.</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Command line reference · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="dmlc [options] [&lt;file&gt;] — with no mode flag the command runs a query from &lt;file&gt; or stdin (-q/--query is optional). Supply values as --option=VALUE; the defaults listed below apply when an option is omitted. dm"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--cli.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--cli.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Command line reference · DML"><meta property="og:description" content="dmlc [options] [&lt;file&gt;] — with no mode flag the command runs a query from &lt;file&gt; or stdin (-q/--query is optional). Supply values as --option=VALUE; the defaults listed below apply when an option is omitted. dm"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--cli.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--cli-de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--cli-ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--cli-zh.html">中文</a></header><main><h1 id="command-line-reference">Command line reference</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#modes-choose-one">Modes (choose one)</a></li><li><a href="#common-options">Common options</a></li><li><a href="#result-options">Result options</a></li><li><a href="#compile-options">Compile options</a></li><li><a href="#query-options">Query options</a></li><li><a href="#to-dml-options">To-DML options</a></li><li><a href="#prettify-options">Prettify options</a></li><li><a href="#explain-change-options">Explain-change options</a></li><li><a href="#output-extensions">Output extensions</a></li><li><a href="#exit-codes-and-reports">Exit codes and reports</a></li><li><a href="#environment">Environment</a></li><li><a href="#notes">Notes</a></li></ul></details>
+<p><code>dmlc [options] [&lt;file&gt;]</code> — with no mode flag the command runs a query from <code>&lt;file&gt;</code> or stdin (<code>-q</code>/<code>--query</code> is optional). Supply values as <code>--option=VALUE</code>; the defaults listed below apply when an option is omitted. <code>dmlc --help</code> prints the common subset; <code>dmlc --advanced-help</code> prints every flag, including advanced modes not covered on this page.</p>
 <h2 id="modes-choose-one">Modes (choose one) <a class="section-link" aria-label="Link to section" href="#modes-choose-one">#</a></h2>
 <table>
 <thead>
@@ -10,7 +10,7 @@
 </thead>
 <tbody><tr>
 <td><code>-q</code>, <code>--query</code></td>
-<td>Run a query from <code>&lt;file&gt;</code> or stdin (default mode). Query-only surface: ad-hoc write SQL is denied on every connection (<code>READ_ONLY_VIOLATION</code>); the query may auto-install or refresh materialize procedures when needed.</td>
+<td>Run a query from <code>&lt;file&gt;</code> or stdin (default mode). Query-only surface: ad-hoc write SQL is denied on every connection (<code>READ_ONLY_VIOLATION</code>). Managed runtime objects needed by the query may require write permission on a writable connection.</td>
 </tr>
 <tr>
 <td><code>-c</code>, <code>--compile</code></td>
@@ -19,10 +19,6 @@
 <tr>
 <td><code>--validate</code></td>
 <td>Validate a query or model without executing it (declared-key and database acceptance report).</td>
-</tr>
-<tr>
-<td><code>--lint</code></td>
-<td>Check syntax for a DML or Model query file.</td>
 </tr>
 <tr>
 <td><code>-t</code>, <code>--to-dml</code></td>
@@ -38,7 +34,7 @@
 </tr>
 <tr>
 <td><code>--init</code></td>
-<td>Install the model-independent runtime (calendar + materialization catalog/procedures) on the connection, or emit the scripts with <code>--artifacts</code>.</td>
+<td>Install the model-independent runtime objects on the connection, or emit the scripts with <code>--artifacts</code>.</td>
 </tr>
 <tr>
 <td><code>-s</code>, <code>--setup</code></td>
@@ -65,6 +61,7 @@
 <td>Show every flag, including hidden commands.</td>
 </tr>
 </tbody></table>
+<p>Load seed data and commit source changes through your database client or ETL tool before running <code>dmlc -q</code>. The query command rejects ad hoc writes even on a writable connection. After changing a source behind a materialized report, <a href="maz-prepare-refresh-en.html">report the affected range</a> before checking the new totals.</p>
 <h2 id="common-options">Common options <a class="section-link" aria-label="Link to section" href="#common-options">#</a></h2>
 <table>
 <thead>
@@ -120,6 +117,7 @@
 </tr>
 </tbody></table>
 <p>With <code>--output</code> and <code>--json</code> together, the file contains the result and stdout contains the report. Choose <code>--artifacts</code> and <code>--output</code> paths that are separate, not nested; compile directories are replaced only when they were created by dmlc and contain no extra files.</p>
+<p>Relative artifact directories start at the workspace root. For example, <code>dmlc --workspace=demo --init --dialect=mssql --artifacts=init_sql</code> writes to <code>demo/init_sql</code>. Repeating <code>demo</code> in the option would write to <code>demo/demo/init_sql</code>.</p>
 <h2 id="compile-options">Compile options <a class="section-link" aria-label="Link to section" href="#compile-options">#</a></h2>
 <table>
 <thead>
@@ -130,7 +128,7 @@
 </thead>
 <tbody><tr>
 <td><code>--artifacts=DIR</code></td>
-<td>Save the main SQL, setup/prepare SQL and debug files in <code>DIR</code>.</td>
+<td>Save the main SQL and supporting compile artifacts in <code>DIR</code>.</td>
 </tr>
 <tr>
 <td><code>--embed</code></td>
@@ -142,7 +140,11 @@
 </tr>
 <tr>
 <td><code>--normalize-names=true|false</code></td>
-<td>Preserve the SQL identifier spelling with <code>false</code> (default <code>true</code>).</td>
+<td>Preserve the SQL identifier spelling with <code>false</code> (default <code>true</code>). With <code>--compile</code>, this option requires ordinary SQL.</td>
+</tr>
+<tr>
+<td><code>--query-name=NAME</code></td>
+<td>Select one query from a multi-query <code>.dml</code> file.</td>
 </tr>
 </tbody></table>
 <h2 id="query-options">Query options <a class="section-link" aria-label="Link to section" href="#query-options">#</a></h2>
@@ -200,7 +202,7 @@
 </tr>
 <tr>
 <td><code>--materialize[=NAME]</code></td>
-<td>Add a materialize for each dataset; omit <code>NAME</code> for an automatic <code>MAZ_</code> name.</td>
+<td>Add a materialize for each dataset; omit <code>NAME</code> for an automatic name.</td>
 </tr>
 </tbody></table>
 <h2 id="prettify-options">Prettify options <a class="section-link" aria-label="Link to section" href="#prettify-options">#</a></h2>
@@ -311,7 +313,7 @@
 <td><code>.json</code>, <code>.csv</code></td>
 </tr>
 <tr>
-<td>lint, setup, list-columns</td>
+<td>setup, list-columns</td>
 <td><code>.json</code>, <code>.txt</code></td>
 </tr>
 </tbody></table>

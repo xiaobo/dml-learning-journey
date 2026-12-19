@@ -30,7 +30,7 @@
   const scope = name === 'dimension' ? 'DML · dataset.dimension' : ['AGG','GROUP BY','WHERE','FROM MODEL'].includes(name) ? 'Model Query' : 'DMX';
   add(name,'helpSyntax',scope,code,key);
  }
- const tokens = /GROUP BY|FROM MODEL|-df|-d|\+d|\+f|[A-Za-z_][A-Za-z_0-9]*/g;
+ const tokens = /GROUP BY|FROM MODEL|-df|-d|\+d|\+f|[\p{L}_][\p{L}\p{N}_]*/gu;
  for (const [name,entry] of Object.entries(definitions)) {
   entry.references = [...new Set(Array.from(entry.code.matchAll(tokens),m=>m[0]).filter(key => key !== name && definitions[key] && !concepts[key]))];
  }
@@ -120,11 +120,12 @@
  function enhance() {
   scheduled = false;
   for (const node of document.querySelectorAll('main .chapter pre code, main .chapter .formula > code, main .chapter th')) {
-   if (node.closest('.query-definition,.compiler-observation,.chapter-check')) continue;
+   if (node.closest('.query-definition,.chapter-check')) continue;
    const shown = node.textContent, prior = rendered.get(node);
    if (prior?.display===shown && prior.locale===i18n.locale && (!prior.hasSymbols || node.querySelector('[data-definition]'))) continue;
    const source=prior?.display===shown ? prior.source : shown;
    const sample=window.DMLLearningSamples?.[i18n.locale];
+   const canonicalNames=new Map(Object.entries(sample?.terms || {}).map(([key,value])=>[value,key]));
    const text=modelExcerpt(source,sample);
    if (sample && (node.id==='full-model' || node.id==='final-full-model')) {
     node.textContent=sample.model;
@@ -134,12 +135,12 @@
 
    const fragment = document.createDocumentFragment(); let at = 0;
    for (const match of text.matchAll(tokens)) {
-    const name = match[0]; let key = name;
+    const name = match[0], canonical = canonicalNames.get(name) || name; let key = canonical;
     // The directory has its own columns, distinct from FACT_SALES mappings.
     const directoryEnd = text.search(/\n(?:FACT_SALES:|# Inside FACT_SALES\.columns:)/);
-    if (['region','manager'].includes(name) && text.startsWith('DIM_REGION:\n') && (directoryEnd < 0 || match.index < directoryEnd)) key = 'DIM_REGION.'+name;
-    if (['region','manager'].includes(name) && node.closest('#lookup-directory')) key = 'DIM_REGION.'+name;
-    if (name === 'manager' && text.slice(0,match.index).endsWith('{DIM_REGION}.')) key = 'DIM_REGION.manager';
+    if (['region','manager'].includes(canonical) && text.startsWith('DIM_REGION:\n') && (directoryEnd < 0 || match.index < directoryEnd)) key = 'DIM_REGION.'+canonical;
+    if (['region','manager'].includes(canonical) && node.closest('#lookup-directory')) key = 'DIM_REGION.'+canonical;
+    if (canonical === 'manager' && text.slice(0,match.index).endsWith('{DIM_REGION}.')) key = 'DIM_REGION.manager';
     if (!definitions[key] || /(?:abbr: |pk\()$/.test(text.slice(0,match.index))) continue;
     fragment.append(document.createTextNode(text.slice(at,match.index)),symbol(key,name)); at = match.index+name.length;
    }

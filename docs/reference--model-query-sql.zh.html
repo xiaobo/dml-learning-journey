@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>模型查询 SQL · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="本页介绍 SQL 查询语法、模型查找、别名、分组和输出规则。YAML 查询声明介绍 type: query。编译第一个查询提供完整的教程。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="模型查询 SQL · DML"><meta property="og:description" content="本页介绍 SQL 查询语法、模型查找、别名、分组和输出规则。YAML 查询声明介绍 type: query。编译第一个查询提供完整的教程。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--model-query-sql.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--model-query-sql.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--model-query-sql.html">English</a></header><main><h1 id="model-query-sql">模型查询 SQL</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#two-query-surfaces">两种查询编写方式</a></li><li><a href="#query-types">查询类型</a></li><li><a href="#aggregation-queries">聚合查询</a></li><li><a href="#detail-queries">明细查询</a></li><li><a href="#model-query-sql-specification">模型查询 SQL 规范</a></li><li><a href="#fundamental-constraints">基本限制</a></li><li><a href="#select-rules">SELECT 规则</a></li><li><a href="#alias-rules">别名规则</a></li><li><a href="#where-rules">WHERE 规则</a></li><li><a href="#group-by-rules">GROUP BY 规则</a></li><li><a href="#order-by--limit">ORDER BY / LIMIT</a></li><li><a href="#measure-reference-rules">指标引用规则</a></li><li><a href="#time-handling">时间处理</a></li><li><a href="#having">HAVING</a></li><li><a href="#quick-reference">快速参考</a></li><li><a href="#aggregation-lookup-table">聚合速查表</a></li><li><a href="#inline-measures--dml--">内联指标（<code>/** dml ... **/</code>）</a></li><li><a href="#filters-vs-measure-semantics">查询筛选与指标语义</a></li><li><a href="#caller-parameters-and-query-kind">调用方参数与查询种类</a></li><li><a href="#a-time-filter-also-scopes-sibling-measures">时间筛选条件也会限定同一查询中的其他指标</a></li><li><a href="#model-query-sql-速查">Model Query SQL 速查</a></li></ul></details>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>模型查询 SQL · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="本页介绍 SQL 查询语法、模型查找、别名、分组和输出规则。YAML 查询声明介绍 type: query。编译第一个查询提供完整的教程。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="模型查询 SQL · DML"><meta property="og:description" content="本页介绍 SQL 查询语法、模型查找、别名、分组和输出规则。YAML 查询声明介绍 type: query。编译第一个查询提供完整的教程。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--model-query-sql.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--model-query-sql.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--model-query-sql.html">English</a></header><main><h1 id="model-query-sql">模型查询 SQL</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#two-query-surfaces">两种查询编写方式</a></li><li><a href="#query-types">查询类型</a></li><li><a href="#aggregation-queries">聚合查询</a></li><li><a href="#detail-queries">明细查询</a></li><li><a href="#model-query-sql-specification">模型查询 SQL 规范</a></li><li><a href="#fundamental-constraints">基本限制</a></li><li><a href="#select-rules">SELECT 规则</a></li><li><a href="#alias-rules">别名规则</a></li><li><a href="#where-rules">WHERE 规则</a></li><li><a href="#group-by-rules">GROUP BY 规则</a></li><li><a href="#order-by--limit">ORDER BY / LIMIT</a></li><li><a href="#measure-reference-rules">指标引用规则</a></li><li><a href="#time-handling">时间处理</a></li><li><a href="#having">HAVING</a></li><li><a href="#quick-reference">快速参考</a></li><li><a href="#aggregation-lookup-table">聚合速查表</a></li><li><a href="#inline-measures--dml--">内联指标（<code>/** dml ... **/</code>）</a></li><li><a href="#filters-vs-measure-semantics">查询筛选与指标语义</a></li><li><a href="#caller-parameters-and-query-kind">调用方参数与查询种类</a></li><li><a href="#a-time-filter-also-scopes-sibling-measures">时间筛选条件也会限定同一查询中的其他指标</a></li><li><a href="#model-query-sql-quick-reference">型号查询SQL快速参考</a></li></ul></details>
 <p>本页介绍 SQL 查询语法、模型查找、别名、分组和输出规则。<a href="reference--query-yaml.zh.html">YAML 查询声明</a>介绍 <code>type: query</code>。<a href="tutorials--first-query.zh.html">编译第一个查询</a>提供完整的教程。</p>
 <p><a id="1-two-query-surfaces"></a></p>
 <h2 id="two-query-surfaces">两种查询编写方式 <a class="section-link" aria-label="本节链接" href="#two-query-surfaces">#</a></h2>
@@ -95,7 +95,7 @@ WHERE dt_month = date(current_date, 'start of month')
 SELECT ClaimNumber, ClaimOpenDate
 FROM acme.Claim
 </code></pre>
-<p>明细查询返回数据集的行，也接受经检查的非分组聚合表达式和窗口表达式。查询会拒绝直接使用 <code>GROUP BY</code>。聚合查询按请求的分组粒度返回可复用的模型指标。</p>
+<p>详细查询公开数据集行。该细节曲面接受纯柱窗口表达式。未分组的原始列聚合和直接的 <code>GROUP BY</code> 被拒绝；当您需要标量聚合时定义一个指标。聚合查询在请求的分组中公开可重用的模型指标。</p>
 <hr>
 <p><a id="3-model-query-sql-specification"></a></p>
 <h2 id="model-query-sql-specification">模型查询 SQL 规范 <a class="section-link" aria-label="本节链接" href="#model-query-sql-specification">#</a></h2>
@@ -126,12 +126,12 @@ FROM acme.Claim
 </tr>
 <tr>
 <td>直接在列名外使用 <code>{...}</code></td>
-<td>花括号仅用于 <code>.dml</code>，在此处使用时会被移除且不提示。</td>
+<td>大括号是模型公式语法，而不是模型查询中的普通列语法SQL</td>
 <td>直接使用名称，例如 <code>SELECT 商品, AGG(销售额)</code>。</td>
 </tr>
 </tbody></table>
-<p>这些面向使用方查询的限制并不意味着整个 DML 都禁止使用 SQL。可在数据集的 <code>sql:</code> 中使用受支持的连接、UNION 和子查询来准备关系。请用 <code>{DATASET}</code> 引用已声明的数据集，并遵循物理表的归属关系。该关系必须显式定义正确的键。<a href="reference--model-structure.zh.html#52-dataset-definition-type-dataset">数据集参考</a>介绍如何验证纳入检查范围的派生关系。写入数据集 SQL 的过滤条件仍决定哪些行属于该数据集。将 SQL 移到模型中，并不会自动让每条规则都能随使用方的上下文而变化。请参阅<a href="reference--model-structure.zh.html#52-dataset-definition-type-dataset">数据集定义</a>。</p>
-<p>在已检查构建（2026-11-29）中，Model Query 的 <code>SELECT</code> 列表中的内联窗口函数（<code>OVER()</code>）<strong>不是受支持的位置</strong>：普通列形式会被分组诊断拒绝，而 <code>rank() over (partition by {dimension: dt_month} ...)</code> 这类花括号引用形式可能在没有诊断的情况下编译失败。请改在模型中编写窗口——明细窗口写成计算列，聚合后窗口写在指标公式中——然后在查询中引用该指标。常见模式请优先使用 <a href="02-syntax--system_macros.dml"><code>system_macros.dml</code></a> 中的 fn 宏（<code>rank</code>、<code>rank_asc</code>、<code>pot</code>、<code>grand</code>）——见<a href="reference--modifiers.zh.html#22-function-modifiers">函数修饰符</a>。受支持的位置见<a href="explanation--window-placement.zh.html">窗口位置</a>。</p>
+<p>这些消费者查询限制不会在整个 DML 中禁止 SQL。数据集<code>sql:</code>可以准备支持的连接、并集和子查询；将声明的数据集引用为<code>{DATASET}</code>并尊重物理表所有权。该关系必须有一个明确的正确密钥。 <a href="reference--model-structure.zh.html#52-dataset-definition-type-dataset">数据集参考</a>描述了派生关系的验证。 SQL 中的过滤器仍然是其总体的一部分；将 SQL 移至模型并不会自动使每个规则响应消费者上下文。请参阅<a href="reference--model-structure.zh.html#52-dataset-definition-type-dataset">数据集定义</a>。</p>
+<p>在聚合查询 (<code>FROM MODEL</code>) 中，支持的内联窗口形式故意变窄：在<code>PARTITION BY</code>和<code>AGG(measure)</code>中使用直接写出的分组维度进行指标输入或排序，如<code>rank() OVER (ORDER BY AGG(销售额) DESC)</code>中所示。请勿在模型查询 SQL 窗口中使用原始列输入或指标公式修饰符大括号。详细数据集查询 (<code>FROM MODEL.&lt;dataset&gt;</code>) 可以使用纯列窗口表达式。对于可重用或更复杂的逻辑，请在模型中编写窗口 - 将详细信息窗口作为计算列，或在指标公式中编写聚合后窗口 - 并从查询中引用该指标。对于常见模式，首选 <a href="02-syntax--system_macros.dml"><code>system_macros.dml</code></a>（<code>rank</code>、<code>rank_asc</code>、<code>pot</code>、<code>grand</code>）中的 fn 宏 — 请参阅<a href="reference--modifiers.zh.html#22-function-modifiers">函数修饰符</a>。支持的放置在<a href="explanation--window-placement.zh.html">窗口放置</a>中描述。</p>
 <p><a id="32-select-rules"></a></p>
 <h3 id="select-rules">SELECT 规则 <a class="section-link" aria-label="本节链接" href="#select-rules">#</a></h3>
 <ul>
@@ -190,7 +190,7 @@ SELECT DISTINCT 商品 FROM MODEL.交易明细
 <h3 id="group-by-rules">GROUP BY 规则 <a class="section-link" aria-label="本节链接" href="#group-by-rules">#</a></h3>
 <ul>
 <li>SELECT 中每个未聚合的字段都必须出现在 GROUP BY 中。</li>
-<li>如果输出顺序很重要，请让 GROUP BY 中的字段顺序与 SELECT 一致。经检查的编译器接受不同的顺序，并可能重新排列可见列。请检查 <code>artifacts.sql</code> 和 <code>effectiveOutputOrder</code>。</li>
+<li>当输出顺序很重要时，保持 GROUP BY 顺序与 SELECT 对齐；不依赖于特定于实现的重新排序</li>
 <li>时间修饰符需要已解析的时间上下文。用于分组的时间字段或时间筛选条件都可以提供该上下文。对于多期间报表，优先显式按时间分组。筛选单个期间的条件可以提供隐藏的时间上下文。</li>
 </ul>
 <pre><code class="language-sql">-- Correct: time modifier + matching time field in GROUP BY
@@ -213,7 +213,7 @@ SELECT 商品, AGG(销售额), AGG({销售额: yoy}) FROM MODEL GROUP BY 商品
 <ul>
 <li>在查询中使用 <code>AGG(measure)</code>，始终用 <code>AGG()</code> 包裹指标引用。</li>
 <li>带修饰符的写法：<code>AGG({measure: modifier})</code> 或 <code>AGG(measure, 'modifier')</code></li>
-<li>在 Model Query SQL 中，切勿用 <code>{...}</code> 包裹裸列名，<code>AGG</code> 内带修饰符的写法除外。裸列名外的花括号会被静默移除，只留下列名。请直接使用列名。</li>
+<li>切勿在模型查询SQL中的普通列上使用<code>{...}</code>（<code>AGG</code>内的修饰符形式除外）；直接使用列名</li>
 <li>如果编译器提示 <code>use existing measure "X"</code>，请使用 <code>AGG(X)</code>，不要另写公式来表达同一计算。</li>
 </ul>
 <p><a id="38-time-handling"></a></p>
@@ -221,8 +221,7 @@ SELECT 商品, AGG(销售额), AGG({销售额: yoy}) FROM MODEL GROUP BY 商品
 <p><strong>字段命名</strong>：<code>dt_date</code>、<code>dt_week</code>、<code>dt_month</code>、<code>dt_quarter</code>、<code>dt_year</code>，均以相应周期的第一天表示。</p>
 <p><strong>系统派生</strong>：如果模型显式声明了 <code>dt_date</code> 等较细粒度的标准时间字段，该数据集会自动提供 <code>dt_month</code> 等受支持的较粗粒度字段。请直接使用派生字段名。不要仅为满足查询或筛选条件，或消除编辑器诊断而添加重复的物理列。对派生字段名执行转到定义操作时，会跳转到显式声明的源时间列。</p>
 <p><strong>筛选</strong>：<code>WHERE dt_month = '2024-01-01'</code>（使用周期的第一天，筛选单个周期时用 <code>=</code>，不用 <code>BETWEEN</code>）。</p>
-<p><a href="reference--expressions.zh.html#34-date-functions-sqlite-dialect">日期函数参考</a>介绍了 SQLite 风格的表达式写法。编译器会将受支持的写法转换为所选方言。</p>
-<p>对于同时请求 <code>dt_year</code> 和 <code>dt_month</code> 的受检查询，由于生成的输出中缺少 <code>dt_year</code>，编译器会拒绝该查询。不要将此组合视为可成功生成双字段报表的写法。如果年份仅用于显示标签，请按所需的月粒度查询，再根据月键生成标签，并单独验证结果行所处的粒度。此结果不能说明所有包含多个时间字段的查询都不受支持。</p>
+<p><a href="reference--expressions.zh.html#34-date-functions-sqlite-dialect">date 函数参考</a> 描述了SQLite 风格的表达式形式。 DML 将支持的形式翻译为所选方言。</p>
 <p><a id="39-having"></a></p>
 <h3 id="having">HAVING <a class="section-link" aria-label="本节链接" href="#having">#</a></h3>
 <pre><code class="language-sql">-- Customers with 未付金额 balance
@@ -238,7 +237,7 @@ WHERE dt_month = date(current_date, 'start of month')
 GROUP BY 商品
 HAVING AGG(销售额) &lt; AGG(销售额, 'pp')
 </code></pre>
-<p><strong>将指标用作维度时的注意事项：</strong> 针对分类标签和/或同一标签粒度下其他指标的谓词，属于<strong>标签生成后</strong>应用的筛选条件。Model Query 文本中可能使用 <code>HAVING</code>，但语义上，筛选必须在标签生成后进行。编译生成的 SQL 通常在标签生成后的 CTE 上以 <code>WHERE</code> 应用此筛选条件。不要因为文档示例使用了 <code>HAVING</code>，就认为可以在分类之前筛选。参见<a href="explanation--measure-as-dimension.zh.html#label-channel-filters">分类标签筛选条件</a>。</p>
+<p><strong>充当维度的指标说明：</strong> 针对分类器标签（和/或在标签粒度上求值的同级指标）的谓词属于<strong>标签形成后</strong>的筛选。模型查询文本可能显示 <code>HAVING</code>，但语义契约是“标签存在之后”。不要把文档表面上的 <code>HAVING</code> 理解为可以在分类前筛选。请参阅<a href="explanation--measure-as-dimension.zh.html#label-channel-filters">分类器标签筛选</a>。</p>
 <p><a id="310-quick-reference"></a></p>
 <h3 id="quick-reference">快速参考 <a class="section-link" aria-label="本节链接" href="#quick-reference">#</a></h3>
 <table>
@@ -323,7 +322,7 @@ HAVING AGG(销售额) &lt; AGG(销售额, 'pp')
 <tr>
 <td>维度的标量 MIN/MAX</td>
 <td><code>SELECT MIN(dt_month) FROM MODEL</code></td>
-<td>使用明细数据集：<code>SELECT MIN(dt_month) FROM MODEL.&lt;dataset&gt;</code></td>
+<td>先在 <code>model.dml</code> 或内联块中定义 <code>首次购买月份: MIN({dt_month})</code>，再使用 <code>AGG(首次购买月份)</code></td>
 </tr>
 <tr>
 <td>按行数筛选分组</td>
@@ -331,7 +330,7 @@ HAVING AGG(销售额) &lt; AGG(销售额, 'pp')
 <td>先在 <code>model.dml</code> 或内联块中定义 <code>行数: COUNT({ID})</code>，再使用 <code>HAVING AGG(行数) &gt; 100</code></td>
 </tr>
 </tbody></table>
-<p>唯一的例外是在明细数据集（<code>FROM MODEL.&lt;dataset&gt;</code>）上进行标量聚合以查看元数据。此例外不适用于业务指标仪表板。</p>
+<p>详细数据集查询用于行级检查和支持的纯列窗口形式。通过指标路由标量业务聚合，以便模型拥有求值契约。</p>
 <p><a id="312-inline-measures--dml--"></a></p>
 <h3 id="inline-measures--dml--">内联指标（<code>/** dml ... **/</code>） <a class="section-link" aria-label="本节链接" href="#inline-measures--dml--">#</a></h3>
 <p>可以直接在 Model Query SQL 中定义临时指标，无需编辑 <code>.dml</code> 文件。编译器会加载 <code>FROM</code> 指定的 <code>.dml</code> 文件（<code>FROM MODEL</code> → <code>model.dml</code>；<code>FROM acme</code> → <code>acme.dml</code>），合并内联定义，然后编译查询。</p>
@@ -409,9 +408,9 @@ SELECT 商品, AGG(临时销售额) FROM MODEL GROUP BY 商品
 </tbody></table>
 <p>为 <code>metabase</code>、<code>superset</code>、<code>finesoft</code> 与 <code>dataease</code> 生成的条件段，允许宿主工具在参数未设置时整体丢弃该过滤条件。</p>
 <p>输入语法边界：<code>:name</code> 等命名绑定形式不被查询文本接受，裸 <code>{{var}}</code> 标记会原样透传而非当作参数。面向调用方的两种输入形式是 <code>?</code>（由调用方应用的预编译语句绑定）和 <code>${name}</code>（按 <code>DML_PARAMETER_FORMAT</code> 重写的模板参数）。</p>
-<p>生成的运行时脚本可能包含由引擎绑定的参数标记（<code>dml_get_parameter(...)</code>）；它们由执行引擎绑定，不是调用方参数。应用输入请使用调用方绑定的参数；不要把不可信的值拼接进 SQL。</p>
+<p>使用调用者绑定的参数进行应用程序输入；不要将不受信任的值连接到SQL。</p>
 <h2 id="a-time-filter-also-scopes-sibling-measures">时间筛选条件也会限定同一查询中的其他指标 <a class="section-link" aria-label="本节链接" href="#a-time-filter-also-scopes-sibling-measures">#</a></h2>
-<p>查询级别的月份筛选条件可以为 YTD 指标提供时间基准，同时也会限定同一查询中普通指标的数据范围。在<a href="examples--time-context-zh.html">单个 KPI 的示例</a>中，2 月的 YTD 利润率使用 1 月和 2 月的数据，而普通收入只使用 2 月的数据。缺少时间基准的查询会失败。按日历期间分组的查询可能返回有累计值但没有当期收入的月份。哪些行会出现在结果中，以及哪些数据会用于计算指标，是两个独立的问题。请勿隐式选用当天日期或事实数据中的最新日期作为时间基准。</p>
-<h2 id="model-query-sql-速查">Model Query SQL 速查 <a class="section-link" aria-label="本节链接" href="#model-query-sql-速查">#</a></h2>
-<p><code>FROM MODEL</code> 绑定 <code>model.dml</code>。用 <code>AGG(销售额)</code> 引用指标，用 <code>GROUP BY 地区</code> 指定每个地区输出一行。用 <code>WHERE</code> 限定查询范围，用 <code>HAVING AGG(销售额) &gt; 0</code> 筛选聚合后的组。用 <code>AS</code> 指定输出列名。</p>
+<p>查询级月份过滤器可以提供 YTD 指标的时间锚点，但它也限制查询中的普通指标。在<a href="examples--time-context-zh.html">单KPI示例</a>中，二月YTD保证金使用一月和二月，而普通收入仅适用于二月。非锚定查询会失败，而分组日历查询可能会生成具有累积值但没有当前期间收入的月份。这些是单独的输出成员资格和指标范围问题；明确预期的锚点。</p>
+<h2 id="model-query-sql-quick-reference">型号查询SQL快速参考 <a class="section-link" aria-label="本节链接" href="#model-query-sql-quick-reference">#</a></h2>
+<p><code>FROM MODEL</code> 绑定<code>model.dml</code>。使用 <code>AGG(销售额)</code> 引用指标，使用 <code>GROUP BY 地区</code> 为每个区域生成一行。使用 <code>WHERE</code> 确定输入行的范围，使用 <code>HAVING AGG(销售额) &gt; 0</code> 筛选聚合组。使用 <code>AS</code> 作为输出列名称。</p>
 </main></body></html>

@@ -4,3 +4,5 @@ dmlc -q --with-validation --model=duckdb/model.dml query.sql
 
 SQL Server:
 dmlc -c --strict --model=model.dml query.sql
+
+オプションの SQL Server 演習: 新しい空のデータベースと書き込み可能な接続を使用します。dmlc --init --connection=<practice-connection> で接続をプロビジョニングし、setup-mssql.sql を確認してそのデータベースで実行します。その後、dmlc -q --with-validation --model=model.dml --connection=<practice-connection> query.sql でレポートを実行します。セットアップスクリプトはソーステーブルと行だけを作成します。結果の2行をexpected.csvと照合してください。

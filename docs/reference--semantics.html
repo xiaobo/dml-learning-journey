@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML evaluation semantics · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="This page owns evaluation context, grain compatibility, and composition contracts. Declaration syntax lives in model structure, measures, queries, and materialization."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="DML evaluation semantics · DML"><meta property="og:description" content="This page owns evaluation context, grain compatibility, and composition contracts. Declaration syntax lives in model structure, measures, queries, and materialization."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--semantics.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--semantics.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--semantics.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--semantics.zh.html">中文</a></header><main><h1 id="dml-evaluation-semantics">DML evaluation semantics</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#scope-and-position">Scope and position</a></li><li><a href="#what-this-spec-covers">What this spec covers</a></li><li><a href="#what-this-spec-does-not-cover">What this spec does not cover</a></li><li><a href="#three-layer-architecture">Three-layer architecture</a></li><li><a href="#core-building-blocks">Core building blocks</a></li><li><a href="#design-principles">Design principles</a></li><li><a href="#evaluation-context-model">Evaluation context model</a></li><li><a href="#definition">Definition</a></li><li><a href="#canonical-grain-roles">Canonical grain roles</a></li><li><a href="#context-transition">Context transition</a></li><li><a href="#dim_dt--the-time-dimension"><code>dim_dt</code> — the time dimension</a></li><li><a href="#standard-time-dimension-fields">Standard time dimension fields</a></li><li><a href="#calendar-dataset">Calendar dataset</a></li><li><a href="#filter-context-and-pushdown">Filter context and pushdown</a></li><li><a href="#grain-system">Grain system</a></li><li><a href="#three-grain-types">Three grain types</a></li><li><a href="#grain-compatibility-rule">Grain compatibility rule</a></li><li><a href="#multi-level-aggregation-via-d">Multi-level aggregation via <code>+d</code></a></li><li><a href="#cross-dataset-auto-join">Cross-dataset auto-join</a></li><li><a href="#grain-safety-enforcement-existing-compiler-behavior">Grain safety enforcement (existing compiler behavior)</a></li><li><a href="#time-grain-rules">Time grain rules</a></li><li><a href="#measure-as-dimension">Measure-as-dimension</a></li><li><a href="#modifier-schema-constraints">Modifier schema constraints</a></li><li><a href="#modifier-composition">Modifier composition</a></li></ul></details>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML evaluation semantics · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="This page owns evaluation context, grain compatibility, and composition contracts. Declaration syntax lives in model structure, measures, queries, and materialization."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="DML evaluation semantics · DML"><meta property="og:description" content="This page owns evaluation context, grain compatibility, and composition contracts. Declaration syntax lives in model structure, measures, queries, and materialization."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--semantics.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--semantics.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--semantics.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--semantics.zh.html">中文</a></header><main><h1 id="dml-evaluation-semantics">DML evaluation semantics</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#scope-and-position">Scope and position</a></li><li><a href="#what-this-spec-covers">What this spec covers</a></li><li><a href="#what-this-spec-does-not-cover">What this spec does not cover</a></li><li><a href="#three-layer-architecture">Three-layer architecture</a></li><li><a href="#core-building-blocks">Core building blocks</a></li><li><a href="#design-principles">Design principles</a></li><li><a href="#evaluation-context-model">Evaluation context model</a></li><li><a href="#definition">Definition</a></li><li><a href="#canonical-grain-roles">Canonical grain roles</a></li><li><a href="#context-transition">Context transition</a></li><li><a href="#dim_dt--the-time-dimension"><code>dim_dt</code> — the time dimension</a></li><li><a href="#standard-time-dimension-fields">Standard time dimension fields</a></li><li><a href="#calendar-dataset">Calendar dataset</a></li><li><a href="#filter-context-and-pushdown">Filter context and pushdown</a></li><li><a href="#grain-system">Grain system</a></li><li><a href="#three-grain-types">Three grain types</a></li><li><a href="#grain-compatibility-rule">Grain compatibility rule</a></li><li><a href="#multi-level-aggregation-via-d">Multi-level aggregation via <code>+d</code></a></li><li><a href="#cross-dataset-auto-join">Cross-dataset auto-join</a></li><li><a href="#grain-safety-rules">Grain safety rules</a></li><li><a href="#time-grain-rules">Time grain rules</a></li><li><a href="#measure-as-dimension">Measure-as-dimension</a></li><li><a href="#modifier-schema-constraints">Modifier schema constraints</a></li><li><a href="#modifier-composition">Modifier composition</a></li></ul></details>
 <p>This page owns evaluation context, grain compatibility, and composition contracts. Declaration syntax lives in <a href="reference--model-structure.html">model structure</a>, <a href="reference--measures.html">measures</a>, <a href="reference--query-yaml.html">queries</a>, and <a href="reference--materialization.html">materialization</a>.</p>
 <p><a id="1--scope-and-position"></a></p>
 <h2 id="scope-and-position">Scope and position <a class="section-link" aria-label="Link to section" href="#scope-and-position">#</a></h2>
@@ -152,9 +152,9 @@
 <td>Add <code>condition</code> to filters</td>
 </tr>
 <tr>
-<td><code>-f: dim</code></td>
+<td><code>-f: name</code></td>
 <td>No change</td>
-<td>Remove filters referencing <code>dim</code></td>
+<td>Remove a named filter or whole filters on a column. See <a href="reference--modifiers.html">filter modifiers</a>.</td>
 </tr>
 <tr>
 <td>dt-macro (e.g. <code>ya</code>, <code>pp</code>, <code>ytd</code>)</td>
@@ -286,8 +286,8 @@ source can be selected, tooling must fail closed rather than choose an arbitrary
 </tr>
 </tbody></table>
 <p>A source <code>WHERE</code> and a NULL-producing measure gate are not generally interchangeable: rejected-only groups disappear in the former and may remain in the latter. Prove group existence, sibling metrics, distinct/join/window behavior, and NULL semantics before moving between these layers.</p>
-<p><strong>Pushdown rule</strong>: query <code>filters:</code> are pushed to the dataset <code>WHERE</code> before aggregation. When <code>-d</code> generates a coarser-grain temp table, the filter is still applied — this can shrink ratio denominators. Use <code>-df</code> to block filter pushdown for a specific dimension field.</p>
-<p><strong>Dependency tracing</strong>: the compiler traces column derive chain. A filter on <code>store_name</code> (<code>pk({store_id}).MDM_STORE(store_id).store_name</code>) is blocked when <code>store_id</code> is <code>-df</code>&#39;d, because the column purily derived from <code>store_id</code>.</p>
+<p><strong>Pushdown rule</strong>: query <code>filters:</code> are pushed to the dataset <code>WHERE</code> before aggregation. When <code>-d</code> evaluates at a coarser grain, filters on the removed dimension still apply to the underlying rows — this can shrink ratio denominators. Use <code>-df</code> when both the grouping and the filter on that dimension must be removed.</p>
+<p><strong>Dependency rule</strong>: a filter on a derived column is tied to the fields it derives from. A filter on <code>store_name</code> (<code>pk({store_id}).MDM_STORE(store_id).store_name</code>) is blocked when <code>store_id</code> is <code>-df</code>&#39;d, because <code>store_name</code> is purely derived from <code>store_id</code>.</p>
 <hr>
 <p><a id="3--grain-system"></a></p>
 <h2 id="grain-system">Grain system <a class="section-link" aria-label="Link to section" href="#grain-system">#</a></h2>
@@ -361,7 +361,7 @@ source can be selected, tooling must fail closed rather than choose an arbitrary
 <td>Measure-as-dimension (<a href="#37-measure-as-dimension">Measure-as-dimension</a>): the result is a grouping key, not an ordinary rolled-up measure column</td>
 </tr>
 </tbody></table>
-<p>The outer aggregation function (<code>SUM</code>, <code>AVG</code>, <code>MAX</code>, etc.) is <strong>chosen by the author</strong>. The compiler does not invent it. With an outer aggregate, the compiler typically emits a CTE (<code>WITH ... AS (SELECT ... GROUP BY ...) SELECT ...</code>).</p>
+<p>The outer aggregation function (<code>SUM</code>, <code>AVG</code>, <code>MAX</code>, etc.) is <strong>chosen by the author</strong>. The compiler does not invent it. With an outer aggregate, evaluation has two logical stages: first at the finer grain, then at the query grain.</p>
 <p><strong>Pattern</strong>: atomic measure → <code>+d</code> drill-down inside a composite that supplies the outer aggregate → query at any grain</p>
 <pre><code class="language-yaml"># Atomic measure (dataset grain: dt_date × store_id × prod_id)
 sales_quantity:
@@ -389,8 +389,8 @@ sales_per_buying_store:
     formula: |-
         divide({sales}, {buying_stores})
 </code></pre>
-<pre><code class="language-sql">-- Query at brand × quarter grain — the +d inside each measure
--- generates intermediate CTEs at prod_id / store_id grain, then rolls up.
+<pre><code class="language-sql">-- Query at brand × quarter grain — each +d reference is evaluated
+-- at product or store grain and then rolled up.
 SELECT dt_quarter, brand,
        AGG(sales),
        AGG(distributed_skus),
@@ -402,13 +402,13 @@ GROUP BY dt_quarter, brand
 <p>When <code>+d</code> appears on a <strong>query dimension</strong> binding rather than inside a measure formula with an explicit outer aggregate, that is <strong>measure-as-dimension</strong> (<a href="#37-measure-as-dimension">Measure-as-dimension</a>), not the two-step pattern above.</p>
 <p><a id="34-cross-dataset-auto-join"></a></p>
 <h3 id="cross-dataset-auto-join">Cross-dataset auto-join <a class="section-link" aria-label="Link to section" href="#cross-dataset-auto-join">#</a></h3>
-<p>Independent measure datasets normally aggregate separately and combine all their grouping keys (<em>key-union</em>). <strong>NULL-safe equality</strong> compares the complete key, so matching NULL positions align when the other dimensions also match. Designated row-preserving <code>LEFT JOIN</code> and <code>nullpk</code> attachments also use NULL-safe equality. Explicit SQL predicates retain their authored semantics. For an example, see <a href="reference--join-null-equality.html">join NULL equality</a>.</p>
-<p><strong>Population and emitted join type.</strong> The compiler can use <code>FULL OUTER JOIN</code> or form a distinct key set with <code>UNION</code> and attach measures with <code>LEFT JOIN</code>. Both forms use NULL-safe key alignment. Key-union population is a valid default, not an error. A key-union compiler reminder is informational; <code>--strict</code> does not fail solely because that INFO appears.</p>
-<p>A positive conjunctive <code>IS NOT NULL</code> filter can narrow the population when it proves that a source produced the group. Use a dedicated unfilled presence measure such as <code>COUNT(1)</code> when the exact primary population is required: every real primary group survives, including a group whose business measure is NULL. An unfilled business measure computed on the driving source can also be a valid <strong>stronger</strong> guard: its non-null value cannot appear when that source is absent, but real groups whose business value is NULL are filtered out as well. When the compiler proves either guard, the informational reminder is quiet. With native full joins, a proven guard can also reduce the emitted join toward <code>LEFT JOIN</code>; proven guards on both sides can reduce it toward <code>INNER JOIN</code>. Inspect the emitted SQL for the final shape.</p>
+<p>Independent measure datasets normally aggregate separately and combine all their grouping keys (<em>key-union</em>). <strong>NULL-safe equality</strong> compares the complete key, so matching NULL positions align when the other dimensions also match. Designated row-preserving lookups also use NULL-safe equality. Explicit SQL predicates retain their authored semantics. For an example, see <a href="reference--join-null-equality.html">join NULL equality</a>.</p>
+<p><strong>Population.</strong> Independent measure populations combine by key union unless a modeled driving population or explicit filter narrows them. Key union is a valid default, not an error. Inspect the generated SQL to review how a particular query implements that logical population.</p>
+<p>A positive conjunctive <code>IS NOT NULL</code> filter can narrow the population when it proves that a source produced the group. Use a dedicated unfilled presence measure such as <code>COUNT(1)</code> when the exact primary population is required: every real primary group survives, including a group whose business measure is NULL. An unfilled business measure computed on the driving source can also be a valid <strong>stronger</strong> guard: its non-null value cannot appear when that source is absent, but real groups whose business value is NULL are filtered out as well.</p>
 <p>Fill, <code>coalesce</code>, time-shifted or grain-re-keyed values, windows, secondary-source measures, and cross-source compositions beyond plain NULL-propagating arithmetic do not establish membership in the chosen source population. They may change values or remove rows, but the compiler cannot use them as proof that the driving source produced the group. The formula shape of a measure computed within one source does not matter — division, conditional expressions, and casts included — because the absent side of an outer join is NULL for the whole arm however the column was computed. For a complete calendar or entity list, use a bounded spine as the population source; missing-row fill only changes values on rows that already exist.</p>
 <p>Validate shared key meaning, complete-key uniqueness, alignment of NULL grouping keys, unmatched rows, and missing-row fill separately. Independent preaggregation does not repair duplicate lookup keys or a wrong alignment contract. SQL inspection establishes the generated shape; database validation and result comparison require separate checks.</p>
-<p><a id="35-grain-safety-enforcement-existing-compiler-behavior"></a></p>
-<h3 id="grain-safety-enforcement-existing-compiler-behavior">Grain safety enforcement (existing compiler behavior) <a class="section-link" aria-label="Link to section" href="#grain-safety-enforcement-existing-compiler-behavior">#</a></h3>
+<p><a id="35-grain-safety-rules"></a></p>
+<h3 id="grain-safety-rules">Grain safety rules <a class="section-link" aria-label="Link to section" href="#grain-safety-rules">#</a></h3>
 <p>The compiler enforces grain safety at compile time:</p>
 <ol>
 <li><p><strong>Measure dimension-constraint violation</strong>: if a measure with allowed dimension <code>dimensions: [[customer_id]]</code> is referenced at a query dimension that also includes <code>dt_date</code>, the compiler rejects with:</p>
@@ -422,14 +422,14 @@ GROUP BY dt_quarter, brand
 </li>
 <li><p><strong>Incompatible cross-dataset grains</strong>: if two measures from different datasets don&#39;t share enough dimensions for the query grain, the compiler reports an error.</p>
 </li>
-<li><p><strong>Measure-as-dimension rules</strong>: see <a href="#37-measure-as-dimension">Measure-as-dimension</a> and the release caveats. Missing entity keys are rejected, but static checks do not catch every invalid lowering.</p>
+<li><p><strong>Measure-as-dimension rules</strong>: see <a href="#37-measure-as-dimension">Measure-as-dimension</a>. Declare complete entity keys and validate the exact query and results.</p>
 </li>
 </ol>
 <p><strong>Evidence boundary:</strong> compile success alone does not prove that generated SQL is valid or that its numbers are correct. Inspect the classification and aggregation stages, validate live keys, and compare results separately.</p>
 <p><a id="36-time-grain-rules"></a></p>
 <h3 id="time-grain-rules">Time grain rules <a class="section-link" aria-label="Link to section" href="#time-grain-rules">#</a></h3>
 <ul>
-<li>Prefer one explicit time grain for a clear reporting contract. The checked build accepts <code>dt_year, dt_month</code> together; this does not establish every multi-time modifier combination.</li>
+<li>Prefer one explicit time grain for a clear reporting contract. If multiple time fields are required, state the intended time context for every measure and verify boundary periods.</li>
 <li>Use period-start values for coarser time fields. Equality selects one period; structured <code>range: [start, end]</code> includes both endpoints at that grain.</li>
 <li>WHERE predicate order is an authoring convention, not a grammar restriction.</li>
 <li>Use the macro&#39;s actual prerequisites and resolved <code>dim_dt</code>; a time filter can supply the context without a visible time grouping field.</li>
@@ -437,7 +437,7 @@ GROUP BY dt_quarter, brand
 <p><a id="37-measure-as-dimension"></a></p>
 <h3 id="measure-as-dimension">Measure-as-dimension <a class="section-link" aria-label="Link to section" href="#measure-as-dimension">#</a></h3>
 <p>A <strong>measure-as-dimension</strong> field is a member of the <strong>query dimension</strong> whose value is the result of evaluating a measure (or a scalar expression over such a measure), not a physical dataset column. It remains a query-dimension role (<a href="explanation--dimensions.html">dimension roles</a>): it contributes to the <strong>query result grain</strong>. It does not declare dataset identity.</p>
-<p>Explanation: <a href="explanation--measure-as-dimension.html">Measure-as-dimension</a>. This section states the intended multi-pass contract. The <a href="explanation--measure-as-dimension.html">explanation</a> identifies checked shapes and the classification stages to inspect. The compiler models these query columns separately from physical dimension columns and ordinary output measures while reusing normal measure calculation behavior.</p>
+<p>Explanation: <a href="explanation--measure-as-dimension.html">Measure-as-dimension</a>. This section states the intended multi-pass contract. The <a href="explanation--measure-as-dimension.html">explanation</a> describes the classification stages to inspect. The compiler models these query columns separately from physical dimension columns and ordinary output measures while reusing normal measure calculation behavior.</p>
 <p><a id="371-syntax-on-columnsdimension"></a></p>
 <h4 id="syntax-on-columnsdimension">Syntax on <code>columns.dimension</code></h4>
 <p>Authoring forms and capability boundaries (DML-format query):</p>
@@ -475,10 +475,10 @@ GROUP BY dt_quarter, brand
 <td>Query-dimension formula that replaces evaluation dimension via <code>dimension:</code> / uses <code>rank</code>; not the <code>+d</code> multi-pass attachment pattern</td>
 </tr>
 </tbody></table>
-<p>Prefer <code>type: query</code> for authoring and validating these bindings. SQL shown in generated fixture headers is not proof that the corresponding Model Query SQL round trip is supported.</p>
+<p>Prefer <code>type: query</code> for authoring and validating these bindings.</p>
 <p><a id="372-evaluation-semantics-multi-pass"></a></p>
 <h4 id="evaluation-semantics-multi-pass">Evaluation semantics (multi-pass)</h4>
-<p>Let <code>M</code> be the measure-as-dimension expression, <code>K</code> its explicitly authored <code>+d</code> fields, and <code>Q</code> the ordinary query-dimension fields. Its evaluation and attachment grain is <code>G = Q ∪ K</code>, excluding measure-derived labels. Internal aggregation stages do not redefine <code>K</code>.</p>
+<p>Let <code>M</code> be the measure-as-dimension expression, <code>K</code> its explicitly authored <code>+d</code> fields, and <code>Q</code> the ordinary query-dimension fields. Its evaluation and attachment grain is <code>G = Q ∪ K</code>, excluding measure-derived labels. Intermediate aggregation stages do not redefine <code>K</code>.</p>
 <ol>
 <li><strong>Fine-grain evaluation.</strong> Evaluate every measure-as-dimension at <code>G</code>. Evaluate ordinary output measures at <code>G</code> as well, preserving the states or component measures required for later rollup.</li>
 <li><strong>Attach on the complete classification key <code>G</code>.</strong> The classification relation must have one scalar value per complete key. If it is not co-located with consuming measures, attach it before grouping those measures by its value. Store-month classification requires store and month in the join, not just <code>+d: store_id</code>. Coarser attachment requires its complete key to be available or provably derivable in the consumer; a finer attachment requires an explicit drill-down and rollup. Preserve NULL-key and query-population semantics.</li>
@@ -494,18 +494,18 @@ GROUP BY dt_quarter, brand
 <h4 id="d-compatibility"><code>+d</code> compatibility</h4>
 <p>Use explicit entity keys on the classification and participating sibling drill-down references. Compatibility is determined by resolved evaluation dimensions and scope, not only the spelling of <code>+d</code> payloads.</p>
 <p><strong>Shared <code>+d</code>.</strong> Every measure-as-dimension requires an explicit complete key. Several independent labels are allowed only when their keys are equal as sets; declaration order within the key is irrelevant.</p>
-<p><strong>Bare references.</strong> Do not infer entity grain from sibling measures. Use an explicit <code>+d</code> or <code>dimension:</code> entity key; a bare measure binding is rejected. Both forms compile for the checked customer-count classifier; that observation does not establish every classification shape. Adding or removing an output metric must not change classification membership.</p>
+<p><strong>Bare references.</strong> Do not infer entity grain from sibling measures. Use an explicit <code>+d</code> or <code>dimension:</code> entity key; a bare measure binding is rejected. Adding or removing an output metric must not change classification membership.</p>
 <p><strong>Different keys.</strong> Independent labels with unequal keys are rejected. A label may not depend on another label in the same query. General bridging between different entity grains requires a separate modeled relation.</p>
 <p><a id="374-constraints"></a></p>
 <h4 id="constraints">Constraints</h4>
 <ol>
-<li><p>Classification requires explicit entity keys (<code>+d</code> preferred; <code>dimension:</code> is also recognized). Multiple-label compatibility and safe rollup are contract requirements, not blanket release guarantees; validate the exact query.</p>
+<li><p>Classification requires explicit entity keys (<code>+d</code> preferred; <code>dimension:</code> is also recognized). Validate the exact query, classification membership, and rollup results.</p>
 </li>
-<li><p>General period-modifier combinations are unverified. test_82d exercises a <code>mat</code> rolling-year classifier; this does not establish <code>yoy</code>/<code>pop</code> correctness. Use only combinations with explicit classification/report time scope and result evidence.</p>
+<li><p>Use period-modifier combinations only with explicit classification and report time scope, and verify results against independent expectations.</p>
 </li>
 <li><p>Scalar transformations may be inline or named. They must yield one determined value per complete classification key.</p>
 </li>
-<li><p>Measure <code>dimensions:</code> allowlists and grain-safety rules (<a href="#35-grain-safety-enforcement-existing-compiler-behavior">grain safety</a>) apply to every measure reference inside the measure-as-dimension expression at its effective evaluation grain.</p>
+<li><p>Measure <code>dimensions:</code> allowlists and grain-safety rules (<a href="#35-grain-safety-rules">grain safety</a>) apply to every measure reference inside the measure-as-dimension expression at its effective evaluation grain.</p>
 </li>
 <li><p>Cross-dataset auto-join (<a href="#34-cross-dataset-auto-join">cross-dataset composition</a>) still aggregates each dataset’s measures to a common query grain; a measure-as-dimension field is part of that query grain after attachment and roll-up.</p>
 </li>
@@ -547,10 +547,10 @@ report:
 </ul>
 <p><a id="45-modifier-composition"></a></p>
 <h2 id="modifier-composition">Modifier composition <a class="section-link" aria-label="Link to section" href="#modifier-composition">#</a></h2>
-<p>Preserve authored modifier order. Several macros may create intermediate measures; time macros on multi-path functions may instead propagate into each branch. See <a href="reference--modifiers.html#25-modifier-stacking">stacking semantics</a> and its release probes.</p>
+<p>Preserve authored modifier order. Several macros may create intermediate measures; time macros on multi-path functions may instead propagate into each branch. See <a href="reference--modifiers.html#25-modifier-stacking">stacking semantics</a>.</p>
 <p>Write one YAML key per modifier: <code>{+f: {a: 1, b: 2}}</code>, not repeated <code>+f</code> keys. <code>-df</code> combines dimension removal with filter removal.</p>
 <p><strong>Same-dimension modifier conflicts:</strong></p>
-<p>The language contract requires a compile error when the field set of <code>+d</code> intersects the field set of either <code>-d</code> or <code>-df</code> within one modifier object. The compiler enforces this requirement since the 2026-11-15 fix (verified on the 2026-11-20, 2026-11-23, and 2026-11-29 builds); the diagnostic names the reference, the modifier pair, and the intersecting fields. Do <strong>not</strong> algebraically cancel to bare <code>{m}</code>, and do <strong>not</strong> silently rewrite <code>{+d: x, -df: x}</code> into <code>{-f: x}</code> (when the output grain already contains <code>x</code>, <code>-df</code> and <code>-f</code> differ).</p>
+<p>The field set of <code>+d</code> must not intersect the field set of either <code>-d</code> or <code>-df</code> within one modifier object. Such a modifier object is illegal because it has no unique reading. Do <strong>not</strong> algebraically cancel it to bare <code>{m}</code>, and do <strong>not</strong> treat <code>{+d: x, -df: x}</code> as equivalent to <code>{-f: x}</code> (when the output grain already contains <code>x</code>, <code>-df</code> and <code>-f</code> differ).</p>
 <table>
 <thead>
 <tr>
@@ -560,7 +560,7 @@ report:
 </thead>
 <tbody><tr>
 <td><code>{销量: {+d: 门店, -d: 门店}}</code></td>
-<td>Add and remove the same field — no unique silent reading; canceling to <code>{销量}</code> hides typos and diverges from <code>AVG({销量: {+d: 门店}})</code> (equal weight per store)</td>
+<td>Add and remove the same field — no unique reading; canceling to <code>{销量}</code> hides typos and diverges from <code>AVG({销量: {+d: 门店}})</code> (equal weight per store)</td>
 </tr>
 <tr>
 <td><code>{销量: {+d: 门店, -df: 门店}}</code></td>
@@ -568,5 +568,5 @@ report:
 </tr>
 </tbody></table>
 <p>Authors who intend a clear reading must write one of: <code>{销量}</code> / <code>SUM({销量: {+d: 门店}})</code> / <code>{销量: {-d:…\|-df:…\|-f:…}}</code>.<br><strong>Different</strong> dimensions may still coexist, e.g. <code>SUM({销量: {+d: 门店, -d: 品牌}})</code>.</p>
-<p>Builds since 2026-11-15 reject the checked same-field dimension conflicts with <code>conflicting dimension modifiers +d and -d/-df for [fields]</code> instead of repeating regional totals (verified on the 2026-11-20, 2026-11-23, and 2026-11-29 builds). Authors who hit the diagnostic should pick one of the forms above.</p>
+<p>Authors who hit this diagnostic should pick one of the forms above.</p>
 </main></body></html>

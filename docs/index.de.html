@@ -1,8 +1,9 @@
-<!doctype html><html data-search-title="DML: Gemeinsame Kennzahlen für Berichte" lang="de" data-course-locale="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML: Gemeinsame Kennzahlen für Berichte</title><link rel="stylesheet" href="official.css?v=6a3ff6e4bb"><script src="legacy-routes.js?v=c11d9693ef"></script><meta name="description" content="Definieren Sie Nettoerlös oder Bruttomarge in DML. Monats- und Regionalberichte können dieselbe Formel verwenden. Sehen Sie sich das erzeugte SQL an oder führen Sie es mit denselben Daten wie Ihren bisherigen B"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/index.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/index.zh.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/index.ja.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/index.de.html"><link rel="alternate" hreflang="x-default" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><meta property="og:type" content="website"><meta property="og:title" content="DML: Gemeinsame Kennzahlen für Berichte"><meta property="og:description" content="Definieren Sie Nettoerlös oder Bruttomarge in DML. Monats- und Regionalberichte können dieselbe Formel verwenden. Sehen Sie sich das erzeugte SQL an oder führen Sie es mit denselben Daten wie Ihren bisherigen B"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/index.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><a class="skip" href="#main">Zum Inhalt</a><header><div class="bar"><a class="brand" href="index.de.html">DML</a><nav><a data-text="docs" href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a></nav><div class="tools"><a href="search.de.html">Dokumentation durchsuchen</a><a lang="en" hreflang="en" href="index.en.html">English</a><a lang="zh" hreflang="zh" href="index.zh.html">中文</a><a lang="ja" hreflang="ja" href="index.ja.html">日本語</a></div></div></header><main id="main"><div class="wrap">
+<!doctype html><html data-search-title="DML: Gemeinsame Kennzahlen für Berichte" lang="de" data-course-locale="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML: Gemeinsame Kennzahlen für Berichte</title><link rel="stylesheet" href="official.css?v=24f975969e"><script src="legacy-routes.js?v=c11d9693ef"></script><meta name="description" content="DML ist ein Kennzahlenmodell in YAML. Ein Bericht nennt nur die Kennzahlen und die Gruppierung, die er braucht; dmlc übersetzt das in prüfbares SQL und führt es auf Ihrer vorhandenen Datenbank aus."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/index.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/index.zh.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/index.ja.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/index.de.html"><link rel="alternate" hreflang="x-default" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><meta property="og:type" content="website"><meta property="og:title" content="DML: Gemeinsame Kennzahlen für Berichte"><meta property="og:description" content="DML ist ein Kennzahlenmodell in YAML. Ein Bericht nennt nur die Kennzahlen und die Gruppierung, die er braucht; dmlc übersetzt das in prüfbares SQL und führt es auf Ihrer vorhandenen Datenbank aus."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/index.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><a class="skip" href="#main">Zum Inhalt</a><header><div class="bar"><a class="brand" href="index.de.html">DML</a><nav><a data-text="docs" href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a></nav><div class="tools"><a href="search.de.html">Dokumentation durchsuchen</a><a lang="en" hreflang="en" href="index.en.html">English</a><a lang="zh" hreflang="zh" href="index.zh.html">中文</a><a lang="ja" hreflang="ja" href="index.ja.html">日本語</a></div></div></header><main id="main"><div class="wrap">
 <div class="hero" id="metric-theatre">
-<h1>Eine Formel für mehrere Berichte</h1>
-<p>Definieren Sie Nettoerlös oder Bruttomarge in DML. Monats- und Regionalberichte können dieselbe Formel verwenden. Sehen Sie sich das erzeugte SQL an oder führen Sie es mit denselben Daten wie Ihren bisherigen Bericht aus und vergleichen Sie die Ergebnisse.</p>
-<div class="actions"><a href="docs.de.html" class="button">Dokumentation lesen</a><a href="learn.de.html" class="secondary">An Beispielen lernen</a></div></div>
+<h1>Jede Kennzahl einmal definieren.<br>Jeder Bericht zeigt dieselbe Zahl.</h1>
+<p>DML ist ein Kennzahlenmodell in YAML. Ein Bericht nennt nur die Kennzahlen und die Gruppierung, die er braucht; dmlc übersetzt das in prüfbares SQL und führt es auf Ihrer vorhandenen Datenbank aus.</p>
+<div class="actions"><a href="#refunds" class="button">Ein Beispiel ansehen</a><a href="docs.de.html" class="secondary">Dokumentation lesen</a></div>
+<p class="hero-note">Übersetzt nach DuckDB, PostgreSQL, MySQL, SQL Server, SQLite und AnalyticDB MySQL.</p></div>
 <section id="refunds">
 <h2>Was ändert sich, wenn Sie Erstattungen abziehen?</h2>
 <p>Der Monatsbericht fasst Bestellungen nach Monat zusammen, der Regionalbericht nach Region. Beide verwenden den Nettoerlös. Ändern Sie eine Zeile im Modell und führen Sie beide Abfragen erneut aus.</p>
@@ -19,7 +20,7 @@
 <tr><td>Monatsbericht</td><td>Februar</td><td>230</td><td>200</td></tr>
 <tr><td>Regionalbericht</td><td>Ost</td><td>250</td><td>210</td></tr>
 <tr><td>Regionalbericht</td><td>West</td><td>80</td><td>80</td></tr></tbody></table></div></div>
-<p>Beide Erstattungen betreffen die Region Ost: 10 im Januar und 30 im Februar. In der Region West gab es keine Erstattung. Der Nettoerlös im Westen bleibt bei 80.</p>
+<p>Beide Erstattungen betreffen die Region Ost: 10 im Januar und 30 im Februar. In der Region West gab es keine Erstattung. Der Nettoerlös im Westen bleibt bei 80. Keine der beiden Abfragen wurde geändert.</p>
 <details>
 <summary>Modell und beide Abfragen ansehen</summary>
 <pre><code>dialect: duckdb
@@ -46,10 +47,64 @@ NettoerlösVormonat:
 <h3>Monatsbericht</h3>
 <pre><code>SELECT dt_month, AGG(Nettoerlös) FROM MODEL GROUP BY dt_month ORDER BY dt_month</code></pre>
 <h3>Regionalbericht</h3>
-<pre><code>SELECT Region, AGG(Nettoerlös) FROM MODEL GROUP BY Region ORDER BY Region</code></pre><h3>Februar mit Januar vergleichen</h3><p>Wählen Sie mit dt_month den Februar. Mit pp erhalten Sie für dieselbe Kennzahl den Nettoerlös des Vormonats. Nach Abzug der Erstattungen liegt der Nettoerlös im Februar bei 200 und im Januar bei 90.</p><pre><code>SELECT AGG(Nettoerlös), AGG(NettoerlösVormonat) FROM MODEL WHERE dt_month='2025-02-01'</code></pre><a href="task-examples.de.zip" class="">Ausführbare Beispiele herunterladen</a><p>Öffnen Sie im entpackten Projekt den Ordner net-revenue und führen Sie diese Befehle aus:</p><pre><code>dmlc -q --model=model.dml monthly.sql
-dmlc -q --model=model.dml regional.sql
-dmlc -q --model=after-refunds/model.dml monthly.sql
-dmlc -q --model=after-refunds/model.dml regional.sql
-dmlc -q --model=after-refunds/model.dml previous-month.sql</code></pre></details>
+<pre><code>SELECT Region, AGG(Nettoerlös) FROM MODEL GROUP BY Region ORDER BY Region</code></pre><h3>Februar mit Januar vergleichen</h3><p>Wählen Sie mit dt_month den Februar. Mit pp erhalten Sie für dieselbe Kennzahl den Nettoerlös des Vormonats. Nach Abzug der Erstattungen liegt der Nettoerlös im Februar bei 200 und im Januar bei 90.</p><pre><code>SELECT AGG(Nettoerlös), AGG(NettoerlösVormonat) FROM MODEL WHERE dt_month='2025-02-01'</code></pre><a href="task-examples.de.zip" class="">Ausführbare Beispiele herunterladen</a><p>Öffnen Sie im entpackten Projekt den Ordner net-revenue und führen Sie die folgenden Befehle aus. Das Archiv enthält keinen Compiler; dmlc und die SHA-256-Prüfsumme erhalten Sie bei Ihrer Projektverwaltung oder Ihrem Produktkontakt.</p><pre><code>dmlc -q --with-validation --model=model.dml monthly.sql
+dmlc -q --with-validation --model=model.dml regional.sql
+dmlc -q --with-validation --model=after-refunds/model.dml monthly.sql
+dmlc -q --with-validation --model=after-refunds/model.dml regional.sql
+dmlc -q --with-validation --model=after-refunds/model.dml previous-month.sql</code></pre></details>
+</section>
+<section id="fit">
+<h2>Passt DML zu Ihnen?</h2>
+<div class="fit">
+<div>
+<h3>Einen Versuch wert, wenn Sie</h3>
+<ul>
+<li>dieselbe Kennzahl (Umsatz, Bruttomarge, Wiederkaufrate) in mehreren Berichten und SQL-Skripten schreiben und die Zahlen oft nicht übereinstimmen,</li>
+<li>für Vorjahr, Vorperiode, Jahr bis heute oder Anteile bei jeder neuen Gruppierung eine Unterabfrage oder Fensterfunktion neu schreiben,</li>
+<li>nach dem Verknüpfen einer Nachschlagetabelle höhere Summen sehen und Doppelzählungen suchen müssen,</li>
+<li>dem Fachbereich erklären müssen, wie eine Zahl entsteht, und das zugehörige SQL zeigen wollen.</li></ul></div>
+<div>
+<h3>Wahrscheinlich nicht nötig, wenn Sie</h3>
+<ul>
+<li>nur ein oder zwei einfache Berichte auf einer Tabelle haben. Einfaches SQL ist dann leichter.</li>
+<li>Bestellungen auslösen, Freigaben erteilen oder Daten in Fachsysteme zurückschreiben müssen. DML liest und rechnet nur.</li>
+<li>nur eine Kennzahlendokumentation brauchen, die nie ausgeführt wird.</li></ul></div></div>
+</section>
+<section id="for-sql-users">
+<h2>Vier Dinge, die SQL-Berichtsautoren wichtig sind</h2>
+<div class="points">
+<div>
+<h3>Erst aggregieren, dann verknüpfen</h3>
+<p>Kennzahlen aus verschiedenen Datensätzen werden jeweils auf die Gruppierung der Abfrage aggregiert und dann über gemeinsame Dimensionsfelder zusammengeführt. 1:n-Verknüpfungen wiederholen keine Detailzeilen in einer Summe. Voraussetzung sind eindeutige deklarierte Schlüssel; dmlc kann das an der Datenbank prüfen.</p>
+<p class="links"><a href="explanation--dimensions.de.html">Dimensionen und Granularität</a><a href="duplicate-key.de.html">Ein Verkauf doppelt gezählt</a></p></div>
+<div>
+<h3>Vergleichszeiträume gehören zur Kennzahl</h3>
+<pre><code>Nettoerlös_Vorperiode: '{Nettoerlös: pp}'</code></pre>
+<p>pp (Vorperiode), ya (gleiche Periode im Vorjahr) und ytd (Jahr bis heute) folgen der Zeitgranularität der Abfrage: monatlich ergibt den Vormonat, quartalsweise das Vorquartal. Kein SQL-Umbau je Granularität.</p>
+<p class="links"><a href="reference--modifiers.de.html">Kennzahlmodifikatoren</a></p></div>
+<div>
+<h3>Quoten nach Definition aggregieren, nicht mitteln</h3>
+<p>Bruttomarge ist Rohertrag geteilt durch Nettoerlös. Kumuliert werden Zähler und Nenner zuerst summiert: Nord hat im Januar 40 % und im Februar 20 %, zusammen also 25 %, nicht den Mittelwert 30 %.</p>
+<p class="links"><a href="guide--cumulative-margin-de.html">Kumulierte Bruttomarge</a><a href="reference--semantics.de.html">Auswertungssemantik</a></p></div>
+<div>
+<h3>Lesbares SQL, vergleichbare Ergebnisse</h3>
+<p>Jede Modellabfrage wird in SQL für Ihre Zieldatenbank übersetzt, das Sie vor der Ausführung prüfen können. Bei einer Migration führen Sie bisheriges SQL und DML-Abfrage auf denselben Daten aus und vergleichen Zeile für Zeile.</p>
+<p class="links"><a href="how-to--compile-and-validate.de.html#5-execute-and-compare-results">Auf denselben Daten vergleichen</a></p></div></div>
+</section>
+<section id="start-here">
+<h2>Wo anfangen</h2>
+<div class="routes">
+<div>
+<h3>Neu bei DML</h3>
+<p>Sehen Sie sich die Animation zur Bruttomarge in fünf Szenen an und durchlaufen Sie dann das Tutorial mit zwölf Kapiteln im Browser. Keine Installation nötig.</p>
+<p class="links"><a href="learn.de.html">DML lernen</a><a href="journey.de.html">Interaktives Tutorial</a></p></div>
+<div>
+<h3>Sie haben bereits SQL-Berichte</h3>
+<p>Beginnen Sie mit einem Definitionsstreit: Dieselben sechs Bestellungen ergeben eine Wiederkaufrate von 50 % oder 25 %. Wählen Sie dann eine vertraute Kennzahl und vergleichen Sie sie mit Ihrem SQL.</p>
+<p class="links"><a href="repeat-purchases.de.html">Fallbeispiel Wiederkauf</a><a href="checked-exercise-de.html">Einen ersten Bericht prüfen</a></p></div>
+<div>
+<h3>Sie interessiert das Sprachdesign</h3>
+<p>Wie Dimensionen festlegen, was eine Zeile bedeutet, auf welcher Granularität eine Kennzahl ausgewertet wird und wie ein Kennzahlwert zur Gruppierung wird.</p>
+<p class="links"><a href="explanation--core-concepts.de.html">Grundkonzepte</a><a href="reference--semantics.de.html">Auswertungssemantik</a><a href="explanation--measure-as-dimension.de.html">Kennzahl als Dimension</a></p></div></div>
 </section></div>
 <nav aria-label="Languages" class="language-links" style="display:flex;flex-wrap:wrap;gap:1em;margin:1.5em 0"><a lang="en" hreflang="en" href="index.en.html">English</a><a lang="zh" hreflang="zh" href="index.zh.html">中文</a><a lang="ja" hreflang="ja" href="index.ja.html">日本語</a><a lang="de" hreflang="de" href="index.de.html">Deutsch</a></nav></main></body></html>

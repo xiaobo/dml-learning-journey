@@ -1,5 +1,5 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kommandozeilen-Referenz · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="dmlc [options] [&lt;file&gt;] — ohne Modus-Flag führt der Befehl eine Abfrage aus &lt;file&gt; oder stdin aus (-q/--query ist optional). Werte werden als --option=VALUE übergeben; die unten genannten Standardwerte gelten, "><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--cli.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Kommandozeilen-Referenz · DML"><meta property="og:description" content="dmlc [options] [&lt;file&gt;] — ohne Modus-Flag führt der Befehl eine Abfrage aus &lt;file&gt; oder stdin aus (-q/--query ist optional). Werte werden als --option=VALUE übergeben; die unten genannten Standardwerte gelten, "><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--cli-ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--cli.html">English</a> <a lang="zh" hreflang="zh" href="reference--cli-zh.html">中文</a></header><main><h1 id="kommandozeilen-referenz">Kommandozeilen-Referenz</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#modi-einen-wählen">Modi (einen wählen)</a></li><li><a href="#allgemeine-optionen">Allgemeine Optionen</a></li><li><a href="#ergebnisoptionen">Ergebnisoptionen</a></li><li><a href="#kompilierungsoptionen">Kompilierungsoptionen</a></li><li><a href="#abfrageoptionen">Abfrageoptionen</a></li><li><a href="#to-dml-optionen">To-DML-Optionen</a></li><li><a href="#prettify-optionen">Prettify-Optionen</a></li><li><a href="#explain-change-optionen">Explain-change-Optionen</a></li><li><a href="#ausgabeerweiterungen">Ausgabeerweiterungen</a></li><li><a href="#exit-codes-und-berichte">Exit-Codes und Berichte</a></li><li><a href="#umgebung">Umgebung</a></li><li><a href="#hinweise">Hinweise</a></li></ul></details>
-<p><code>dmlc [options] [&lt;file&gt;]</code> — ohne Modus-Flag führt der Befehl eine Abfrage aus <code>&lt;file&gt;</code> oder stdin aus (<code>-q</code>/<code>--query</code> ist optional). Werte werden als <code>--option=VALUE</code> übergeben; die unten genannten Standardwerte gelten, wenn eine Option fehlt. <code>dmlc --help</code> zeigt die gebräuchliche Teilmenge; <code>dmlc --advanced-help</code> zeigt alle Flags, einschließlich einiger interner Modi, die auf dieser Seite nicht behandelt werden.</p>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kommandozeilen-Referenz · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="dmlc [options] [&lt;file&gt;] — ohne Modus-Flag führt der Befehl eine Abfrage aus &lt;file&gt; oder stdin aus (-q/--query ist optional). Werte werden als --option=VALUE übergeben; die unten genannten Standardwerte gelten, "><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--cli.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Kommandozeilen-Referenz · DML"><meta property="og:description" content="dmlc [options] [&lt;file&gt;] — ohne Modus-Flag führt der Befehl eine Abfrage aus &lt;file&gt; oder stdin aus (-q/--query ist optional). Werte werden als --option=VALUE übergeben; die unten genannten Standardwerte gelten, "><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--cli-ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--cli.html">English</a> <a lang="zh" hreflang="zh" href="reference--cli-zh.html">中文</a></header><main><h1 id="kommandozeilen-referenz">Kommandozeilen-Referenz</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#modi-einen-wählen">Modi (einen wählen)</a></li><li><a href="#allgemeine-optionen">Allgemeine Optionen</a></li><li><a href="#ergebnisoptionen">Ergebnisoptionen</a></li><li><a href="#kompilierungsoptionen">Kompilierungsoptionen</a></li><li><a href="#abfrageoptionen">Abfrageoptionen</a></li><li><a href="#to-dml-optionen">To-DML-Optionen</a></li><li><a href="#prettify-optionen">Prettify-Optionen</a></li><li><a href="#explain-change-optionen">Explain-change-Optionen</a></li><li><a href="#ausgabeerweiterungen">Ausgabeerweiterungen</a></li><li><a href="#exit-codes-und-berichte">Exit-Codes und Berichte</a></li><li><a href="#umgebung">Umgebung</a></li><li><a href="#hinweise">Hinweise</a></li></ul></details>
+<p><code>dmlc [options] [&lt;file&gt;]</code> — ohne Modus-Flag führt der Befehl eine Abfrage aus <code>&lt;file&gt;</code> oder stdin aus (<code>-q</code>/<code>--query</code> ist optional). Werte werden als <code>--option=VALUE</code> übergeben; die unten genannten Standardwerte gelten, wenn eine Option fehlt. <code>dmlc --help</code> zeigt die gebräuchliche Teilmenge; <code>dmlc --advanced-help</code> zeigt alle Flags, einschließlich erweiterter Modi, die auf dieser Seite nicht behandelt werden.</p>
 <h2 id="modi-einen-wählen">Modi (einen wählen) <a class="section-link" aria-label="Link zum Abschnitt" href="#modi-einen-wählen">#</a></h2>
 <table>
 <thead>
@@ -10,7 +10,7 @@
 </thead>
 <tbody><tr>
 <td><code>-q</code>, <code>--query</code></td>
-<td>Abfrage aus <code>&lt;file&gt;</code> oder stdin ausführen (Standardmodus). Reine Abfragefläche: Ad-hoc-Schreib-SQL wird auf jeder Verbindung abgelehnt (<code>READ_ONLY_VIOLATION</code>); die Abfrage kann bei Bedarf Materialisierungsprozeduren automatisch installieren oder aktualisieren.</td>
+<td>Abfrage aus <code>&lt;file&gt;</code> oder stdin ausführen (Standardmodus). Reine Abfragefläche: Ad-hoc-Schreib-SQL wird auf jeder Verbindung abgelehnt (<code>READ_ONLY_VIOLATION</code>); von der Abfrage benötigte verwaltete Laufzeitobjekte können Schreibrechte auf einer beschreibbaren Verbindung erfordern.</td>
 </tr>
 <tr>
 <td><code>-c</code>, <code>--compile</code></td>
@@ -19,10 +19,6 @@
 <tr>
 <td><code>--validate</code></td>
 <td>Abfrage oder Modell ohne Ausführung validieren (Bericht zu deklarierten Schlüsseln und Datenbankakzeptanz).</td>
-</tr>
-<tr>
-<td><code>--lint</code></td>
-<td>Syntax einer DML- oder Model-Query-Datei prüfen.</td>
 </tr>
 <tr>
 <td><code>-t</code>, <code>--to-dml</code></td>
@@ -38,7 +34,7 @@
 </tr>
 <tr>
 <td><code>--init</code></td>
-<td>Die modellunabhängige Laufzeit (Kalender + Materialisierungskatalog/-prozeduren) auf der Verbindung installieren oder die Skripte mit <code>--artifacts</code> ausgeben.</td>
+<td>Die modellunabhängigen Laufzeitobjekte auf der Verbindung installieren oder die Skripte mit <code>--artifacts</code> ausgeben.</td>
 </tr>
 <tr>
 <td><code>-s</code>, <code>--setup</code></td>
@@ -130,7 +126,7 @@
 </thead>
 <tbody><tr>
 <td><code>--artifacts=DIR</code></td>
-<td>Haupt-SQL, Setup-/Prepare-SQL und Debug-Dateien in <code>DIR</code> speichern.</td>
+<td>Haupt-SQL und unterstützende Kompilierungsartefakte in <code>DIR</code> speichern.</td>
 </tr>
 <tr>
 <td><code>--embed</code></td>
@@ -142,7 +138,11 @@
 </tr>
 <tr>
 <td><code>--normalize-names=true|false</code></td>
-<td>Mit <code>false</code> die SQL-Bezeichnerschreibweise beibehalten (Standard <code>true</code>).</td>
+<td>Mit <code>false</code> die SQL-Bezeichnerschreibweise beibehalten (Standard <code>true</code>). Bei <code>--compile</code> ist diese Option nur für gewöhnliches SQL verfügbar.</td>
+</tr>
+<tr>
+<td><code>--query-name=NAME</code></td>
+<td>Eine Abfrage aus einer <code>.dml</code>-Datei mit mehreren Abfragen auswählen.</td>
 </tr>
 </tbody></table>
 <h2 id="abfrageoptionen">Abfrageoptionen <a class="section-link" aria-label="Link zum Abschnitt" href="#abfrageoptionen">#</a></h2>
@@ -200,7 +200,7 @@
 </tr>
 <tr>
 <td><code>--materialize[=NAME]</code></td>
-<td>Für jedes Dataset eine Materialisierung hinzufügen; ohne <code>NAME</code> wird ein automatischer <code>MAZ_</code>-Name vergeben.</td>
+<td>Für jedes Dataset eine Materialisierung hinzufügen; ohne <code>NAME</code> wird ein automatischer Name vergeben.</td>
 </tr>
 </tbody></table>
 <h2 id="prettify-optionen">Prettify-Optionen <a class="section-link" aria-label="Link zum Abschnitt" href="#prettify-optionen">#</a></h2>
@@ -311,7 +311,7 @@
 <td><code>.json</code>, <code>.csv</code></td>
 </tr>
 <tr>
-<td>lint, setup, list-columns</td>
+<td>setup, list-columns</td>
 <td><code>.json</code>, <code>.txt</code></td>
 </tr>
 </tbody></table>

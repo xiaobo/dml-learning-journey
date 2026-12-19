@@ -1,6 +1,6 @@
-<!doctype html><html lang="en" data-course-locale="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML documentation</title><link rel="stylesheet" href="official.css?v=6a3ff6e4bb"><script src="legacy-routes.js?v=c11d9693ef"></script><meta name="description" content="Start with a sales report, or look up a language rule, a validation step or an error."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/docs.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/docs.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/docs.zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/docs.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/docs.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="DML documentation"><meta property="og:description" content="Start with a sales report, or look up a language rule, a validation step or an error."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/docs.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.en.html">DML</a><nav><a data-text="docs" href="docs.html">Docs</a><a href="learn.en.html">Learn</a></nav><div class="tools"><a href="search.html">Search docs</a><a lang="zh" hreflang="zh" href="docs.zh.html">中文</a><a lang="de" hreflang="de" href="docs.de.html">Deutsch</a><a lang="ja" hreflang="ja" href="docs.ja.html">日本語</a></div></div></header><main id="main"><div class="layout">
+<!doctype html><html lang="en" data-course-locale="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML documentation</title><link rel="stylesheet" href="official.css?v=24f975969e"><script src="legacy-routes.js?v=c11d9693ef"></script><meta name="description" content="Start with a sales report, or look up a language rule, a validation step or an error."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/docs.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/docs.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/docs.zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/docs.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/docs.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="DML documentation"><meta property="og:description" content="Start with a sales report, or look up a language rule, a validation step or an error."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/docs.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.en.html">DML</a><nav><a data-text="docs" href="docs.html">Docs</a><a href="learn.en.html">Learn</a></nav><div class="tools"><a href="search.html">Search docs</a><a lang="zh" hreflang="zh" href="docs.zh.html">中文</a><a lang="de" hreflang="de" href="docs.de.html">Deutsch</a><a lang="ja" hreflang="ja" href="docs.ja.html">日本語</a></div></div></header><main id="main"><div class="layout">
 <aside>
-<div>Documentation</div><a href="docs.html#start" class="">Quick start</a><a href="docs.html#guides" class="">How-to guides</a><a href="docs.html#reference" class="">Language reference</a><a href="docs.html#errors" class="">Troubleshooting</a><a href="docs.html#verify" class="">Verify results</a></aside>
+<div>Documentation</div><a href="docs.html#start" class="">Quick start</a><a href="docs.html#concepts" class="">Understand DML</a><a href="docs.html#guides" class="">How-to guides</a><a href="docs.html#reference" class="">Language reference</a><a href="docs.html#errors" class="">Troubleshooting</a><a href="docs.html#verify" class="">Verify results</a></aside>
 <article>
 <h1>DML documentation</h1>
 <p>Start with a sales report, or look up a language rule, a validation step or an error.</p>
@@ -13,38 +13,53 @@
 <li><a href="journey.en.html">Interactive DML tutorial</a></li>
 <li><a href="tutorials--first-query.html">Compile your first query</a></li></ul>
 </section>
+<section id="concepts">
+<h2>Understand DML</h2>
+<p>If you have written complex report SQL, start here: how DML decides what a row means, at which grain a measure is evaluated, and why joins do not duplicate totals.</p>
+<ul>
+<li><a href="explanation--core-concepts.html">Core concepts</a></li>
+<li><a href="explanation--dimensions.html">Dimension roles and grouping</a></li>
+<li><a href="reference--semantics.html">Evaluation semantics: context, grain and modifier composition</a></li>
+<li><a href="explanation--measure-as-dimension.html">Measure-as-dimension</a></li>
+<li><a href="explanation--window-placement.html">Window placement</a></li>
+<li><a href="explanation--aggregate-on-drive.html">Aggregate-on-drive queries</a></li>
+<li><a href="explanation--visual-introduction.html">Introduction to DML concepts</a></li></ul>
+</section>
 <section id="guides"><span id="review-metric-change"></span><span id="what-happens-to-the-monthly-and-regional-reports-when-we-deduct-refunds"></span><span id="find-a-task"></span><span id="examples"></span><span id="usage-guides"></span>
 <h2>How-to guides</h2>
+<h3>Write measures</h3>
 <ul>
 <li><a href="index.en.html#refunds" class="">Change the net revenue formula for two reports</a></li>
 <li><a href="guide--cumulative-margin-en.html" class="">Calculate year-to-date gross margin</a></li>
-<li><a href="examples--compound-key-en.html">Did a sale get counted twice?</a></li>
-<li><a href="task-examples.zip">Download the examples</a></li>
 <li><a href="how-to--define-macros.html">Custom modifiers and database functions</a></li>
-<li><a href="materialization-workflow-en.html">Materialization workflow</a></li>
-<li><a href="examples--index-en.html">Runnable task examples</a></li>
-
-<li><a href="examples--range-lookup-en.html">Effective-date lookup</a></li>
 <li><a href="examples--running-total-en.html">Named running sales</a></li>
 <li><a href="examples--time-context-en.html">Time context and sibling measures</a></li>
 <li><a href="examples--fixed-total-en.html">Fixed totals</a></li>
-<li><a href="examples--duckdb-timezone-en.html">DuckDB timezone recipe</a></li>
-<li><a href="tutorials--interactive-journey.html">Use the interactive journey and its downloadable project</a></li>
 <li><a href="how-to--build-analysis.html">Build an analysis</a></li>
 <li><a href="how-to--design-measures.html">Design reusable measures</a></li>
+<li><a href="guide--share-denominator-en.html">Why a region filter changes the share denominator</a></li></ul>
+<h3>Joins and keys</h3>
+<ul>
+<li><a href="examples--compound-key-en.html">Did a sale get counted twice?</a></li>
+<li><a href="examples--range-lookup-en.html">Effective-date lookup</a></li>
+<li><a href="examples--duckdb-timezone-en.html">DuckDB timezone recipe</a></li>
+<li><a href="guide--duplicate-lookup-en.html">Why duplicate dimension keys can double sales</a></li></ul>
+<h3>Model upkeep, automation and performance</h3>
+<ul>
+<li><a href="materialization-workflow-en.html">Materialization workflow</a></li>
 <li><a href="how-to--design-materializations.html">Design materializations</a></li>
 <li><a href="how-to--write-model-metadata.html">Write model metadata</a></li>
 <li><a href="how-to--review-model.html">Review a model</a></li>
-
-<li><a href="guide--share-denominator-en.html">Why a region filter changes the share denominator</a></li>
-
-<li><a href="guide--duplicate-lookup-en.html">Why duplicate dimension keys can double sales</a></li>
 <li><a href="guide--ci-and-batch-en.html">Gate models and queries in scripts and CI</a></li>
 <li><a href="reference--cli.html">Command line reference: modes, flags, exit codes</a></li>
-<li><a href="reference--performance.html">Performance and capacity</a></li>
-</ul>
+<li><a href="reference--performance.html">Performance and capacity</a></li></ul>
+<h3>Examples and downloads</h3>
+<ul>
+<li><a href="task-examples.zip">Download the examples</a></li>
+<li><a href="examples--index-en.html">Runnable task examples</a></li>
+<li><a href="tutorials--interactive-journey.html">Use the interactive journey and its downloadable project</a></li></ul>
 </section>
-<section id="reference"><span id="concepts"></span><span id="language-reference"></span>
+<section id="reference"><span id="language-reference"></span>
 <h2>Language reference</h2>
 <ul>
 <li><a href="reference--model-structure.html" class="">Datasets, columns and keys</a></li>
@@ -52,12 +67,7 @@
 <li><a href="reference--modifiers.html" class="">Measure modifiers and ytd</a></li>
 <li><a href="reference--examples--composable-metrics.html">Calculate gross profit and margin</a></li>
 <li><a href="explanation--core-concepts.html#2-source-relations-lookups-and-metric-composition">Source relations and composition</a></li>
-<li><a href="explanation--core-concepts.html">Core concepts</a></li>
-<li><a href="explanation--dimensions.html">Dimension roles and grouping</a></li>
 <li><a href="reference--measures.html">Measure declarations</a></li>
-<li><a href="explanation--measure-as-dimension.html">Measure-as-dimension</a></li>
-<li><a href="explanation--window-placement.html">Window placement</a></li>
-<li><a href="explanation--visual-introduction.html">Introduction to DML concepts</a></li>
 <li><a href="reference--README.html">Language reference index</a></li>
 <li><a href="reference--examples--README.html">Language examples</a></li>
 <li><a href="reference--model-query-sql.html#caller-parameters-and-query-kind">Physical and semantic query binding</a></li>

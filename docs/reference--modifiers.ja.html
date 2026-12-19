@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>指標の修飾子 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="このページでは、修飾子に指定する値、フィルターの効果、修飾子の組み合わせを説明します。参照と組み込み関数については、式と関数を参照してください。細かい粒度での集計例では、一連の処理段階を示します。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="指標の修飾子 · DML"><meta property="og:description" content="このページでは、修飾子に指定する値、フィルターの効果、修飾子の組み合わせを説明します。参照と組み込み関数については、式と関数を参照してください。細かい粒度での集計例では、一連の処理段階を示します。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--modifiers.de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--modifiers.html">English</a> <a lang="zh" hreflang="zh" href="reference--modifiers.zh.html">中文</a></header><main><h1 id="measure-modifiers">指標の修飾子</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#payload-structure">修飾子に指定する値の構造</a></li><li><a href="#time-modifiers">時間修飾子</a></li><li><a href="#function-modifiers">関数修飾子</a></li><li><a href="#dimension-modifiers">ディメンション修飾子</a></li><li><a href="#quick-glossary-avoid-ambiguity">用語集（曖昧さを避けるために）</a></li><li><a href="#same-dimension-modifier-conflicts">同じディメンションフィールドに対する修飾子の競合</a></li><li><a href="#-df--combined--d-and--f"><code>-df</code>：<code>-d</code>と<code>-f</code>の組み合わせ</a></li><li><a href="#-d-on-composite-measures-with-full-outer-join">FULL OUTER JOINを使う複合指標での<code>{-d:}</code></a></li><li><a href="#combining-modifiers">修飾子の組み合わせ</a></li><li><a href="#modifier-stacking">修飾子の連続適用</a></li><li><a href="#modifier-matrix">修飾子マトリクス</a></li><li><a href="#修饰符速查">修飾子クイックリファレンス</a></li><li><a href="#time-modifiers-on-composite-ratios">複合比率への時間修飾子の適用</a></li><li><a href="#fixed-axis-totals-and-output-membership">固定軸の合計と出力対象の行</a></li></ul></details>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>指標の修飾子 · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="このページでは、修飾子に指定する値、フィルターの効果、修飾子の組み合わせを説明します。参照と組み込み関数については、式と関数を参照してください。細かい粒度での集計例では、一連の処理段階を示します。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="指標の修飾子 · DML"><meta property="og:description" content="このページでは、修飾子に指定する値、フィルターの効果、修飾子の組み合わせを説明します。参照と組み込み関数については、式と関数を参照してください。細かい粒度での集計例では、一連の処理段階を示します。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--modifiers.de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--modifiers.html">English</a> <a lang="zh" hreflang="zh" href="reference--modifiers.zh.html">中文</a></header><main><h1 id="measure-modifiers">指標の修飾子</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#payload-structure">修飾子に指定する値の構造</a></li><li><a href="#time-modifiers">時間修飾子</a></li><li><a href="#function-modifiers">関数修飾子</a></li><li><a href="#dimension-modifiers">ディメンション修飾子</a></li><li><a href="#quick-glossary-avoid-ambiguity">用語集（曖昧さを避けるために）</a></li><li><a href="#same-dimension-modifier-conflicts">同じディメンションフィールドに対する修飾子の競合</a></li><li><a href="#-df--combined--d-and--f"><code>-df</code>：<code>-d</code>と<code>-f</code>の組み合わせ</a></li><li><a href="#-d-on-composite-measures-with-full-outer-join">FULL OUTER JOINを使う複合指標での<code>{-d:}</code></a></li><li><a href="#combining-modifiers">修飾子の組み合わせ</a></li><li><a href="#modifier-stacking">修飾子の連続適用</a></li><li><a href="#modifier-matrix">修飾子マトリクス</a></li><li><a href="#time-modifiers-on-composite-ratios">複合比率への時間修飾子の適用</a></li><li><a href="#fixed-axis-totals-and-output-membership">固定軸の合計と出力対象の行</a></li></ul></details>
 <p>このページでは、修飾子に指定する値、フィルターの効果、修飾子の組み合わせを説明します。参照と組み込み関数については、<a href="reference--expressions.ja.html">式と関数</a>を参照してください。<a href="reference--examples--aggregation.ja.html">細かい粒度での集計例</a>では、一連の処理段階を示します。</p>
 <h2 id="payload-structure">修飾子に指定する値の構造 <a class="section-link" aria-label="この節へのリンク" href="#payload-structure">#</a></h2>
 <p><code>{measure: {modifier_a: 値, modifier_b: 値}}</code>では、外側のオブジェクトに対象指標を示すキーがちょうど 1 つあります。内側の修飾子マップには、<a href="reference--semantics.ja.html#44-modifier-schema-constraints">修飾子の制約</a>を満たす範囲で複数のキーを指定できます。</p>
@@ -23,7 +23,7 @@
 </tr>
 <tr>
 <td><code>-f</code></td>
-<td>フィルター名または列名を表す文字列、もしくはそれらの名前のリスト</td>
+<td>列名、フィルター名、または両者を含むフラットなリスト</td>
 </tr>
 <tr>
 <td>修飾子名のみ</td>
@@ -55,12 +55,12 @@
 </tbody></table>
 <p><strong>重ねがけ</strong>。修飾子は重ねて適用できます。<code>AGG(売上高, 'ytd', 'ya')</code> は、前年の年初から前年の同じ基準日までの値を返します。適用時の詳しいルールは、<a href="reference--modifiers.ja.html#25-modifier-stacking">修飾子の重ねがけ</a>を参照してください。</p>
 <p><strong>時間コンテキスト</strong>。時間修飾子を使用するには、<code>dim_dt</code> を解決でき、対応するマクロの前提条件を満たしている必要があります。時間フィールドでグループ化すると、コンテキストが最も明確になります。時間フィルターでもコンテキストを指定できます。<a href="reference--model-query-sql.ja.html#35-group-by-rules">Model Query の時間ルール</a>を参照してください。</p>
-<p><strong>カレンダー駆動の期間行:</strong> 比較系・累計系の時間修飾子は、データに存在する期間ではなくシステムカレンダーに対して評価されます。比較期間の行集合は初期化された <code>DML_CALENDAR</code> の月を走査します — 当年の10年前から11年後までのローリングウィンドウ — シフト先にデータを持つカレンダー期間ごとに行を出力します。次の2つの帰結は欠陥ではなく意図された意味論です:</p>
+<p><strong>カレンダー駆動の期間行:</strong> 比較および累積時間修飾子は、データ内に存在する期間ではなく、システム カレンダーに対して評価されます。比較期間行セットは、初期化されたシステム カレンダー期間 (境界付きローリング ウィンドウ) を反復し、シフトされた対応部分にデータがある任意のカレンダー期間の行を出力します。 2 つの結果は、欠陥ではなく意図されたセマンティクスです。</p>
 <ul>
 <li><strong>明示的な時間フィルタがない</strong> <code>GROUP BY</code> 時間クエリでは、当期データのない期間行が出力に含まれます：<code>yoy</code>/<code>pop</code> はデータ終了の1年後の行を生成し、<code>pp</code> は前の値を持つ次の期間を生成し、<code>ytd</code> などの累計形式は最後のデータ年の残りの期間を非 NULL の累計値で埋めます。累計行は値がもっともらしく見えるため、最も誤読しやすいです。</li>
-<li>カレンダーカバレッジ外の期間は、ファクトが存在し、同じメジャーの修飾なし <code>AGG</code> がそれらを表示する場合でも、時間修飾された出力にはまったく現れません。</li>
+<li>カレンダーカバレッジ外の期間は、ファクトが存在し、同じ指標の修飾なし <code>AGG</code> がそれらを表示する場合でも、時間修飾された出力にはまったく現れません。</li>
 </ul>
-<p>時間修飾子クエリは常に明示的な時間フィルタで境界を設定し、境界期間を期待値と照合してください。初期化されたカレンダー範囲外の動作は未定義です。プロビジョニングについては<a href="reference--model-structure.ja.html#system-calendar">システムカレンダー</a>を参照してください。2026-12-11 ビルドで検証済み。</p>
+<p>明示的な時間フィルターを使用して時間修飾子クエリを常にバインドし、境界期間を期待に反して検証します。初期化されたカレンダー範囲外の動作は未定義です。プロビジョニングについては、<a href="reference--model-structure.ja.html#system-calendar">システムカレンダー</a>を参照してください。</p>
 <p><code>dim_dt</code> を使った<strong>期間変換</strong></p>
 <pre><code class="language-sql">SELECT dt_year, dt_quarter,
        AGG({売上高: {dim_dt as quarter: pp}}) as 前四半期売上高
@@ -69,8 +69,8 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <p><code>dim_dt as quarter</code> を指定すると、クエリが年と四半期でグループ化されていても、<code>pp</code> は四半期単位で処理されます。</p>
 <p><a id="22-function-modifiers"></a></p>
 <h2 id="function-modifiers">関数修飾子 <a class="section-link" aria-label="この節へのリンク" href="#function-modifiers">#</a></h2>
-<p><a href="02-syntax--system_macros.dml">システムマクロの参照用コピー</a>では、<code>rank</code>、<code>pot</code>、<code>grand</code>、<code>firstday</code>、<code>lastday</code> などのマクロを定義しています。利用できる名前、数式、前提条件は、選択した実行ファイルに同梱されたリソースで決まります。未知の修飾子に対する診断メッセージには、確認対象のビルドで利用できる名前が表示されます。</p>
-<p><code>firstday</code> と <code>lastday</code> はメジャーを <code>dim_dt as date</code> にピボットするため、日より粗いクエリ時間粒度が必要です。これら（または月へピボットする <code>lastmonth</code>）をピボット先と同じ粒度に適用すると、クラッシュではなく不要なピボットとして拒否されます。2026-12-11 ビルドで検証済み。</p>
+<p><a href="02-syntax--system_macros.dml">システム マクロ リファレンス コピー</a> は、<code>rank</code>、<code>pot</code>、<code>grand</code>、<code>firstday</code>、<code>lastday</code> などのマクロを定義します。選択した実行可能ファイルのパッケージ化されたリソースによって、使用可能な名前、式、および前提条件が決まります。</p>
+<p><code>firstday</code> と <code>lastday</code> は指標を <code>dim_dt as date</code> にピボットするため、クエリの時間粒度が日より粗い必要があります。ピボット先と同じ粒度でこれら（または月にピボットする <code>lastmonth</code>）を適用すると、不要なピボットとして拒否されます。</p>
 <p><strong>フィルター修飾子</strong> <code>+f</code> はスキーマレベルの修飾子です。システムマクロではありません。</p>
 <table>
 <thead>
@@ -106,11 +106,11 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 </tr>
 <tr>
 <td>単純な複合指標 + ソース列に対する述語</td>
-<td>フィルターは依存先のアトミック指標に伝播します。この動作は <code>divide({売上高}, {売上件数})</code> で確認済みです。依存先のすべてにフィルターを適用する場合にのみ使用してください。</td>
+<td><code>divide({売上高}, {売上件数})</code> のように、そのアトミックな依存関係に伝播します。すべての依存関係がフィルターを受け取る必要がある場合にのみ使用します</td>
 </tr>
 <tr>
 <td><code>+d</code> とソース列に対する <code>+f</code> を指定したアトミック指標</td>
-<td>確認した AVG によるロールアップではサポートされています。細かい粒度での集計より先にフィルターが適用されることを確認してください。</td>
+<td>ロールアップでサポートされています。フィルタリングが細粒度の集計よりも前に行われることを検査します。</td>
 </tr>
 <tr>
 <td>集計指標を参照する述語。例は <code>"{売上件数} &gt; 3"</code></td>
@@ -150,12 +150,17 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <tr>
 <td><code>-df: dim</code></td>
 <td><code>{measure: {-df: dim}}</code></td>
-<td>この修飾子は、<code>-d</code> と <code>-f</code> の両方の効果を持ちます。評価ディメンションからフィールドを除く（<code>-d</code>）<strong>とともに</strong>、そのフィールドに対するフィルターを指標の評価から除きます（<code>-f</code>）。除外したフィールド、またはそのフィールドに依存する列（<code>pk()</code> の連鎖を介して依存する列も含む）を参照するクエリの <code>filters:</code> は、粒度を粗くしたクエリの <code>WHERE</code> に<strong>プッシュダウンされません</strong>。リスト形式の <code>{-df: [dim1, dim2]}</code> を使います。DAX の <code>CALCULATE(expr, REMOVEFILTERS(dim))</code> と同等です。</td>
+<td>グループ化の項目とその入力フィルターを除外します。項目のリストも指定できます。</td>
 </tr>
 <tr>
 <td><code>-f: name</code></td>
-<td><code>{measure: {-f: name}}</code></td>
-<td><code>name</code>を参照するフィルターを<strong>指標の評価時に限って</strong>除外します。<code>name</code>には、クエリの<code>filters:</code>で定義した<strong>フィルター名</strong>、または<strong>列名</strong>を指定できます。<code>pk()</code>チェーン経由の依存関係も対象です。リスト形式<code>{-f: [name1, name2]}</code>を使用します。グループ化は<strong>変更されません</strong>。レポートの行集合は引き続きクエリフィルターで決まります。ブロックしたフィルターの対象列が出力粒度を定める列に含まれない場合は、そのフィルターを暗黙に省略せず、<code>EXISTS</code>などで行集合を絞り込みます。</td>
+<td><code>{売上高: {-f: chosen}}</code></td>
+<td>この指標から指定の名前付き入力フィルターを除外し、グループ化は維持します。</td>
+</tr>
+<tr>
+<td><code>-f: column</code></td>
+<td><code>{売上高: {-f: ブランド}}</code></td>
+<td>指標のグループ化キー以外の列から入力フィルターを除外します。キーの場合は <code>-df</code> でグループ化とフィルターを両方解除します。<code>-f: [ブランド, chosen]</code> のように列名とフィルター名を併用できます。</td>
 </tr>
 <tr>
 <td><code>dimension: [dims]</code></td>
@@ -163,6 +168,7 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>評価に使うディメンション全体を、指定したディメンションフィールドに置き換えます。データセット、クエリ、マテリアライズのプロパティと同じトークン<code>dimension:</code>を使いますが、ここではデータセットの識別、クエリのグループ化、マテリアライズのキーを定義するのではなく、1 つの指標参照を変更します。意味は<code>-d</code>に近いものの、生成されるSQLは異なります。ウィンドウの<code>OVER (PARTITION BY …)</code>ではなく、独立した集計CTEを生成します。<a href="reference--troubleshooting--README.ja.html">注意点 P43</a>を参照してください。時間の粒度が異なる場合（例として、<code>dt_month</code>のクエリで<code>{m:{dimension:[dt_quarter]}}</code>を使用する場合）は、カレンダーを介して対応付け、粗い粒度の合計を対応する細かい粒度の各行に展開します。全体の合計を単一の値として使うわけではありません。</td>
 </tr>
 </tbody></table>
+<p><strong>フィルターの除外。</strong><code>-f</code> には名前だけを指定します。<code>ブランド = 1 OR store = 3</code> を除外するには、<code>chosen: {formula: 'ブランド = 1 OR store = 3'}</code> として <code>filters:</code> に定義し、<code>-f: chosen</code> を使います。両方の列に該当するすべてのフィルターを除外するには <code>-f: [ブランド, store]</code> を使います。<code>ブランド</code> だけを除外すると条件が分割されるためコンパイルエラーになります。個別に除外する条件は別々のフィルターとして宣言してください。</p>
 <h3 id="quick-glossary-avoid-ambiguity">用語集（曖昧さを避けるために） <a class="section-link" aria-label="この節へのリンク" href="#quick-glossary-avoid-ambiguity">#</a></h3>
 <table>
 <thead>
@@ -194,7 +200,7 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 </tbody></table>
 <p><a id="same-dimension-d-with--d--df--illegal"></a></p>
 <h3 id="same-dimension-modifier-conflicts">同じディメンションフィールドに対する修飾子の競合 <a class="section-link" aria-label="この節へのリンク" href="#same-dimension-modifier-conflicts">#</a></h3>
-<p>言語仕様では、1 つの修飾子オブジェクト内で、<code>+d</code>のフィールド集合が<code>-d</code>または<code>-df</code>のフィールド集合と重複することを禁止しています。<code>SUM({销量: {+d: 门店, -d: 品牌}})</code>のように、異なるフィールドなら併用できます。2026-11-15の修正以降、同じフィールドで競合すると、コンパイラは<code>conflicting dimension modifiers +d and -d/-df for [fields]</code>を返してコンパイルを拒否します。2026-11-20と2026-11-23のビルドで確認済みです。<a href="reference--semantics.ja.html#45-modifier-composition">修飾子の組み合わせ</a>を参照してください。</p>
+<p>1 つのモディファイア オブジェクト内で <code>+d</code> と <code>-d</code> または <code>-df</code> のいずれかのフィールド セットが交差することは不正です。 <code>SUM({销量: {+d: 门店, -d: 品牌}})</code> のように、異なる分野が共存できます。 <a href="reference--semantics.ja.html#45-modifier-composition">修飾子の構成</a>を参照してください。</p>
 <p><a id="23a--df--combined--d-and--f"></a></p>
 <h3 id="-df--combined--d-and--f"><code>-df</code>：<code>-d</code>と<code>-f</code>の組み合わせ <a class="section-link" aria-label="この節へのリンク" href="#-df--combined--d-and--f">#</a></h3>
 <p><code>-df</code>は、次の 2 つの修飾子の動作を組み合わせます。</p>
@@ -202,9 +208,9 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <li><strong><code>-d</code></strong>（グループ化の対象から外す）は、指標の評価に使うディメンションからフィールドを 1 つ除外し、より粗い粒度で集計します。</li>
 <li><strong><code>-f</code></strong>（フィルターを除外する）は、そのディメンションのフィルターを指標の評価から除外します。クエリの<code>filters:</code>にあるフィルターのうち、そのディメンション、または<code>pk()</code>チェーンを介してそのディメンションに依存する列を参照するものは、粗い粒度のクエリの<code>WHERE</code>句にプッシュダウンされません。</li>
 </ul>
-<p><code>-df</code>は<code>{-d: dim, -f: dim}</code>の短縮形です。どちらもコンパイルすると同一のSQLが生成されます。短く書くには<code>-df</code>を使います。</p>
+<p><code>-df: dim</code> は <code>{-d: dim, -f: dim}</code> の省略形です。ここでも条件全体を除外します。</p>
 <p>比率指標の分母で、あるディメンションによるグループ化とフィルタリングの両方を無視する必要がある場合は、<code>-df</code>を使います。</p>
-<p><strong>解決する問題</strong>：<code>-df</code>を使わない場合、クエリの<code>filters:</code>のフィルターは集計<em>前</em>にデータセットの<code>WHERE</code>句へプッシュダウンされます。<code>-d</code>が比率の分母用に粗い粒度の一時テーブルを生成すると、フィルター適用後の元データから計算するため、分母が小さくなります。<code>-df</code>は、指定したディメンションに対するこのプッシュダウンをブロックします。フィルターは、そのディメンションを粒度に含む一時テーブルにだけ適用され、そのディメンションを粒度から除外した一時テーブルには適用されません。</p>
+<p><strong>解決する問題</strong>: <code>-df</code> がない場合、クエリの <code>filters:</code> は集約の<em>前</em>にデータセットの <code>WHERE</code> へプッシュダウンされます。<code>-d</code> が粗い粒度で比率の分母を評価するとき、フィルター後の行集合がその入力になるため、分母は小さくなります。<code>-df</code> は指定したディメンションへのこのプッシュダウンを止めます。そのディメンションが評価スコープに残っている間だけフィルターが適用され、ディメンションが除去されるとフィルターも適用されません。</p>
 <p><strong><code>-df</code>と<code>-d</code>の使い分け</strong></p>
 <table>
 <thead>
@@ -280,7 +286,7 @@ GROUP BY 地域
 </code></pre>
 <p><a id="23b--d-on-composite-measures-with-full-outer-join"></a></p>
 <h2 id="-d-on-composite-measures-with-full-outer-join">FULL OUTER JOINを使う複合指標での<code>{-d:}</code> <a class="section-link" aria-label="この節へのリンク" href="#-d-on-composite-measures-with-full-outer-join">#</a></h2>
-<p>独立した指標データセットは通常、評価粒度をそろえて組み合わせます（<em>キーの和集合</em>）。粒度をそろえる際は、グループ化キー全体を<strong>NULLセーフな等価比較</strong>で照合します。キーの同じ位置にNULLがある場合、ほかのディメンションが一致すれば対応付けられます。行を保持するよう指定された<code>LEFT JOIN</code>および<code>nullpk</code>による結合でも、NULLセーフな等価比較を使います。対象となる行集合、キーの一意性、欠落行の補完については、<a href="reference--semantics.ja.html#34-cross-dataset-auto-join">データセットをまたぐ組み合わせ</a>と<a href="reference--join-null-equality.ja.html">結合時のNULLの等価比較</a>を参照してください。</p>
+<p>独立した指標データセットは通常、整合する評価粒度で合成されます（<em>キーユニオン</em>）。その整合では、グループ化キー全体に対して <strong>NULL セーフな等価比較</strong>を使います。他のディメンションが一致するとき、同じ位置の NULL どうしが対応付けられます。行を保持する特定のルックアップでも NULL セーフな等価比較が使われます。行集合、キーの一意性、欠損行の補完については、<a href="reference--semantics.ja.html#34-cross-dataset-auto-join">データセット間の合成</a>と<a href="reference--join-null-equality.ja.html">結合での NULL 等価性</a>を参照してください。</p>
 <p>主側の行集合を厳密に決めるには、実在する主グループでは必ず非 NULL、存在しないグループでは NULL になることが保証された、補完なしの存在確認用指標を使用してください。INNER の行集合では、両側に存在することを条件にします。駆動ソースで計算される補完なしの業務指標は、意図的に強いガードとしても使えます。非 NULL であれば駆動ソースがそのグループを生成したことを意味しますが、業務値が NULL の有効なグループも除外されます。補完済みの指標は、存在しないグループでも非 NULL になる可能性があるため行集合の証明にはなりません。副ソースの指標や未証明の合成指標も駆動行集合の証明にはなりません。NULL 算術だけでは、副ソースだけに存在する出力行は除去されません。</p>
 <p><a id="24-combining-modifiers"></a></p>
 <h2 id="combining-modifiers">修飾子の組み合わせ <a class="section-link" aria-label="この節へのリンク" href="#combining-modifiers">#</a></h2>
@@ -327,14 +333,12 @@ GROUP BY 商品
 #   ...then: {sales_yoy: rank}
 q_col: '{売上高: {yoy, rank}}'
 </code></pre>
-<p><strong>時間修飾子と複数の計算経路を持つ関数：</strong> 検証済みのビルドでは、<code>ytd</code> が <code>yoy</code> の当期側と比較期間側の両方の分岐に適用されます。記録された月単位の検証では、<code>{売上高: {yoy, ytd}}</code> と <code>{売上高: {ytd, yoy}}</code> が同一の SQL を生成しました。計算では、YTD の売上を前年の YTD の売上で割り、その結果から 1 を引きます。月ごとの成長率の合計ではありません。修飾子を種類別に並べ替えたり、自動生成された中間指標の名前だけを根拠に別の意味を推測したりしないでください。</p>
+<p><strong>時間修飾子とマルチパス関数:</strong> は、生成された中間名から構成セマンティクスを推測したり、修飾子をカテゴリ別に並べ替えたりしません。順序が重要な場合は、名前付き中間指標を明示的に定義し、結果を検証します。累積比較は月ごとの成長率の合計ではありません。</p>
 <p><code>firstday</code> など、行や合計を定義する粒度を変えるマクロには、複数の計算経路に関する追加の制約があります。使用する組み合わせをそのままコンパイルし、結果を確認してから使用してください。<code>{売上高: {+f: "売上金額 &gt; 5", yoy}}</code> のように、YAML の指示文字を含む <code>+f</code> 式を記述する場合は、式を引用符で囲んでください。</p>
-<p><strong>中間指標の再利用</strong>。コンパイラは新しい中間指標を作成する前に、同じ式を持つ指標がすでにないかを調べます。照合には、展開した式、略記形式、マップ形式を使用します。ユーザー定義の指標や以前に生成された指標が一致すれば、それを再利用します。これにより、重複する中間指標の作成を避け、ユーザーが中間指標の名前を指定できます。</p>
-<p><strong>名前の競合への対処</strong>。自動生成された中間指標の名前（例：<code>売上高前年同期比</code>）が、<em>異なる</em>式を持つ既存の指標の名前と重複する場合、コンパイラは数値の接尾辞を付けます。結果は <code>sales_yoy__2</code>、<code>sales_yoy__3</code> のようになります。</p>
-<p><strong>互換性：</strong> 組み合わせが有効かどうかは、マクロの前提条件、時間コンテキスト、使用できるディメンション、キーの重複、再集計によって決まります。使用する組み合わせをそのまま対象のビルドでコンパイルしてください。範囲マクロを 2 つ使う方法や同じマクロキーを繰り返す方法は、汎用的な組み合わせ方ではありません。各段階を明示してもエラーが残る場合は、診断メッセージと再現例を保存してください。中間指標に手動で名前を付けただけでは、処理が同等であることは確認できません。</p>
+<p><strong>互換性:</strong> マクロの前提条件、時間コンテキスト、許可されるディメンション、重複キー、および再集計によって、スタックが有効かどうかが決まります。使用する予定の実行可能ファイルを使用して正確なスタックをコンパイルします。 2 つの範囲マクロと繰り返しマクロ キーは、一般的な構成メカニズムではありません。ステージを明示的に表現した後でもエラーが残る場合は、診断と再現をそのままにしておきます。手動で名前を付けた中間体は、それ自体では等価性を確立しません。</p>
 <p><a id="26-modifier-matrix"></a></p>
 <h2 id="modifier-matrix">修飾子マトリクス <a class="section-link" aria-label="この節へのリンク" href="#modifier-matrix">#</a></h2>
-<p>2026-12-11 ビルドで許可される名前は 33 件: 7 つの構造形式と 26 個のシステムマクロ。以下の拒否はすべて、満たされない前提条件を明示する明確な <code>COMPILE_ERROR</code> であり、暗黙のフォールバックではありません。</p>
+<p>以下のマトリックスは、構造フォームをシステム マクロから分離します。前提条件の失敗とは、満たされていない前提条件を指定するコンパイル エラーです。</p>
 <p><strong>構造形式</strong> — 詳細は<a href="#23-dimension-modifiers">ディメンション修飾子</a>と<a href="#22-function-modifiers">関数修飾子</a>を参照:</p>
 <table>
 <thead>
@@ -356,12 +360,12 @@ q_col: '{売上高: {yoy, rank}}'
 <td><code>-d</code> + <code>-f</code> の組み合わせ: 粒度を除去し、そのフィルタを遮断</td>
 </tr>
 <tr>
-<td><code>-f: name</code></td>
-<td>フィルタ名またはカラム名のフィルタを遮断。グループ化は不変</td>
+<td><code>-f</code></td>
+<td>列名またはフィルター名で条件全体を除外し、グループ化を維持します。</td>
 </tr>
 <tr>
 <td><code>+f: cond</code></td>
-<td>集約前にメジャーの入力行をフィルタ</td>
+<td>集約前に指標の入力行をフィルタ</td>
 </tr>
 <tr>
 <td><code>dimension: [dims]</code></td>
@@ -372,7 +376,7 @@ q_col: '{売上高: {yoy, rank}}'
 <td>時間マクロを適用、または時間粒度を <code>X</code>（<code>date</code>、<code>week</code>、<code>month</code>、<code>quarter</code>、<code>year</code>、<code>hour</code>）にピボット</td>
 </tr>
 </tbody></table>
-<p><strong><code>dt-macro</code> の時間ウィンドウ</strong> — すべて解決可能な <code>dim_dt</code>（グループ化またはフィルタされた時間フィールド）が必要。<code>COUNT(DISTINCT)</code> のような再集約不可の atomic メジャーへの範囲マクロは明示的に拒否されます。</p>
+<p><strong><code>dt-macro</code> の時間ウィンドウ</strong> — すべて解決可能な <code>dim_dt</code>（グループ化またはフィルタされた時間フィールド）が必要です。<code>COUNT(DISTINCT)</code> のような再集約できないアトミック指標に対する範囲マクロは明示的に拒否されます。</p>
 <table>
 <thead>
 <tr>
@@ -447,7 +451,7 @@ q_col: '{売上高: {yoy, rank}}'
 <td>任意の粒度</td>
 </tr>
 </tbody></table>
-<p><strong><code>fn-macro</code> の式</strong> — <code>{measure}</code> プレースホルダーが参照されたメジャーを包みます。</p>
+<p><strong><code>fn-macro</code> の式</strong> — <code>{measure}</code> プレースホルダーが参照された指標を包みます。</p>
 <table>
 <thead>
 <tr>
@@ -459,12 +463,12 @@ q_col: '{売上高: {yoy, rank}}'
 <tbody><tr>
 <td><code>yoy</code></td>
 <td>前年比成長率（小数）</td>
-<td>任意の粒度。内部で <code>ya</code> を使用</td>
+<td>あらゆる粒度。前年の期間を使用します</td>
 </tr>
 <tr>
 <td><code>pop</code></td>
 <td>前期比成長率（小数）</td>
-<td>任意の粒度。内部で <code>pp</code> を使用</td>
+<td>あらゆる粒度。前の期間を使用します</td>
 </tr>
 <tr>
 <td><code>mom</code></td>
@@ -522,12 +526,8 @@ q_col: '{売上高: {yoy, rank}}'
 <td><code>month</code> より粗いクエリの時間粒度</td>
 </tr>
 </tbody></table>
-<h2 id="修饰符速查">修飾子クイックリファレンス <a class="section-link" aria-label="この節へのリンク" href="#修饰符速查">#</a></h2>
-<p>修飾子は、指定した指標参照にだけ作用します。<code>{売上高: {+f: {注文状態: completed}}}</code> で指標の入力データを絞り込みます。<code>+d</code> で計算時のグループ化を追加し、外側の集計でレポートのグループ化に戻します。<code>-d</code> でグループ化ディメンションを除外し、<code>-df</code> ではそのディメンションに対する関連フィルターも除外します。期間修飾子の <code>pp</code> は前の期間の値を取得し、<code>pop</code> は前の期間からの変化率を計算し、<code>ytd</code> は年初から対象時点までの累計を計算します。複数の修飾子は、宣言した順に適用されます。</p>
-<p><strong>比較期間は出力行に影響します</strong>: <code>pp</code>/<code>yoy</code>/<code>ytd</code> はデータに存在する期間ではなくシステムカレンダー（ローリングウィンドウ: 当年の 10 年前から 11 年後）に対して評価されます。時間範囲を書かないと、データ末尾以降の期間行が出力に含まれることがあります — <code>ytd</code> の行はもっともらしい非 NULL の累積値を持ち、最も読み誤りやすい形です。カレンダー範囲外の期間はファクトがあっても時間修飾クエリに現れません。必ず明示的な時間範囲を書き、境界の月を確認してください。上記の英語セクション "Calendar-driven period rows" と<a href="reference--troubleshooting--time.ja.html#extra-month-after-the-latest-source-data">トラブルシューティング例</a>を参照。</p>
-<p><strong>全 33 修飾子の粒度の前提条件は上記 "Modifier matrix" 表を参照</strong>: 粒度が合わない場合、コンパイラは要件を明示してエラーにします（例: <code>mtd</code> は <code>day</code> 粒度、<code>p3m</code> は <code>month</code> 粒度が必要）。<code>grand</code> は <code>GROUP BY</code> のないクエリでのみ使え、<code>firstday</code>/<code>lastday</code>/<code>lastmonth</code> はピボット先より粗いクエリ時間粒度が必要です。</p>
 <h2 id="time-modifiers-on-composite-ratios">複合比率への時間修飾子の適用 <a class="section-link" aria-label="この節へのリンク" href="#time-modifiers-on-composite-ratios">#</a></h2>
-<p>時間修飾子は、名前付きの複合指標に直接適用できます。たとえば、<code>年初来粗利率</code> を <code>formula: '{粗利率: ytd}'</code> で定義します。ここで、<code>粗利率</code> は売上総利益を売上高で割った値です。累計期間を対象とする場合は、まず計算に使う指標を再計算し、その結果から比率を求めます。月ごとのパーセンテージは足し合わせません。<a href="reference--examples--composable-metrics.ja.html">収益性の完全な例</a>を参照してください。この比率の例は検証済みですが、任意の非加算式を、その意味を確認せずに上位の粒度へ集計できることを保証するものではありません。</p>
+<p>時間修飾子は、名前付き複合指標に直接適用できます。たとえば、<code>年初来粗利率</code> を <code>formula: '{粗利率: ytd}'</code> で定義します。ここで、<code>粗利率</code> は売上総利益を収益で割ります。累積コンテキストによって依存関係が再計算され、次に比率が再計算されます。月ごとの割合は加算されません。 <a href="reference--examples--composable-metrics.ja.html">完全な収益性の例</a>を参照してください。非加算式をロールアップする前に、その式のセマンティクスを確認してください。</p>
 <h2 id="fixed-axis-totals-and-output-membership">固定軸の合計と出力対象の行 <a class="section-link" aria-label="この節へのリンク" href="#fixed-axis-totals-and-output-membership">#</a></h2>
-<p><a href="examples--fixed-total.ja.html">固定合計の例</a>では、日付フィールド <code>dt_month</code>を使い、地域と月でグループ化したクエリを実行します。1 月を選択すると、<code>-d: dt_month</code> では分母の計算対象が 1 月のままで、<code>-df: dt_month</code> ではテストデータに含まれる両方の月が分母の計算対象になります。どちらのクエリも、出力するのは引き続き 1 月の行だけです。このテストデータでは、動的なピボット軸、小計レベルの述語、任意の条件での <code>dim_dt</code> の除外動作までは確認できません。</p>
+<p><a href="examples--fixed-total.ja.html">固定合計の例</a> では、日付フィールド <code>dt_month</code> と、地域と月ごとにグループ化されたクエリを使用します。 1 月が選択されている場合、<code>-d: dt_month</code> は分母に 1 月を保持しますが、<code>-df: dt_month</code> には両方のサンプル月が含まれます。どちらのクエリも依然として 1 月の行のみを出力します。独自のモデルに依存する前に、同じ境界動作を検証してください。</p>
 </main></body></html>

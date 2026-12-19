@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML 求值语义 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="本页定义求值上下文、粒度兼容性和组合规则。有关声明语法，请参阅模型结构、指标、查询和物化。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="DML 求值语义 · DML"><meta property="og:description" content="本页定义求值上下文、粒度兼容性和组合规则。有关声明语法，请参阅模型结构、指标、查询和物化。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--semantics.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--semantics.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--semantics.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--semantics.html">English</a></header><main><h1 id="dml-evaluation-semantics">DML 求值语义</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#scope-and-position">适用范围与定位</a></li><li><a href="#what-this-spec-covers">本规范涵盖的内容</a></li><li><a href="#what-this-spec-does-not-cover">本规范不涵盖的内容</a></li><li><a href="#three-layer-architecture">三层架构</a></li><li><a href="#core-building-blocks">基本组成部分</a></li><li><a href="#design-principles">设计原则</a></li><li><a href="#evaluation-context-model">求值上下文模型</a></li><li><a href="#definition">定义</a></li><li><a href="#canonical-grain-roles">粒度与指标上下文的标准术语</a></li><li><a href="#context-transition">上下文转换</a></li><li><a href="#dim_dt--the-time-dimension"><code>dim_dt</code> — 时间维度</a></li><li><a href="#standard-time-dimension-fields">标准时间维度字段</a></li><li><a href="#calendar-dataset">日历数据集</a></li><li><a href="#filter-context-and-pushdown">筛选上下文和筛选下推</a></li><li><a href="#grain-system">粒度体系</a></li><li><a href="#three-grain-types">三种粒度</a></li><li><a href="#grain-compatibility-rule">粒度兼容性规则</a></li><li><a href="#multi-level-aggregation-via-d">使用 <code>+d</code> 进行多级聚合</a></li><li><a href="#cross-dataset-auto-join">跨数据集自动联接</a></li><li><a href="#grain-safety-enforcement-existing-compiler-behavior">粒度安全检查（编译器现有行为）</a></li><li><a href="#time-grain-rules">时间粒度规则</a></li><li><a href="#measure-as-dimension">将度量用作维度</a></li><li><a href="#modifier-schema-constraints">修饰符的架构约束</a></li><li><a href="#modifier-composition">修饰符组合</a></li></ul></details>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML 求值语义 · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="本页定义求值上下文、粒度兼容性和组合规则。有关声明语法，请参阅模型结构、指标、查询和物化。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="DML 求值语义 · DML"><meta property="og:description" content="本页定义求值上下文、粒度兼容性和组合规则。有关声明语法，请参阅模型结构、指标、查询和物化。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--semantics.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--semantics.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--semantics.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--semantics.html">English</a></header><main><h1 id="dml-evaluation-semantics">DML 求值语义</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#scope-and-position">适用范围与定位</a></li><li><a href="#what-this-spec-covers">本规范涵盖的内容</a></li><li><a href="#what-this-spec-does-not-cover">本规范不涵盖的内容</a></li><li><a href="#three-layer-architecture">三层架构</a></li><li><a href="#core-building-blocks">基本组成部分</a></li><li><a href="#design-principles">设计原则</a></li><li><a href="#evaluation-context-model">求值上下文模型</a></li><li><a href="#definition">定义</a></li><li><a href="#canonical-grain-roles">粒度与指标上下文的标准术语</a></li><li><a href="#context-transition">上下文转换</a></li><li><a href="#dim_dt--the-time-dimension"><code>dim_dt</code> — 时间维度</a></li><li><a href="#standard-time-dimension-fields">标准时间维度字段</a></li><li><a href="#calendar-dataset">日历数据集</a></li><li><a href="#filter-context-and-pushdown">筛选上下文和筛选下推</a></li><li><a href="#grain-system">粒度体系</a></li><li><a href="#three-grain-types">三种粒度</a></li><li><a href="#grain-compatibility-rule">粒度兼容性规则</a></li><li><a href="#multi-level-aggregation-via-d">使用 <code>+d</code> 进行多级聚合</a></li><li><a href="#cross-dataset-auto-join">跨数据集自动联接</a></li><li><a href="#grain-safety-rules">粮食安全规则</a></li><li><a href="#time-grain-rules">时间粒度规则</a></li><li><a href="#measure-as-dimension">将指标用作维度</a></li><li><a href="#modifier-schema-constraints">修饰符的架构约束</a></li><li><a href="#modifier-composition">修饰符组合</a></li></ul></details>
 <p>本页定义求值上下文、粒度兼容性和组合规则。有关声明语法，请参阅<a href="reference--model-structure.zh.html">模型结构</a>、<a href="reference--measures.zh.html">指标</a>、<a href="reference--query-yaml.zh.html">查询</a>和<a href="reference--materialization.zh.html">物化</a>。</p>
 <p><a id="1--scope-and-position"></a></p>
 <h2 id="scope-and-position">适用范围与定位 <a class="section-link" aria-label="本节链接" href="#scope-and-position">#</a></h2>
@@ -46,7 +46,7 @@
 <p><a id="14-core-building-blocks"></a></p>
 <h3 id="core-building-blocks">基本组成部分 <a class="section-link" aria-label="本节链接" href="#core-building-blocks">#</a></h3>
 <p><strong>数据集</strong>是包含已声明维度和列的表。其<strong>数据集声明粒度</strong>由声明的 <code>dimension:</code> 列表决定。</p>
-<p><strong>指标</strong>是有名称的业务度量。指标分为两类。</p>
+<p><strong>指标</strong>是有名称的业务指标。指标分为两类。</p>
 <ul>
 <li><strong>原子指标</strong>通过 <code>dataset:</code> 字段绑定到一个数据集，并使用 SQL 对列进行聚合。</li>
 <li><strong>复合指标</strong>引用其他指标，没有 <code>dataset:</code> 字段。</li>
@@ -152,9 +152,9 @@
 <td>将 <code>condition</code> 添加到筛选条件中</td>
 </tr>
 <tr>
-<td><code>-f: dim</code></td>
+<td><code>-f: name</code></td>
 <td>无变化</td>
-<td>移除引用 <code>dim</code> 的筛选条件</td>
+<td>移除具名筛选或该列上的完整筛选条件。参见<a href="reference--modifiers.zh.html">筛选修饰符</a>。</td>
 </tr>
 <tr>
 <td>dt 宏（如 <code>ya</code>、<code>pp</code>、<code>ytd</code>）</td>
@@ -178,7 +178,7 @@
 <li><code>{dim_dt.periods_per_year}</code> — 每年的周期数：按周为 52，按月为 12，按季度为 4</li>
 <li><code>{dim_dt.datepart}</code> — 表示 SQL 日期部分的字符串</li>
 </ul>
-<p><strong>设计目标</strong>：在度量公式中使用 <code>dim_dt</code> 代替具体字段 <code>dt_date</code>、<code>dt_month</code> 或 <code>dt_quarter</code>，使度量无需改写公式即可用于任意时间粒度。</p>
+<p><strong>设计目标</strong>：在指标公式中使用 <code>dim_dt</code>，而不是具体的 <code>dt_date</code>/<code>dt_month</code>/<code>dt_quarter</code>，使同一指标无需改写即可在任意时间粒度上使用。</p>
 <p><strong>周期转换</strong>：使用 <code>dim_dt as quarter</code> 后，即使查询按年份和季度分组，<code>pp</code> 也会按季度粒度运行：</p>
 <pre><code class="language-sql">SELECT dt_year, dt_quarter,
        AGG({销售额: {dim_dt as quarter: pp}}) as 上季销售额
@@ -265,8 +265,8 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>特定于报表的数据切片（渠道、品牌、日期范围）</td>
 </tr>
 <tr>
-<td>度量公式</td>
-<td><code>.dml</code> 度量</td>
+<td>指标公式</td>
+<td><code>.dml</code> 指标</td>
 <td>当不符合条件的行可以保留在输出分组中时，用于确定哪些行参与计算的指标专属条件</td>
 </tr>
 <tr>
@@ -275,9 +275,9 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>当前的声明式 DML 无法表达的、对源数据范围的永久限制</td>
 </tr>
 </tbody></table>
-<p>源数据上的 <code>WHERE</code> 与不满足条件时返回 NULL 的度量条件通常不能互换。前者会让仅包含不符合条件的行的分组消失，后者则可能保留这些分组。在这些层之间移动条件之前，请验证分组是否存在、同一查询中其他指标的结果、去重、联接和窗口操作的行为，以及 NULL 的语义。</p>
-<p><strong>下推规则</strong>：查询中通过 <code>filters:</code> 指定的筛选条件会在聚合前下推到数据集的 <code>WHERE</code> 子句。当 <code>-d</code> 生成粒度更粗的临时表时，筛选条件仍会生效，因此比率的分母可能变小。使用 <code>-df</code> 可阻止特定维度字段的筛选条件下推。</p>
-<p><strong>依赖关系追踪</strong>：编译器会追踪列的派生链。对 <code>门店编号</code> 指定 <code>-df</code> 后，<code>门店名称</code>（<code>pk({门店编号}).MDM_STORE(门店编号).门店名称</code>）上的筛选条件不会下推，因为该列仅由 <code>门店编号</code> 派生。</p>
+<p>源数据上的 <code>WHERE</code> 与不满足条件时返回 NULL 的指标条件通常不能互换。前者会让仅包含不符合条件的行的分组消失，后者则可能保留这些分组。在这些层之间移动条件之前，请验证分组是否存在、同一查询中其他指标的结果、去重、联接和窗口操作的行为，以及 NULL 的语义。</p>
+<p><strong>下推规则</strong>：查询 <code>filters:</code> 会在聚合前下推到数据集 <code>WHERE</code>。当 <code>-d</code> 在更粗粒度上求值时，被移除维度上的筛选仍作用于底层行，因此比率分母可能缩小。当分组和该维度上的筛选都必须移除时，使用 <code>-df</code>。</p>
+<p><strong>依赖规则</strong>：派生列上的筛选依赖于该列的派生来源字段。当 <code>门店编号</code> 被 <code>-df</code> 移除时，<code>门店名称</code>（<code>pk({门店编号}).MDM_STORE(门店编号).门店名称</code>）上的筛选也会被阻止，因为 <code>门店名称</code> 完全由 <code>门店编号</code> 派生。</p>
 <hr>
 <p><a id="3--grain-system"></a></p>
 <h2 id="grain-system">粒度体系 <a class="section-link" aria-label="本节链接" href="#grain-system">#</a></h2>
@@ -298,9 +298,9 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>底层表中的一行表示该维度中各维度字段的一组取值</td>
 </tr>
 <tr>
-<td><strong>度量粒度</strong></td>
+<td><strong>指标粒度</strong></td>
 <td>公式 + 修饰符 + 可选的 <code>dimensions:</code> 约束</td>
-<td>度量公式适用的粒度</td>
+<td>指标公式适用的粒度</td>
 </tr>
 <tr>
 <td><strong>查询粒度</strong></td>
@@ -310,19 +310,19 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 </tbody></table>
 <p><a id="32-grain-compatibility-rule"></a></p>
 <h3 id="grain-compatibility-rule">粒度兼容性规则 <a class="section-link" aria-label="本节链接" href="#grain-compatibility-rule">#</a></h3>
-<p><strong>查询粒度必须与每个度量的粒度兼容。</strong></p>
-<p>对于没有 <code>dimensions:</code> 约束的原子度量：</p>
+<p><strong>查询粒度必须与每个指标的粒度兼容。</strong></p>
+<p>对于没有 <code>dimensions:</code> 约束的原子指标：</p>
 <ul>
-<li>只要维度兼容，且由该度量所属数据集的维度字段组成，就可以在该维度上计算此度量。</li>
+<li>只要维度兼容，且由该指标所属数据集的维度字段组成，就可以在该维度上计算此指标。</li>
 <li>编译器根据声明的粒度和请求的上下文选择聚合方式。在声明的、能够唯一确定每一行的粒度上，编译器可以直接投影原始值。</li>
 </ul>
-<p>对于具有 <code>dimensions: [[dims]]</code> 约束的原子度量：</p>
+<p>对于具有 <code>dimensions: [[dims]]</code> 约束的原子指标：</p>
 <ul>
-<li>该度量<strong>只能</strong>在指定粒度上计算。</li>
-<li>其他公式若要使用此度量，必须显式使用 <code>{measure: {+d: dim}}</code> 下钻到该粒度。</li>
+<li>该指标<strong>只能</strong>在指定粒度上计算。</li>
+<li>其他公式若要使用此指标，必须显式使用 <code>{measure: {+d: dim}}</code> 下钻到该粒度。</li>
 <li>编译器会拒绝不兼容的粒度，并返回 <code>cannot set dimension [...] since only [...] are allowed</code>。</li>
 </ul>
-<p>数据集或物化定义中的 <code>dimension:</code> 包含一个维度，而度量中的 <code>dimensions:</code> 包含可供选择的允许维度，每个内层列表代表一个维度。后者是一项约束，不用于声明数据集的标识或查询的分组方式。有关维度声明的规则，请参阅<a href="explanation--dimensions.zh.html">维度的作用</a>。</p>
+<p>数据集或物化定义中的 <code>dimension:</code> 包含一个维度，而指标中的 <code>dimensions:</code> 包含可供选择的允许维度，每个内层列表代表一个维度。后者是一项约束，不用于声明数据集的标识或查询的分组方式。有关维度声明的规则，请参阅<a href="explanation--dimensions.zh.html">维度的作用</a>。</p>
 <p>对于复合指标，适用以下规则：</p>
 <ul>
 <li>粒度由解析修饰符后各引用指标用于定义粒度的维度字段的并集决定。</li>
@@ -351,7 +351,7 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>将指标用作维度（<a href="#37-measure-as-dimension">将指标用作维度</a>）时，结果是分组键，而不是普通的汇总指标列。</td>
 </tr>
 </tbody></table>
-<p>外层聚合函数（<code>SUM</code>、<code>AVG</code>、<code>MAX</code> 等）<strong>由编写者选择</strong>。编译器不会自行添加该函数。使用外层聚合时，编译器通常会生成 CTE（<code>WITH ... AS (SELECT ... GROUP BY ...) SELECT ...</code>）。</p>
+<p>外层聚合函数（<code>SUM</code>、<code>AVG</code>、<code>MAX</code>等）是作者选择的<strong></strong>。编译器没有发明它。对于外部聚合，求值有两个逻辑阶段：首先是更细粒度，然后是查询粒度。</p>
 <p><strong>模式</strong>：原子指标 → 在提供外层聚合的复合指标内使用 <code>+d</code> 下钻到更细粒度 → 按任意粒度查询</p>
 <pre><code class="language-yaml"># Atomic measure (dataset grain: dt_date × store_id × prod_id)
 销售量:
@@ -379,8 +379,8 @@ FROM MODEL GROUP BY dt_year, dt_quarter
     formula: |-
         divide({销售额}, {分销客户数})
 </code></pre>
-<pre><code class="language-sql">-- Query at 品牌 × quarter grain — the +d inside each measure
--- generates intermediate CTEs at 商品编号 / 门店编号 grain, then rolls up.
+<pre><code class="language-sql">-- Query at 品牌 × quarter grain — each +d reference is evaluated
+-- at 商品 or store grain and then rolled up.
 SELECT dt_quarter, 品牌,
        AGG(销售额),
        AGG(分销SKU数),
@@ -392,13 +392,13 @@ GROUP BY dt_quarter, 品牌
 <p>如果 <code>+d</code> 出现在<strong>查询维度</strong>的绑定中，而不是出现在带有显式外层聚合的指标公式中，这属于<strong>将指标用作维度</strong>（<a href="#37-measure-as-dimension">将指标用作维度</a>），而不是上述两步模式。</p>
 <p><a id="34-cross-dataset-auto-join"></a></p>
 <h3 id="cross-dataset-auto-join">跨数据集自动联接 <a class="section-link" aria-label="本节链接" href="#cross-dataset-auto-join">#</a></h3>
-<p>独立的指标数据集通常先分别聚合，再合并所有分组键（<em>键的并集</em>）。<strong>NULL 安全的相等比较</strong>会比较完整的键，因此，当其他维度也匹配时，相同位置上的 NULL 会相互匹配。指定为保留行的 <code>LEFT JOIN</code> 和 <code>nullpk</code> 关联也使用 NULL 安全的相等比较。显式 SQL 谓词保留其原有语义。有关示例，请参阅<a href="reference--join-null-equality.zh.html">联接中的 NULL 相等比较</a>。</p>
-<p><strong>行集和输出的联接类型。</strong> 编译器可以使用 <code>FULL OUTER JOIN</code>，也可以用 <code>UNION</code> 形成去重键集，并用 <code>LEFT JOIN</code> 关联指标。两种形式都使用 NULL 安全的键对齐。键并集行集是有效的默认行为，不是错误。键并集编译器提醒属于信息提示；仅仅因为出现该 INFO，<code>--strict</code> 不会失败。</p>
-<p>当肯定的合取 <code>IS NOT NULL</code> 筛选器能够证明某个来源产生了分组时，它可以缩小行集。如果需要精确的主侧行集，请使用专门的未填充存在性指标，例如 <code>COUNT(1)</code>：每个真实的主侧分组都会保留，包括业务指标为 NULL 的分组。驱动来源上计算出的未填充业务指标也可以是有效的<strong>更强</strong>保护条件：当该来源缺失时，它的非空值不可能出现；但业务值为 NULL 的真实分组也会被过滤掉。当编译器证明任一保护条件成立时，信息提醒不再显示。对于原生全联接，已证明的保护条件还可以把输出的联接收紧为 <code>LEFT JOIN</code>；两侧均有已证明的保护条件时，可以收紧为 <code>INNER JOIN</code>。最终形态请检查输出的 SQL。</p>
+<p>彼此独立的指标数据集通常先分别聚合，再把所有分组键合并（<em>键并集</em>）。<strong>NULL 安全相等比较</strong>会比较完整的键，因此当其他维度也一致时，相同位置的 NULL 会对齐。指定的保行查找同样使用 NULL 安全相等。显式 SQL 谓词保留其原有语义。示例请参阅<a href="reference--join-null-equality.zh.html">联接 NULL 相等性</a>。</p>
+<p><strong>行集。</strong> 独立指标行集通过键并集组合，除非建模的驱动行集或显式过滤器缩小了它们的范围。键并集是有效的默认值，而不是错误。检查生成的 SQL 以查看特定查询如何实现该逻辑填充。</p>
+<p>正的合取 <code>IS NOT NULL</code> 筛选器在能够证明某个来源产生了该分组时，可以缩小行集。如果需要精确的主要来源行集，请使用专门的未填充存在指标，例如 <code>COUNT(1)</code>：每个真实的主要分组都会保留，包括业务指标为 NULL 的分组。在驱动来源上计算的未填充业务指标也可以是有效的<strong>更强</strong>保护：当该来源缺失时，它不可能产生非空值；但业务值为 NULL 的真实分组也会被过滤掉。</p>
 <p>Fill、<code>coalesce</code>、时间平移或粒度重键值、窗口、次来源指标，以及超出简单 NULL 传播算术的跨来源组合，都不能证明分组属于所选来源行集。它们可能改变值或移除行，但编译器不能把它们作为驱动来源产生该分组的证明。在单一来源内计算的指标公式形态并不重要——包括除法、条件表达式和强制转换——因为无论列如何计算，外联接缺失的一侧在整个分支上都是 NULL。如果需要完整日历或实体列表，请使用有边界的骨架作为行集来源；缺失行填充只会改变已经存在的行上的值。</p>
 <p>请分别验证共享键的含义、完整键的唯一性、含 NULL 的分组键如何匹配、未匹配行如何处理，以及缺失行如何填补。独立预聚合无法消除查找键重复的问题，也无法纠正错误的匹配规则。检查生成的 SQL 可以确认查询结构。在数据库中验证和比较结果需要分别检查。</p>
-<p><a id="35-grain-safety-enforcement-existing-compiler-behavior"></a></p>
-<h3 id="grain-safety-enforcement-existing-compiler-behavior">粒度安全检查（编译器现有行为） <a class="section-link" aria-label="本节链接" href="#grain-safety-enforcement-existing-compiler-behavior">#</a></h3>
+<p><a id="35-grain-safety-rules"></a></p>
+<h3 id="grain-safety-rules">粮食安全规则 <a class="section-link" aria-label="本节链接" href="#grain-safety-rules">#</a></h3>
 <p>编译器在编译时检查粒度是否安全：</p>
 <ol>
 <li><p><strong>违反指标的维度约束</strong>：如果指标允许的维度为 <code>dimensions: [[客户编号]]</code>，而引用该指标的查询维度还包含 <code>dt_date</code>，编译器会拒绝该查询并给出以下消息：</p>
@@ -412,22 +412,22 @@ GROUP BY dt_quarter, 品牌
 </li>
 <li><p><strong>跨数据集的粒度不兼容</strong>：如果来自不同数据集的两个指标没有足够的共享维度来满足查询粒度，编译器会报错。</p>
 </li>
-<li><p><strong>将指标用作维度的规则</strong>：请参阅<a href="#37-measure-as-dimension">将指标用作维度</a>和版本注意事项。编译器会拒绝缺少实体键的查询，但静态检查无法发现所有无效的底层转换。</p>
+<li><p><strong>充当维度的指标规则</strong>：请参阅<a href="#37-measure-as-dimension">充当维度的指标</a>。声明完整的实体键并验证确切的查询和结果。</p>
 </li>
 </ol>
 <p><strong>编译能验证的范围：</strong> 编译成功本身无法证明生成的 SQL 有效，也无法证明计算出的数值正确。请检查分类和聚合阶段，验证实际数据中的键，并单独比较结果。</p>
 <p><a id="36-time-grain-rules"></a></p>
 <h3 id="time-grain-rules">时间粒度规则 <a class="section-link" aria-label="本节链接" href="#time-grain-rules">#</a></h3>
 <ul>
-<li>为明确报表的汇总级别，建议只显式指定一种时间粒度。已验证的构建版本接受同时使用 <code>dt_year, dt_month</code>。这无法证明所有包含多个时间修饰符的组合都受支持。</li>
+<li>更喜欢一种明确的时间粒度以获得清晰的报告契约。如果需要多个时间字段，请说明每个指标的预期时间背景并验证边界周期。</li>
 <li>对于粒度较粗的时间字段，请使用各时间段的起始值。等值比较选中一个时间段，结构化的 <code>range: [start, end]</code> 在该粒度下包含两个端点。</li>
 <li>WHERE 中谓词的顺序是编写约定，不是语法限制。</li>
 <li>请使用宏的实际前置条件和解析后的 <code>dim_dt</code>。即使没有可见的时间分组字段，时间筛选条件也能提供上下文。</li>
 </ul>
 <p><a id="37-measure-as-dimension"></a></p>
-<h3 id="measure-as-dimension">将度量用作维度 <a class="section-link" aria-label="本节链接" href="#measure-as-dimension">#</a></h3>
+<h3 id="measure-as-dimension">将指标用作维度 <a class="section-link" aria-label="本节链接" href="#measure-as-dimension">#</a></h3>
 <p><strong>用作维度的指标</strong>字段属于<strong>查询维度</strong>。它的值来自对指标或基于该指标的标量表达式的求值，而不是数据集中的物理列。该字段仍承担查询维度的角色（参见<a href="explanation--dimensions.zh.html">维度角色</a>），参与确定<strong>查询结果的粒度</strong>。它不声明数据集的标识。</p>
-<p>说明：<a href="explanation--measure-as-dimension.zh.html">将指标用作维度</a>。本节说明多轮处理应遵循的约定。<a href="explanation--measure-as-dimension.zh.html">说明</a>列出了已验证的写法和需要检查的分类阶段。编译器对此类查询列单独建模，将其与物理维度列和常规输出指标区分开来，同时复用常规的指标计算逻辑。</p>
+<p>解释：<a href="explanation--measure-as-dimension.zh.html">充当维度的指标</a>。本节说明了预期的多次合约。 <a href="explanation--measure-as-dimension.zh.html">explanation</a> 描述了要检查的分类阶段。编译器将这些查询列与物理维度列和普通输出指标分开建模，同时重用普通指标计算行为。</p>
 <p><a id="371-syntax-on-columnsdimension"></a></p>
 <h4 id="syntax-on-columnsdimension"><code>columns.dimension</code> 中的语法</h4>
 <p>编写形式及支持范围（DML 格式的查询）：</p>
@@ -465,10 +465,10 @@ GROUP BY dt_quarter, 品牌
 <td>这种查询维度公式通过 <code>dimension:</code> 替换求值维度，或使用 <code>rank</code>，不属于使用 <code>+d</code> 的多轮处理关联模式。</td>
 </tr>
 </tbody></table>
-<p>编写和验证这些绑定时，优先使用 <code>type: query</code>。生成的测试夹具头部显示 SQL，并不能证明相应的 Model Query 与 SQL 之间支持往返转换。</p>
+<p>首选 <code>type: query</code> 来创作和验证这些绑定。</p>
 <p><a id="372-evaluation-semantics-multi-pass"></a></p>
 <h4 id="evaluation-semantics-multi-pass">求值语义（多轮处理）</h4>
-<p>设 <code>M</code> 为将指标用作维度的表达式，<code>K</code> 为其中显式指定的 <code>+d</code> 字段集合，<code>Q</code> 为常规查询维度字段集合。求值和关联的粒度为 <code>G = Q ∪ K</code>，其中不包含从指标派生的标签。内部聚合阶段不会重新定义 <code>K</code>。</p>
+<p>设 <code>M</code> 为充当维度的指标表达式，<code>K</code> 为其显式声明的 <code>+d</code> 字段，<code>Q</code> 为普通查询维度字段。其求值和绑定粒度为 <code>G = Q ∪ K</code>，不包括由指标派生的标签。中间聚合阶段不会重新定义 <code>K</code>。</p>
 <ol>
 <li><strong>按细粒度求值。</strong> 在 <code>G</code> 粒度下对每个用作维度的指标求值。常规输出指标也在 <code>G</code> 粒度下求值，并保留后续向上汇总所需的状态或组成指标。</li>
 <li><strong>按完整分类键 <code>G</code> 关联。</strong> 分类关系必须为每个完整键提供唯一一个标量值。如果分类关系和使用它的指标不在同一关系中，必须先进行关联，再按分类值对这些指标分组。按门店和月份分类时，连接条件必须同时包含门店和月份，仅使用 <code>+d: 门店编号</code> 不够。按更粗粒度关联时，使用方必须能取得完整键，或能证明可从已有字段推导出完整键。按更细粒度关联时，必须显式下钻并向上汇总。保留 NULL 键的处理语义以及查询数据范围的语义。</li>
@@ -484,18 +484,18 @@ GROUP BY dt_quarter, 品牌
 <h4 id="d-compatibility"><code>+d</code> 的兼容性</h4>
 <p>分类及参与分类的同级下钻引用都应使用显式实体键。兼容性取决于解析后的求值维度和作用范围，而不只取决于 <code>+d</code> 参数的写法。</p>
 <p><strong>共享 <code>+d</code>。</strong> 每个用作维度的指标都需要显式指定完整键。只有各键的字段集合相同时，才允许使用多个独立标签。键内字段的声明顺序不影响判断。</p>
-<p><strong>未指定键的引用。</strong> 不要根据同级指标推断实体粒度。请通过 <code>+d</code> 或 <code>dimension:</code> 显式指定实体键。只绑定指标而不指定键会被拒绝。对于已验证的客户数分类器，两种写法都能通过编译。这一结果无法证明所有分类形式都受支持。增加或删除输出指标不得改变各实体的分类归属。</p>
+<p><strong>裸引用。</strong> 不要根据同级指标推断实体粒度。使用显式的 <code>+d</code> 或 <code>dimension:</code> 实体键；不带修饰的指标绑定会被拒绝。增加或移除输出指标不得改变分类成员归属。</p>
 <p><strong>不同的键。</strong> 键不相等的独立标签会被拒绝。标签不得依赖同一查询中的其他标签。若要在不同实体粒度之间建立通用映射，必须单独建模一个关系。</p>
 <p><a id="374-constraints"></a></p>
 <h4 id="constraints">约束</h4>
 <ol>
-<li><p>分类需要显式实体键（优先使用 <code>+d</code>，也能识别 <code>dimension:</code>）。多标签兼容性和安全汇总是规范要求，并不意味着发布版本对所有情况都提供保证。请验证实际使用的查询。</p>
+<li><p>分类需要显式实体键（首选<code>+d</code>；也可识别<code>dimension:</code>）。验证确切的查询、分类成员资格和汇总结果。</p>
 </li>
-<li><p>时间段修饰符的组合尚未得到普遍验证。test_82d 测试了使用 <code>mat</code> 的滚动年度分类器，但这不能证明 <code>yoy</code> 或 <code>pop</code> 的正确性。仅使用明确指定了分类和报表各自的时间范围、且有证据支持其结果的组合。</p>
+<li><p>仅使用具有明确分类和报告时间范围的期间修饰符组合，并根据独立预期验证结果。</p>
 </li>
 <li><p>标量转换可以内联编写，也可以命名定义。每个完整分类键必须得到一个确定的值。</p>
 </li>
-<li><p>度量指标的 <code>dimensions:</code> 允许列表和粒度安全规则（<a href="#35-grain-safety-enforcement-existing-compiler-behavior">粒度安全性</a>）适用于将指标用作维度的表达式中的每个指标引用，并按该引用实际求值的粒度应用。</p>
+<li><p>指标指标的 <code>dimensions:</code> 允许列表和粒度安全规则（<a href="#35-grain-safety-rules">粒度安全性</a>）适用于将指标用作维度的表达式中的每个指标引用，并按该引用实际求值的粒度应用。</p>
 </li>
 <li><p>跨数据集自动联接（<a href="#34-cross-dataset-auto-join">跨数据集组合</a>）仍会将每个数据集的指标聚合到共同的查询粒度。用作维度的指标字段在附加并向上汇总后，成为该查询粒度的一部分。</p>
 </li>
@@ -537,10 +537,10 @@ report:
 </ul>
 <p><a id="45-modifier-composition"></a></p>
 <h2 id="modifier-composition">修饰符组合 <a class="section-link" aria-label="本节链接" href="#modifier-composition">#</a></h2>
-<p>保留修饰符的书写顺序。多个宏可能生成中间指标。应用于多路径函数的时间宏则可能传播到每个分支。请参阅<a href="reference--modifiers.zh.html#25-modifier-stacking">修饰符叠加语义</a>及其中的发布验证用例。</p>
+<p>保留创作的修饰符顺序。多个宏可以创建中间指标；多路径函数上的时间宏可能会传播到每个分支。请参阅<a href="reference--modifiers.zh.html#25-modifier-stacking">堆叠语义</a>。</p>
 <p>每个修饰符只写一个 YAML 键。请写成 <code>{+f: {a: 1, b: 2}}</code>，不要重复写 <code>+f</code> 键。<code>-df</code> 同时移除维度和筛选条件。</p>
 <p><strong>同一维度上的修饰符冲突</strong></p>
-<p>当 <code>+d</code> 的字段集与同一修饰符对象中 <code>-d</code> 或 <code>-df</code> 的字段集相交时，语言契约要求编译报错。自 2026-11-15 修复起编译器强制执行该要求（在 2026-11-20、2026-11-23 和 2026-11-29 构建上验证）；诊断会指明引用、修饰符对和相交字段。<strong>不要</strong>在代数上约简为裸 <code>{m}</code>，也<strong>不要</strong>把 <code>{+d: x, -df: x}</code> 静默改写为 <code>{-f: x}</code>（当输出粒度已含 <code>x</code> 时，<code>-df</code> 与 <code>-f</code> 并不相同）。</p>
+<p><code>+d</code> 的字段集不得与同一修饰符对象中的 <code>-d</code> 或 <code>-df</code> 的字段集相交。这样的修饰符对象没有唯一读法，因此非法。<strong>不要</strong>在代数上把它约简成不带修饰的 <code>{m}</code>，也<strong>不要</strong>把 <code>{+d: x, -df: x}</code> 当作与 <code>{-f: x}</code> 等价（当输出粒度已经包含 <code>x</code> 时，<code>-df</code> 和 <code>-f</code> 并不相同）。</p>
 <table>
 <thead>
 <tr>
@@ -550,7 +550,7 @@ report:
 </thead>
 <tbody><tr>
 <td><code>{销量: {+d: 门店, -d: 门店}}</code></td>
-<td>同时添加和移除同一字段，无法得出唯一的隐式解释。抵消为 <code>{销量}</code> 会掩盖拼写错误，且语义有别于 <code>AVG({销量: {+d: 门店}})</code>（每家门店权重相同）。</td>
+<td>添加和删除相同的字段——没有唯一的读取；取消到<code>{销量}</code>隐藏拼写错误并偏离<code>AVG({销量: {+d: 门店}})</code>（每个商店的权重相同）</td>
 </tr>
 <tr>
 <td><code>{销量: {+d: 门店, -df: 门店}}</code></td>
@@ -558,5 +558,5 @@ report:
 </tr>
 </tbody></table>
 <p>为明确表达意图，编写者必须采用以下写法之一：<code>{销量}</code> / <code>SUM({销量: {+d: 门店}})</code> / <code>{销量: {-d:…\|-df:…\|-f:…}}</code>。<br><strong>不同</strong>维度仍可共存，例如 <code>SUM({销量: {+d: 门店, -d: 品牌}})</code>。</p>
-<p>自 2026-11-15 起的构建会用 <code>conflicting dimension modifiers +d and -d/-df for [fields]</code> 拒绝检查过的同字段维度冲突，而不是重复地区总额（在 2026-11-20、2026-11-23 和 2026-11-29 构建上验证）。遇到该诊断的作者应选择上述形式之一。</p>
+<p>进行此诊断的作者应选择上述表格之一。</p>
 </main></body></html>

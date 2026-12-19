@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>指标修饰符 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="本页介绍修饰符的参数、筛选效果以及修饰符的组合方式。引用和内置函数见表达式和函数。细粒度聚合示例展示了完整的处理阶段。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="指标修饰符 · DML"><meta property="og:description" content="本页介绍修饰符的参数、筛选效果以及修饰符的组合方式。引用和内置函数见表达式和函数。细粒度聚合示例展示了完整的处理阶段。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--modifiers.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--modifiers.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--modifiers.html">English</a></header><main><h1 id="measure-modifiers">指标修饰符</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#payload-structure">修饰符参数结构</a></li><li><a href="#time-modifiers">时间修饰符</a></li><li><a href="#function-modifiers">函数修饰符</a></li><li><a href="#dimension-modifiers">维度修饰符</a></li><li><a href="#quick-glossary-avoid-ambiguity">简明术语表（避免歧义）</a></li><li><a href="#same-dimension-modifier-conflicts">同一维度字段上的修饰符冲突</a></li><li><a href="#-df--combined--d-and--f"><code>-df</code>：兼具 <code>-d</code> 和 <code>-f</code> 的作用</a></li><li><a href="#-d-on-composite-measures-with-full-outer-join">在使用 FULL OUTER JOIN 的复合指标中使用 <code>{-d:}</code></a></li><li><a href="#combining-modifiers">组合修饰符</a></li><li><a href="#modifier-stacking">串联修饰符</a></li><li><a href="#modifier-matrix">修饰符矩阵</a></li><li><a href="#修饰符速查">修饰符速查</a></li><li><a href="#time-modifiers-on-composite-ratios">复合比率的时间修饰符</a></li><li><a href="#fixed-axis-totals-and-output-membership">固定轴汇总与输出行范围</a></li></ul></details>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>指标修饰符 · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="本页介绍修饰符的参数、筛选效果以及修饰符的组合方式。引用和内置函数见表达式和函数。细粒度聚合示例展示了完整的处理阶段。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="指标修饰符 · DML"><meta property="og:description" content="本页介绍修饰符的参数、筛选效果以及修饰符的组合方式。引用和内置函数见表达式和函数。细粒度聚合示例展示了完整的处理阶段。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--modifiers.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--modifiers.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--modifiers.html">English</a></header><main><h1 id="measure-modifiers">指标修饰符</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#payload-structure">修饰符参数结构</a></li><li><a href="#time-modifiers">时间修饰符</a></li><li><a href="#function-modifiers">函数修饰符</a></li><li><a href="#dimension-modifiers">维度修饰符</a></li><li><a href="#quick-glossary-avoid-ambiguity">简明术语表（避免歧义）</a></li><li><a href="#same-dimension-modifier-conflicts">同一维度字段上的修饰符冲突</a></li><li><a href="#-df--combined--d-and--f"><code>-df</code>：兼具 <code>-d</code> 和 <code>-f</code> 的作用</a></li><li><a href="#-d-on-composite-measures-with-full-outer-join">在使用 FULL OUTER JOIN 的复合指标中使用 <code>{-d:}</code></a></li><li><a href="#combining-modifiers">组合修饰符</a></li><li><a href="#modifier-stacking">串联修饰符</a></li><li><a href="#modifier-matrix">修饰符矩阵</a></li><li><a href="#time-modifiers-on-composite-ratios">复合比率的时间修饰符</a></li><li><a href="#fixed-axis-totals-and-output-membership">固定轴汇总与输出行范围</a></li></ul></details>
 <p>本页介绍修饰符的参数、筛选效果以及修饰符的组合方式。引用和内置函数见<a href="reference--expressions.zh.html">表达式和函数</a>。<a href="reference--examples--aggregation.zh.html">细粒度聚合示例</a>展示了完整的处理阶段。</p>
 <h2 id="payload-structure">修饰符参数结构 <a class="section-link" aria-label="本节链接" href="#payload-structure">#</a></h2>
 <p>在 <code>{measure: {modifier_a: 数值, modifier_b: 数值}}</code> 中，外层对象有且仅有一个表示目标指标的键。内层修饰符映射可以包含多个键，但必须遵守<a href="reference--semantics.zh.html#44-modifier-schema-constraints">修饰符约束</a>。</p>
@@ -23,7 +23,7 @@
 </tr>
 <tr>
 <td><code>-f</code></td>
-<td>筛选器名称或列名的字符串，或由这些名称组成的列表</td>
+<td>列名、具名筛选器名或二者组成的扁平列表</td>
 </tr>
 <tr>
 <td>仅修饰符名称</td>
@@ -55,12 +55,12 @@
 </tbody></table>
 <p><strong>叠加</strong>。修饰符可以叠加使用。<code>AGG(销售额, 'ytd', 'ya')</code> 返回上一年年初至上一年对应日期这一期间的指标值。完整的叠加规则见<a href="reference--modifiers.zh.html#25-modifier-stacking">修饰符叠加</a>。</p>
 <p><strong>时间上下文</strong>。时间修饰符要求 <code>dim_dt</code> 可解析，并且必须满足相应宏的前置条件。按时间字段分组是最明确的方式，时间筛选器也可以提供上下文。参见 <a href="reference--model-query-sql.zh.html#35-group-by-rules">Model Query 时间规则</a>。</p>
-<p><strong>日历驱动的期间行：</strong> 比较型与累计型时间修饰符按系统日历求值，而不是按数据中已有的期间。比较期行集合遍历已初始化的 <code>DML_CALENDAR</code> 个月 —— 覆盖当前年前 10 年至后 11 年的滚动窗口 —— 对其平移对应期有数据的每个日历期间输出行。以下两点是既定语义而非缺陷：</p>
+<p><strong>日历驱动的周期行：</strong> 比较和累积时间修饰符根据系统日历进行求值，而不是根据数据中存在的周期进行求值。比较周期行集迭代初始化的系统日历周期（一个有界滚动窗口），并为任何日历周期（其移位的对应部分具有数据）发出一行。两个后果是预期的语义而不是缺陷：</p>
 <ul>
 <li>在<strong>没有显式时间过滤</strong>的 <code>GROUP BY</code> 时间查询中，输出会包含没有当期数据的期间行：<code>yoy</code>/<code>pop</code> 会产生数据末尾之后一年的行，<code>pp</code> 会产生携带上期值的下一期间，<code>ytd</code> 等累计形式会用非空累计值填满最后一个数据年的剩余期间。累计行最容易误读，因为数值看似合理。</li>
 <li>日历覆盖范围之外的期间完全不会出现在时间修饰输出中，即使事实数据存在、且同一指标的未修饰 <code>AGG</code> 能显示它们。</li>
 </ul>
-<p>时间修饰查询务必用显式时间过滤限定边界，并对照预期验证边界期间。初始化日历范围之外的行为未定义；预置方式见<a href="reference--model-structure.zh.html#system-calendar">系统日历</a>。已在 2026-12-11 构建上验证。</p>
+<p>始终使用显式时间过滤器绑定时间修饰符查询，并根据预期验证边界周期。初始化日历范围之外的行为未定义；请参阅<a href="reference--model-structure.zh.html#system-calendar">系统日历</a>进行配置。</p>
 <p>使用 <code>dim_dt</code> 进行<strong>周期转换</strong></p>
 <pre><code class="language-sql">SELECT dt_year, dt_quarter,
        AGG({销售额: {dim_dt as quarter: pp}}) as 上季销售额
@@ -69,8 +69,8 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <p>即使查询按年份和季度分组，<code>dim_dt as quarter</code> 也会让 <code>pp</code> 按季度粒度计算。</p>
 <p><a id="22-function-modifiers"></a></p>
 <h2 id="function-modifiers">函数修饰符 <a class="section-link" aria-label="本节链接" href="#function-modifiers">#</a></h2>
-<p><a href="02-syntax--system_macros.dml">系统宏参考副本</a>定义了 <code>rank</code>、<code>pot</code>、<code>grand</code>、<code>firstday</code> 和 <code>lastday</code> 等宏。可用的名称、公式和前置条件由所选可执行文件随附的资源决定。遇到未知修饰符时，诊断信息会列出所检查的构建版本中可用的名称。</p>
-<p><code>firstday</code> 和 <code>lastday</code> 把指标透视到 <code>dim_dt as date</code>，因此需要比“日”更粗的查询时间粒度；把它们（或透视到月的 <code>lastmonth</code>）用在与其透视目标相同的粒度上，会被判为不必要的透视而拒绝，而不是崩溃。已在 2026-12-11 构建上验证。</p>
+<p><a href="02-syntax--system_macros.dml">系统宏引用副本</a>定义了<code>rank</code>、<code>pot</code>、<code>grand</code>、<code>firstday</code>、<code>lastday</code>等宏。所选可执行文件的打包资源决定了可用的名称、公式和先决条件。</p>
+<p><code>firstday</code> 和 <code>lastday</code> 会把指标透视到 <code>dim_dt as date</code>，因此要求查询时间粒度粗于天。如果在它们要透视到的同一粒度上使用它们（或使用透视到月的 <code>lastmonth</code>），会因透视多余而被拒绝。</p>
 <p><strong>筛选修饰符</strong> <code>+f</code> 是架构级修饰符。它不是系统宏。</p>
 <table>
 <thead>
@@ -106,11 +106,11 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 </tr>
 <tr>
 <td>简单复合指标 + 源列谓词</td>
-<td>筛选条件会传递给该指标所依赖的原子指标。已用 <code>divide({销售额}, {销售笔数})</code> 验证。仅当所有依赖项都应应用该筛选条件时使用。</td>
+<td>传播到其原子依赖项，如 <code>divide({销售额}, {销售笔数})</code> 中。仅当每个依赖项都应接收过滤器时使用</td>
 </tr>
 <tr>
 <td>带有 <code>+d</code> 和源列 <code>+f</code> 的原子指标</td>
-<td>在已检查的 AVG 上卷聚合中受支持。请检查筛选是否先于细粒度聚合。</td>
+<td>支持汇总；检查过滤是否先于细粒度聚合</td>
 </tr>
 <tr>
 <td>引用聚合指标的谓词，例如 <code>"{销售笔数} &gt; 3"</code></td>
@@ -150,12 +150,17 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <tr>
 <td><code>-df: dim</code></td>
 <td><code>{measure: {-df: dim}}</code></td>
-<td>此修饰符合并了 <code>-d</code> 和 <code>-f</code> 的作用。它从求值维度中移除一个维度字段（<code>-d</code>），<strong>同时</strong>从指标求值中移除针对该字段的筛选条件（<code>-f</code>）。查询中的 <code>filters:</code> 如果引用已移除的字段或依赖该字段的列（包括通过 <code>pk()</code> 链形成的依赖），就<strong>不会</strong>下推到更粗粒度查询的 <code>WHERE</code> 子句。请使用列表形式 <code>{-df: [dim1, dim2]}</code>。这等价于 DAX 中的 <code>CALCULATE(expr, REMOVEFILTERS(dim))</code>。</td>
+<td>移除分组字段和与之相关的输入筛选，支持字段列表。</td>
 </tr>
 <tr>
 <td><code>-f: name</code></td>
-<td><code>{measure: {-f: name}}</code></td>
-<td><strong>仅在计算指标时</strong>移除引用 <code>name</code> 的筛选条件。<code>name</code> 可以是<strong>筛选器名称</strong>（在查询的 <code>filters:</code> 中定义），也可以是<strong>列名</strong>。通过 <code>pk()</code> 链形成的列依赖关系也纳入判断。请使用列表形式 <code>{-f: [name1, name2]}</code>。<strong>不会</strong>改变分组。查询筛选条件仍决定报表包含哪些行。如果被阻止的筛选条件所针对的列不属于输出粒度，请限制行集合（例如使用 <code>EXISTS</code>），而不要直接省略该筛选条件。</td>
+<td><code>{销售额: {-f: chosen}}</code></td>
+<td>为当前指标移除一个具名输入筛选，保留分组。</td>
+</tr>
+<tr>
+<td><code>-f: column</code></td>
+<td><code>{销售额: {-f: 品牌}}</code></td>
+<td>移除非分组列上的输入筛选。若该列是指标的分组键，请用 <code>-df</code> 同时移除该列的分组和筛选。列表可以混用列名和筛选名，例如 <code>-f: [品牌, chosen]</code>。</td>
 </tr>
 <tr>
 <td><code>dimension: [dims]</code></td>
@@ -163,6 +168,7 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>将计算所用的全部维度替换为列出的维度字段。它与数据集、查询和物化属性共用 <code>dimension:</code> 标记，但在这里，它只修改一处指标引用，而不声明数据集标识、查询分组或物化键。语义与 <code>-d</code> 接近，但生成的 SQL 不同：使用独立的聚合 CTE，而不是窗口 <code>OVER (PARTITION BY …)</code>。参见<a href="reference--troubleshooting--README.zh.html">常见问题 P43</a>。跨时间粒度计算时（例如在 <code>dt_month</code> 粒度的查询中使用 <code>{m:{dimension:[dt_quarter]}}</code>），通过日历建立对应关系，将较粗粒度的合计填到对应的较细粒度各行，而不是使用单个总计值。</td>
 </tr>
 </tbody></table>
+<p><strong>移除筛选。</strong><code>-f</code> 只接受名称。要移除 <code>品牌 = 1 OR store = 3</code>，请将其写为 <code>chosen: {formula: '品牌 = 1 OR store = 3'}</code>，放在 <code>filters:</code> 下，然后使用 <code>-f: chosen</code>。要移除这两列上所有适用的筛选，请用 <code>-f: [品牌, store]</code>。只移除 <code>品牌</code> 会拆开条件，编译会报错。需要分别移除的条件应分开声明。</p>
 <h3 id="quick-glossary-avoid-ambiguity">简明术语表（避免歧义） <a class="section-link" aria-label="本节链接" href="#quick-glossary-avoid-ambiguity">#</a></h3>
 <table>
 <thead>
@@ -194,7 +200,7 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 </tbody></table>
 <p><a id="same-dimension-d-with--d--df--illegal"></a></p>
 <h3 id="same-dimension-modifier-conflicts">同一维度字段上的修饰符冲突 <a class="section-link" aria-label="本节链接" href="#same-dimension-modifier-conflicts">#</a></h3>
-<p>语言规范规定，在同一个修饰符对象中，<code>+d</code> 的字段集合不得与 <code>-d</code> 或 <code>-df</code> 的字段集合有交集。不同字段可以同时使用，例如 <code>SUM({销量: {+d: 门店, -d: 品牌}})</code>。自 2026-11-15 的修复起，编译器会拒绝同一字段上的冲突并报错 <code>conflicting dimension modifiers +d and -d/-df for [fields]</code>。此行为已在 2026-11-20 和 2026-11-23 的构建版本中验证。参见<a href="reference--semantics.zh.html#45-modifier-composition">修饰符的组合</a>。</p>
+<p>一个修改器对象内的 <code>+d</code> 和 <code>-d</code> 或 <code>-df</code> 中的相交字段集是非法的。不同的领域可以共存，如<code>SUM({销量: {+d: 门店, -d: 品牌}})</code>。参见<a href="reference--semantics.zh.html#45-modifier-composition">改性剂成分</a>。</p>
 <p><a id="23a--df--combined--d-and--f"></a></p>
 <h3 id="-df--combined--d-and--f"><code>-df</code>：兼具 <code>-d</code> 和 <code>-f</code> 的作用 <a class="section-link" aria-label="本节链接" href="#-df--combined--d-and--f">#</a></h3>
 <p><code>-df</code> 结合了以下两个修饰符的语义。</p>
@@ -202,9 +208,9 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <li><strong><code>-d</code></strong>（不按该字段分组）从计算指标所用的维度中移除一个维度字段，从而在较粗粒度上聚合。</li>
 <li><strong><code>-f</code></strong>（移除筛选条件）在计算指标时移除该维度上的筛选条件。查询的 <code>filters:</code> 中引用该维度或通过 <code>pk()</code> 链依赖该维度的列的筛选条件，不会下推到较粗粒度查询的 <code>WHERE</code> 子句中。</li>
 </ul>
-<p><code>-df</code> 是 <code>{-d: dim, -f: dim}</code> 的简写。两种写法编译生成的 SQL 完全相同。需要简写时，请使用 <code>-df</code>。</p>
+<p><code>-df: dim</code> 是 <code>{-d: dim, -f: dim}</code> 的简写。同样要求完整移除条件。</p>
 <p>如果比率指标的分母必须同时忽略某个维度的分组和筛选，请使用 <code>-df</code>。</p>
-<p><strong>解决的问题</strong>：不使用 <code>-df</code> 时，查询的 <code>filters:</code> 中的筛选条件会在聚合<em>之前</em>下推到数据集的 <code>WHERE</code> 子句。当 <code>-d</code> 为比率的分母生成较粗粒度的临时表时，分母基于筛选后的数据计算，因此会变小。<code>-df</code> 会阻止指定维度上的这类下推。筛选条件仅应用于粒度包含该维度的临时表，粒度已移除该维度的临时表不应用该条件。</p>
+<p><strong>要解决的问题</strong>：没有 <code>-df</code> 时，查询 <code>filters:</code> 会在聚合<em>之前</em>下推到数据集 <code>WHERE</code>。当 <code>-d</code> 在更粗粒度上计算比率分母时，筛选后的行集仍是其输入，因此分母会缩小。<code>-df</code> 会阻止指定维度上的这种下推：只有该维度仍在求值范围内时才应用筛选；维度被移除后，筛选也会被省略。</p>
 <p><strong>何时使用 <code>-df</code> 或 <code>-d</code></strong></p>
 <table>
 <thead>
@@ -280,7 +286,7 @@ GROUP BY 地区
 </code></pre>
 <p><a id="23b--d-on-composite-measures-with-full-outer-join"></a></p>
 <h2 id="-d-on-composite-measures-with-full-outer-join">在使用 FULL OUTER JOIN 的复合指标中使用 <code>{-d:}</code> <a class="section-link" aria-label="本节链接" href="#-d-on-composite-measures-with-full-outer-join">#</a></h2>
-<p>独立的指标数据集通常在对齐的计算粒度上组合（<em>取键的并集</em>）。对齐时，对完整的分组键进行<strong>NULL 安全的相等比较</strong>。如果其他维度一致，键中同一位置上的 NULL 值就会对齐。指定为保留行的 <code>LEFT JOIN</code> 和 <code>nullpk</code> 关联也使用 NULL 安全的相等比较。有关行集合、键的唯一性和缺失行的填充，请参见<a href="reference--semantics.zh.html#34-cross-dataset-auto-join">跨数据集组合</a>和<a href="reference--join-null-equality.zh.html">联接中的 NULL 相等比较</a>。</p>
+<p>彼此独立的指标数据集通常会在对齐的求值粒度上组合（<em>键并集</em>）。对齐时，会使用跨完整分组键的 <strong>NULL 安全相等比较</strong>。当其他维度一致时，相同位置的 NULL 也会对齐。指定的保行查找同样使用 NULL 安全相等。关于行集、键唯一性和缺失行填充，请参阅<a href="reference--semantics.zh.html#34-cross-dataset-auto-join">跨数据集组合</a>和<a href="reference--join-null-equality.zh.html">联接 NULL 相等性</a>。</p>
 <p>若要得到精确的主侧行集，请使用未填充的存在性指标；该指标必须在每个真实的主侧分组中都非空，并在缺失分组中为 NULL。对于 INNER 行集，则要求分组同时存在于两侧。驱动来源上未填充的业务指标也可以作为有意使用的更强保护条件：非空意味着驱动来源产生了该分组，但业务值为 NULL 的有效分组也会被移除。填充过的指标不能证明行集，因为它在缺失分组中也可能非空；次来源指标和未经验证的组合指标同样不能证明驱动行集。仅靠 NULL 算术运算并不会移除仅存在于次侧的输出结果行。</p>
 <p><a id="24-combining-modifiers"></a></p>
 <h2 id="combining-modifiers">组合修饰符 <a class="section-link" aria-label="本节链接" href="#combining-modifiers">#</a></h2>
@@ -327,14 +333,12 @@ GROUP BY 商品
 #   ...then: {sales_yoy: rank}
 q_col: '{销售额: {yoy, rank}}'
 </code></pre>
-<p><strong>时间修饰符与多路径函数：</strong> 在已验证的构建版本中，编译器将 <code>ytd</code> 应用于 <code>yoy</code> 的当前期间分支和比较期间分支。在记录的月度验证中，<code>{销售额: {yoy, ytd}}</code> 和 <code>{销售额: {ytd, yoy}}</code> 生成了完全相同的 SQL：用 YTD 销售额除以上一年的 YTD 销售额，再减去 1。该结果不是各月增长率之和。请勿按类别对修饰符排序，也不要仅凭自动生成的中间指标名称推断出不同的含义。</p>
+<p><strong>时间修饰符和多路径函数：</strong>不会从生成的中间名称推断组合语义或按类别对修饰符进行排序。当顺序很重要时，明确定义命名的中间指标并验证结果。累积比较并不是每月增长率的总和。</p>
 <p><code>firstday</code> 等宏会改变定义行或汇总值时所用的层级，在多路径计算中还受额外约束。使用前，请编译实际要用的组合并检查编译结果。编写含 YAML 指示符的 <code>+f</code> 表达式时，请用引号括起表达式，例如 <code>{销售额: {+f: "销售金额 &gt; 5", yoy}}</code>。</p>
-<p><strong>复用中间指标。</strong> 创建新的中间指标前，编译器会在现有指标中查找公式相同的指标，匹配时会考虑展开式、简写形式或映射形式。如果用户定义的指标或先前生成的指标匹配，编译器就会复用它。这样可以避免创建重复的中间指标，也便于用户自行指定中间指标的名称。</p>
-<p><strong>处理名称冲突。</strong> 如果自动生成的中间指标名称（如 <code>销售额同比</code>）与某个现有指标同名，但公式<em>不同</em>，编译器会追加数字后缀，得到 <code>sales_yoy__2</code>、<code>sales_yoy__3</code> 等名称。</p>
-<p><strong>兼容性：</strong> 宏的前置条件、时间上下文、允许使用的维度、键是否重复以及重新聚合都会影响串联是否有效。请在目标构建版本上编译实际要用的组合。同时使用两个范围宏或重复使用宏键，并不是通用的组合方式。如果显式写出各个阶段后仍有错误，请保留诊断信息和复现用例。仅为中间指标手动命名，无法证明两种写法等价。</p>
+<p><strong>兼容性：</strong>宏先决条件、时间上下文、允许的维度、重复键和重新聚合决定堆栈是否有效。使用您想要使用的可执行文件编译确切的堆栈。两个范围宏和重复的宏键不是通用的组合机制。如果明确表达阶段后仍然存在错误，请保留诊断和重现器；手动命名的中间体本身并不建立等效性。</p>
 <p><a id="26-modifier-matrix"></a></p>
 <h2 id="modifier-matrix">修饰符矩阵 <a class="section-link" aria-label="本节链接" href="#modifier-matrix">#</a></h2>
-<p>2026-12-11 构建上的合法名单共 33 项：7 个结构形式加 26 个系统宏。以下每种拒绝都是指明未满足前置条件的响亮 <code>COMPILE_ERROR</code>，绝不做静默回退。</p>
+<p>下面的矩阵将结构形式与系统宏分开。先决条件失败是指未满足先决条件的编译错误。</p>
 <p><strong>结构形式</strong>——详见<a href="#23-dimension-modifiers">维度修饰符</a>与<a href="#22-function-modifiers">函数修饰符</a>：</p>
 <table>
 <thead>
@@ -356,8 +360,8 @@ q_col: '{销售额: {yoy, rank}}'
 <td><code>-d</code> + <code>-f</code> 组合：移除粒度并屏蔽其筛选</td>
 </tr>
 <tr>
-<td><code>-f: name</code></td>
-<td>仅屏蔽指定过滤器或列名上的筛选；分组不变</td>
+<td><code>-f</code></td>
+<td>按列名或筛选名移除完整条件，保留分组。</td>
 </tr>
 <tr>
 <td><code>+f: cond</code></td>
@@ -459,12 +463,12 @@ q_col: '{销售额: {yoy, rank}}'
 <tbody><tr>
 <td><code>yoy</code></td>
 <td>同比增长率（小数）</td>
-<td>任意粒度；内部使用 <code>ya</code></td>
+<td>任何粒度；使用一年前期间</td>
 </tr>
 <tr>
 <td><code>pop</code></td>
 <td>环比增长率（小数）</td>
-<td>任意粒度；内部使用 <code>pp</code></td>
+<td>任何粒度；使用上一期间</td>
 </tr>
 <tr>
 <td><code>mom</code></td>
@@ -522,12 +526,8 @@ q_col: '{销售额: {yoy, rank}}'
 <td>查询时间粒度比 <code>month</code> 粗</td>
 </tr>
 </tbody></table>
-<h2 id="修饰符速查">修饰符速查 <a class="section-link" aria-label="本节链接" href="#修饰符速查">#</a></h2>
-<p>修饰符只调整本次指标引用。用 <code>{销售额: {+f: {订单状态: completed}}}</code> 限定该指标的输入。用 <code>+d</code> 增加计算分组，再用外层聚合回到报表分组。用 <code>-d</code> 移除分组维度，用 <code>-df</code> 同时移除该维度上的相关筛选。期间修饰符 <code>pp</code> 取上期，<code>pop</code> 算环比，<code>ytd</code> 算年初至今。多个修饰符按声明顺序应用。</p>
-<p><strong>比较期会影响输出行</strong>：<code>pp</code>/<code>yoy</code>/<code>ytd</code> 等按系统日历（滚动窗口：当前年往前 10 年、往后 11 年）而不是按数据已有期间求值。不写时间范围时，输出可能包含数据末端之后的期间行——<code>ytd</code> 的这类行还带着看似合理的非空累计值，最容易误读。日历覆盖范围之外的期间即使 fact 存在也不会出现在时间修饰查询中。务必给时间修饰查询写明显式时间范围并核对边界月份，详见上文英文 "Calendar-driven period rows" 一节与<a href="reference--troubleshooting--time.zh.html#extra-month-after-the-latest-source-data">排错示例</a>。</p>
-<p><strong>全部 33 个修饰符的粒度前置条件见上文 "Modifier matrix" 表</strong>：粒度不匹配时编译器响亮报错并指明要求（如 <code>mtd</code> 需 <code>day</code> 粒度、<code>p3m</code> 需 <code>month</code> 粒度）；<code>grand</code> 只能用于无 <code>GROUP BY</code> 的查询，<code>firstday</code>/<code>lastday</code>/<code>lastmonth</code> 需要比其转换目标更粗的查询时间粒度。</p>
 <h2 id="time-modifiers-on-composite-ratios">复合比率的时间修饰符 <a class="section-link" aria-label="本节链接" href="#time-modifiers-on-composite-ratios">#</a></h2>
-<p>时间修饰符可直接应用于具名的复合指标。例如，用 <code>formula: '{毛利率: ytd}'</code> 定义 <code>本年累计毛利率</code>，其中 <code>毛利率</code> 用毛利润除以营业收入。在累计期间内，系统先重新计算所依赖的指标，再计算比率，不会把各月的百分比相加。参见<a href="reference--examples--composable-metrics.zh.html">完整的盈利能力示例</a>。这个经过验证的比率示例并不保证任意非可加公式都能在不检查其计算含义的情况下向上汇总。</p>
+<p>时间修饰符可以直接应用于指定的复合指标。例如，用 <code>formula: '{毛利率: ytd}'</code> 定义 <code>本年累计毛利率</code>，其中 <code>毛利率</code> 将毛利润除以收入。累积上下文重新计算依赖关系，然后重新计算比率；它不添加每月百分比。请参阅<a href="reference--examples--composable-metrics.zh.html">完整的盈利示例</a>。在汇总非加法公式之前检查它们的语义。</p>
 <h2 id="fixed-axis-totals-and-output-membership">固定轴汇总与输出行范围 <a class="section-link" aria-label="本节链接" href="#fixed-axis-totals-and-output-membership">#</a></h2>
-<p><a href="examples--fixed-total-zh.html">固定汇总示例</a>使用日期字段 <code>dt_month</code>，查询按地区和月份分组。选中一月时，<code>-d: dt_month</code> 的分母仍只计入一月，而 <code>-df: dt_month</code> 的分母计入测试数据中的两个月。两个查询仍然只输出一月的行。这个测试用例无法验证动态透视轴、小计级谓词或任意情况下移除 <code>dim_dt</code> 的行为。</p>
+<p><a href="examples--fixed-total-zh.html">固定总计示例</a> 使用日期字段 <code>dt_month</code> 以及按地区和月份分组的查询。选择一月后，<code>-d: dt_month</code> 保留一月作为分母，而 <code>-df: dt_month</code> 包括两个样本月份。两个查询仍然只输出一月份的行。在依赖您自己的模型之前验证相同的边界行为。</p>
 </main></body></html>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>排错：先确定失败在哪一步 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="先保存完整诊断，再缩小到一个指标。 编译通过不代表源键与数据一致；validate-only 通过也不代替业务结果核对。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/support.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/support.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/support-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/support.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/support.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="排错：先确定失败在哪一步 · DML"><meta property="og:description" content="先保存完整诊断，再缩小到一个指标。 编译通过不代表源键与数据一致；validate-only 通过也不代替业务结果核对。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/support.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="support.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="support.ja.html">日本語</a> <a lang="en" hreflang="en" href="support-en.html">English</a></header><main><h1 id="排错先确定失败在哪一步">排错：先确定失败在哪一步</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#准备可复现材料">准备可复现材料</a></li><li><a href="#版本与已知限制">版本与已知限制</a></li></ul></details>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>排错：先确定失败在哪一步 · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="先保存完整诊断，再缩小到一个指标。 编译通过不代表源键与数据一致；validate-only 通过也不代替业务结果核对。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/support.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/support.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/support-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/support.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/support.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="排错：先确定失败在哪一步 · DML"><meta property="og:description" content="先保存完整诊断，再缩小到一个指标。 编译通过不代表源键与数据一致；validate-only 通过也不代替业务结果核对。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/support.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="support.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="support.ja.html">日本語</a> <a lang="en" hreflang="en" href="support-en.html">English</a></header><main><h1 id="排错先确定失败在哪一步">排错：先确定失败在哪一步</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#准备可复现材料">准备可复现材料</a></li><li><a href="#版本材料">版本材料</a></li></ul></details>
 <p><strong>先保存完整诊断，再缩小到一个指标。</strong> 编译通过不代表源键与数据一致；validate-only 通过也不代替业务结果核对。</p>
 <table>
 <thead>
@@ -20,6 +20,26 @@
 <td>检查目标位置、权限和确切构件标识；<a href="reference--error-codes.zh.html#delivery_error">交付错误</a></td>
 </tr>
 <tr>
+<td><code>undefined_column</code> / <code>ambiguous_column</code></td>
+<td>检查列名、表别名和派生表输出列。若多张表有同名列，写明来源。</td>
+</tr>
+<tr>
+<td><code>source_file_missing</code></td>
+<td>核对数据集引用的文件是否存在、模型所在目录和连接的工作区。用本地配置核对被脱敏的路径。</td>
+</tr>
+<tr>
+<td><code>LOOKUP_MISS</code></td>
+<td>核对缺失键、有效期边界和业务默认值。样例可能含源数据，分享前先脱敏。</td>
+</tr>
+<tr>
+<td><code>LOOKUP_COVERAGE_UNAVAILABLE</code></td>
+<td>本次未能完成查找覆盖检查。核对键表达式、数据源权限和方言后重新校验。</td>
+</tr>
+<tr>
+<td>比源数据多出月份</td>
+<td><a href="reference--troubleshooting--time.zh.html#extra-month-after-the-latest-source-data">检查报表的起止月份</a>。</td>
+</tr>
+<tr>
 <td>VALIDATION_ERROR</td>
 <td>修正键或数据后重测；<a href="guide--duplicate-lookup-zh.html">重复键验证</a></td>
 </tr>
@@ -38,7 +58,6 @@
 </tbody></table>
 <h2 id="准备可复现材料">准备可复现材料 <a class="section-link" aria-label="本节链接" href="#准备可复现材料">#</a></h2>
 <p>保存 <code>dmlc --version</code>、命令、退出码、完整诊断、最小模型/查询、脱敏输入和预期结果。删除密码、令牌、真实连接串及个人信息。通过已有产品联系人反馈；本站尚未列出公开支持渠道，不要把私密数据提交到无关仓库。</p>
-<h2 id="版本与已知限制">版本与已知限制 <a class="section-link" aria-label="本节链接" href="#版本与已知限制">#</a></h2>
-<p>具体构建的观察只适用于所记录的构建和夹具。历史问题不是当前版本缺陷清单。遇到差异时，用当前编译器重现并保留生成 SQL。先看<a href="checked-exercise.html">销售练习</a>的验证状态；其他方言或未执行场景应标记“未验证”。</p>
-<p>一则 Windows 字面路径被改写的报告仍未确认：普通反斜杠与正斜杠形式的探针未能重现，且缺少原始启动器、精确 argv 和引号证据。应把它视为未解决证据，而不是已确认的路径缺陷。</p>
+<h2 id="版本材料">版本材料 <a class="section-link" aria-label="本节链接" href="#版本材料">#</a></h2>
+<p>记录实际运行的 dmlc 可执行文件打印出的版本。行为可能随版本、方言、模型、权限和数据而不同。报告差异时，用同一可执行文件重现，保留生成 SQL 和诊断，并说明查询只是编译、做了校验，还是已经执行。</p>
 </main></body></html>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Model authoring pitfalls · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Keep reusable definitions in the model and presentation choices in the query or reporting layer."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--migration.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--migration.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--migration.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--migration.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--migration.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Model authoring pitfalls · DML"><meta property="og:description" content="Keep reusable definitions in the model and presentation choices in the query or reporting layer."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--migration.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--troubleshooting--migration.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--troubleshooting--migration.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--troubleshooting--migration.zh.html">中文</a></header><main><h1 id="model-authoring-pitfalls">Model authoring pitfalls</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#p1-including-presentation-logic-in-dml">P1. Including presentation logic in DML</a></li><li><a href="#p2-including-query-only-derived-columns-in-dml">P2. Including query-only derived columns in DML</a></li><li><a href="#p5-not-verifying-compiled-sql-matches-golden-sql">P5. Not verifying compiled SQL matches golden SQL</a></li><li><a href="#p6-creating-one-off-measures-for-filters-or-query-dimension-combinations">P6. Creating one-off measures for filters or query-dimension combinations</a></li><li><a href="#p7-duplicating-aggregation-formulas">P7. Duplicating aggregation formulas</a></li><li><a href="#category-model-query-sql">Category: Model Query SQL</a></li><li><a href="#sql-accepted-by-draft-conversion">SQL accepted by draft conversion</a></li></ul></details>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Model authoring pitfalls · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="Keep reusable definitions in the model and presentation choices in the query or reporting layer."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--migration.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--migration.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--migration.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--migration.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--migration.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Model authoring pitfalls · DML"><meta property="og:description" content="Keep reusable definitions in the model and presentation choices in the query or reporting layer."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--migration.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--troubleshooting--migration.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--troubleshooting--migration.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--troubleshooting--migration.zh.html">中文</a></header><main><h1 id="model-authoring-pitfalls">Model authoring pitfalls</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#p1-including-presentation-logic-in-dml">P1. Including presentation logic in DML</a></li><li><a href="#p2-including-query-only-derived-columns-in-dml">P2. Including query-only derived columns in DML</a></li><li><a href="#p5-not-verifying-compiled-sql-matches-golden-sql">P5. Not verifying compiled SQL matches golden SQL</a></li><li><a href="#p6-creating-one-off-measures-for-filters-or-query-dimension-combinations">P6. Creating one-off measures for filters or query-dimension combinations</a></li><li><a href="#p7-duplicating-aggregation-formulas">P7. Duplicating aggregation formulas</a></li><li><a href="#sql-draft-conversion">SQL draft conversion</a></li></ul></details>
 <p>Keep reusable definitions in the model and presentation choices in the query or reporting layer.</p>
 <p><a id="p1"></a></p>
 <h2 id="p1-including-presentation-logic-in-dml">P1. Including presentation logic in DML <a class="section-link" aria-label="Link to section" href="#p1-including-presentation-logic-in-dml">#</a></h2>
@@ -21,82 +21,22 @@
 <p><strong>Wrong</strong>: <code>revenue: SUM({amount})</code> and <code>total_revenue: SUM({amount})</code>.
 <strong>Fix</strong>: One atomic measure; reference it everywhere.</p>
 <hr>
-<h2 id="category-model-query-sql">Category: Model Query SQL <a class="section-link" aria-label="Link to section" href="#category-model-query-sql">#</a></h2>
-<h2 id="sql-accepted-by-draft-conversion">SQL accepted by draft conversion <a class="section-link" aria-label="Link to section" href="#sql-accepted-by-draft-conversion">#</a></h2>
-<p><code>--to-dml</code> is a <strong>draft recovery</strong> aid, not an automatic migration tool. Its output is a starting point for human modeling decisions: keys, measure ownership, time semantics, and grain are inferred imperfectly or not at all. A draft that lints or even compiles is not evidence of semantic equivalence, and silent divergence is more dangerous than a conversion error. Treat every recovered draft as unverified until it passes the comparison workflow at the end of this section.</p>
-<p>In the November 2026 trial, <code>--to-dml</code> emitted drafts for standard <code>CAST(... AS type)</code>, <code>GROUP BY</code> with <code>CASE</code>, <code>ROW_NUMBER()</code> in a CTE, <code>LIMIT/OFFSET</code>, <code>EXTRACT</code>, <code>DATE_TRUNC</code>, <code>ILIKE</code>, <code>GENERATE_SERIES</code>, <code>NULLS LAST</code>, and <code>EXCEPT</code>. A draft still needs compilation and a result comparison.</p>
-<table>
-<thead>
-<tr>
-<th>Input that failed in the trial</th>
-<th>Rewrite before conversion</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>sale_date::date AS d</code>, <code>DATE '2025-01-01'</code></td>
-<td>Use <code>CAST(sale_date AS date) AS d</code> or <code>CAST('2025-01-01' AS date)</code>.</td>
-</tr>
-<tr>
-<td><code>SUM(amount) FILTER (WHERE paid)</code></td>
-<td>Use <code>SUM(CASE WHEN paid THEN amount END)</code>.</td>
-</tr>
-<tr>
-<td><code>QUALIFY ROW_NUMBER() ... = 1</code> or <code>DISTINCT ON</code></td>
-<td>Compute <code>ROW_NUMBER()</code> in a CTE with the same partition and ordering. Filter <code>rn = 1</code> in the outer query.</td>
-</tr>
-<tr>
-<td><code>$$hello$$</code></td>
-<td>Use a single-quoted string, doubling embedded single quotes.</td>
-</tr>
-<tr>
-<td><code>INTERVAL '1 day'</code>, <code>LATERAL</code>, <code>STRING_AGG(... ORDER BY ...)</code>, or JSON <code>-&gt;&gt;</code></td>
-<td>Normalize the expression for the intended parser and dialect or project it from a source view. Verify ordering, NULL behavior and row membership before converting.</td>
-</tr>
-</tbody></table>
-<p>Some input shapes are worse than conversion failures because they can produce a plausible draft with wrong semantics. Treat these as migration blockers that need manual modeling, not as draft input:</p>
-<table>
-<thead>
-<tr>
-<th>Input shape</th>
-<th>Risk</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Period-displacement self-joins (the same fact table joined to itself with a shifted date, e.g. month-over-month)</td>
-<td>The shift semantics can be lost or altered silently; a recovered time modifier is not guaranteed to reproduce the original pairing. Model the comparison with explicit time modifiers and verify against the original SQL.</td>
-</tr>
-<tr>
-<td><code>TOP n</code> / row-limiting clauses combined with aggregation</td>
-<td>The limiting can be dropped or repositioned, changing which rows are aggregated. Confirm whether the limit is preserved before trusting any number.</td>
-</tr>
-<tr>
-<td><code>ROLLUP</code>, <code>CUBE</code>, <code>GROUPING SETS</code></td>
-<td>Not part of the recoverable input; subtotal rows have no DML measure equivalent. Compute subtotals in the reporting layer or as separate grain queries.</td>
-</tr>
-<tr>
-<td>Files containing multiple independent queries</td>
-<td>A directly compiled <code>.dml</code> file holds one query whose name matches the filename stem; convert one query per file.</td>
-</tr>
-<tr>
-<td>Stored procedures and multi-statement batches</td>
-<td>Rejected — recovery expects a single query. Extract the <code>SELECT</code> the procedure produces and convert that.</td>
-</tr>
-<tr>
-<td>Host parameter markers in the source (<code>:name</code>, <code>{{var}}</code>, <code>#{name}</code>)</td>
-<td>Rejected — parameters are host-side bindings, not SQL text. Substitute representative literals before recovery, then re-introduce <code>?</code> or <code>${name}</code> placeholders in the recovered query.</td>
-</tr>
-<tr>
-<td>SQL previously generated by dmlc itself</td>
-<td>Round-tripping generated SQL compounds lossy steps; recover from the original hand-written SQL instead.</td>
-</tr>
-</tbody></table>
+<h2 id="sql-draft-conversion">SQL draft conversion <a class="section-link" aria-label="Link to section" href="#sql-draft-conversion">#</a></h2>
+<p><code>--to-dml</code> is a <strong>draft recovery</strong> aid, not an automatic migration tool. Its output is a starting point for human modeling decisions: keys, measure ownership, time semantics, grain, NULL behavior, and row membership need review. A draft that compiles is not evidence of semantic equivalence.</p>
+<p>Before conversion:</p>
+<ol>
+<li>Extract the single business <code>SELECT</code> you want to recover. Do not convert stored procedures, multi-statement batches, or files containing several independent queries.</li>
+<li>Replace host parameter markers with representative literals for the conversion run. Re-introduce <code>?</code> or <code>${name}</code> placeholders deliberately in the recovered query.</li>
+<li>Prefer portable SQL spelling and explicit <code>CAST</code> forms where the source dialect allows them. Project database-specific transformations from a source view when they are part of the data contract.</li>
+<li>Recover from the original hand-written SQL, not from SQL previously generated by dmlc.</li>
+</ol>
 <p>After conversion:</p>
 <ol>
 <li>Add the entry <code>dialect:</code> for the target database if the draft omits it.</li>
-<li>Keep the filename stem and embedded query name the same. If two definitions use the same measure name, keep one definition or rename the query-local calculation and update its references.</li>
-<li>Place report period bounds on the query. Keep the source history required by <code>pp</code>, <code>pop</code> or <code>ytd</code> available to the measure.</li>
-<li>Review every inferred key, filter, and measure formula against the original SQL. Pay special attention to preserved or dropped <code>ORDER BY</code>/<code>LIMIT</code>/<code>TOP</code> clauses, time boundaries, and NULL handling.</li>
-<li>Lint and strict-compile the edited draft. A clean compile only proves the draft is well-formed, not that it means the same thing.</li>
+<li>Keep the filename stem and embedded query name aligned. If two definitions use the same measure name, keep one definition or rename the query-local calculation and update its references.</li>
+<li>Place report period bounds on the query. Keep the source history required by <code>pp</code>, <code>pop</code>, or <code>ytd</code> available to the measure.</li>
+<li>Review every inferred key, filter, measure formula, time boundary, ordering/limit decision, and NULL behavior against the original SQL.</li>
+<li>Strict-compile the edited draft. A clean compile only proves the draft is well-formed, not that it means the same thing.</li>
 </ol>
-<p>Compare the recovered query with the original SQL on the same source snapshot: row counts, keys, NULL rows, totals, and boundary periods. With a configured connection, <code>--to-dml --with-validation</code> performs this result comparison automatically (<code>--mismatch-limit</code> bounds the tolerated mismatched rows); keep the manual comparison as the check for semantics the row match cannot see. Adopt the draft only after the comparison matches or every difference is explained.</p>
+<p>Compare the recovered query with the original SQL on the same source snapshot: row counts, keys, NULL rows, totals, and boundary periods. With a configured connection, <code>--to-dml --with-validation</code> performs a result comparison (<code>--mismatch-limit</code> bounds the tolerated mismatched rows); keep manual review for semantics the row match cannot see. Adopt the draft only after the comparison matches or every difference is explained.</p>
 </main></body></html>

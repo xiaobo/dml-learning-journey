@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Measure modifiers · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="This page owns modifier payloads, filter effects, and composition. Expressions and functions owns references and intrinsic functions. Fine-grain aggregation examples shows complete stages."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Measure modifiers · DML"><meta property="og:description" content="This page owns modifier payloads, filter effects, and composition. Expressions and functions owns references and intrinsic functions. Fine-grain aggregation examples shows complete stages."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--modifiers.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--modifiers.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--modifiers.zh.html">中文</a></header><main><h1 id="measure-modifiers">Measure modifiers</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#payload-structure">Payload structure</a></li><li><a href="#time-modifiers">Time modifiers</a></li><li><a href="#function-modifiers">Function modifiers</a></li><li><a href="#dimension-modifiers">Dimension modifiers</a></li><li><a href="#quick-glossary-avoid-ambiguity">Quick glossary (avoid ambiguity)</a></li><li><a href="#same-dimension-modifier-conflicts">Same-dimension modifier conflicts</a></li><li><a href="#-df--combined--d-and--f"><code>-df</code> — combined <code>-d</code> and <code>-f</code></a></li><li><a href="#-d-on-composite-measures-with-full-outer-join"><code>{-d:}</code> on composite measures with FULL OUTER JOIN</a></li><li><a href="#combining-modifiers">Combining modifiers</a></li><li><a href="#modifier-stacking">Modifier stacking</a></li><li><a href="#modifier-matrix">Modifier matrix</a></li><li><a href="#修饰符速查">修饰符速查</a></li><li><a href="#time-modifiers-on-composite-ratios">Time modifiers on composite ratios</a></li><li><a href="#fixed-axis-totals-and-output-membership">Fixed-axis totals and output membership</a></li></ul></details>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Measure modifiers · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="This page owns modifier payloads, filter effects, and composition. Expressions and functions owns references and intrinsic functions. Fine-grain aggregation examples shows complete stages."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Measure modifiers · DML"><meta property="og:description" content="This page owns modifier payloads, filter effects, and composition. Expressions and functions owns references and intrinsic functions. Fine-grain aggregation examples shows complete stages."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--modifiers.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--modifiers.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--modifiers.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--modifiers.zh.html">中文</a></header><main><h1 id="measure-modifiers">Measure modifiers</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#payload-structure">Payload structure</a></li><li><a href="#time-modifiers">Time modifiers</a></li><li><a href="#function-modifiers">Function modifiers</a></li><li><a href="#dimension-modifiers">Dimension modifiers</a></li><li><a href="#quick-glossary-avoid-ambiguity">Quick glossary (avoid ambiguity)</a></li><li><a href="#same-dimension-modifier-conflicts">Same-dimension modifier conflicts</a></li><li><a href="#-df--combined--d-and--f"><code>-df</code> — combined <code>-d</code> and <code>-f</code></a></li><li><a href="#-d-on-composite-measures-with-full-outer-join"><code>{-d:}</code> on composite measures with FULL OUTER JOIN</a></li><li><a href="#combining-modifiers">Combining modifiers</a></li><li><a href="#modifier-stacking">Modifier stacking</a></li><li><a href="#modifier-matrix">Modifier matrix</a></li><li><a href="#time-modifiers-on-composite-ratios">Time modifiers on composite ratios</a></li><li><a href="#fixed-axis-totals-and-output-membership">Fixed-axis totals and output membership</a></li></ul></details>
 <p>This page owns modifier payloads, filter effects, and composition. <a href="reference--expressions.html">Expressions and functions</a> owns references and intrinsic functions. <a href="reference--examples--aggregation.html">Fine-grain aggregation examples</a> shows complete stages.</p>
 <h2 id="payload-structure">Payload structure <a class="section-link" aria-label="Link to section" href="#payload-structure">#</a></h2>
 <p>In <code>{measure: {modifier_a: value, modifier_b: value}}</code>, the outer object has exactly one target-measure key. Its nested modifier map can contain several keys, subject to <a href="reference--semantics.html#44-modifier-schema-constraints">modifier constraints</a>.</p>
@@ -23,7 +23,7 @@
 </tr>
 <tr>
 <td><code>-f</code></td>
-<td>Filter-name or column-name string, or a list of those names</td>
+<td>Column name, named filter or a flat list of both</td>
 </tr>
 <tr>
 <td>Bare modifier name</td>
@@ -55,12 +55,12 @@
 </tbody></table>
 <p><strong>Stacking</strong>: Modifiers can be stacked: <code>AGG(sales, 'ytd', 'ya')</code> = year-to-date one year ago. See <a href="reference--modifiers.html#25-modifier-stacking">modifier stacking</a> for full stacking semantics.</p>
 <p><strong>Time context:</strong> time modifiers require a resolvable <code>dim_dt</code> and must satisfy their macro prerequisites. Grouping by a time field is the clearest form; a time filter can also supply the context. See <a href="reference--model-query-sql.html#35-group-by-rules">Model Query time rules</a>.</p>
-<p><strong>Calendar-driven period rows:</strong> comparison and cumulative time modifiers are evaluated against the system calendar, not against the periods present in the data. The comparison-period row set iterates the initialized <code>DML_CALENDAR</code> months — a rolling window covering ten years before through eleven years after the current year — and emits a row for any calendar period whose shifted counterpart has data. Two consequences are intended semantics rather than defects:</p>
+<p><strong>Calendar-driven period rows:</strong> comparison and cumulative time modifiers are evaluated against the system calendar, not against the periods present in the data. The comparison-period row set iterates the initialized system-calendar periods — a bounded rolling window — and emits a row for any calendar period whose shifted counterpart has data. Two consequences are intended semantics rather than defects:</p>
 <ul>
 <li>In a <code>GROUP BY</code> time query <strong>without an explicit time filter</strong>, the output includes period rows that have no current-period data: <code>yoy</code>/<code>pop</code> produce rows one year past the data end, <code>pp</code> produces the following period carrying prior values, and cumulative forms such as <code>ytd</code> fill the remaining periods of the last data year with non-null accumulated values. The cumulative rows are the easiest to misread because their values look plausible.</li>
 <li>Periods outside the calendar coverage do not appear in time-modified output at all, even when the facts exist and an unmodified <code>AGG</code> of the same measure shows them.</li>
 </ul>
-<p>Always bound time-modifier queries with an explicit time filter and verify boundary periods against expectations. Behavior outside the initialized calendar range is undefined; see <a href="reference--model-structure.html#system-calendar">System calendar</a> for provisioning. Verified on the 2026-12-11 build.</p>
+<p>Always bound time-modifier queries with an explicit time filter and verify boundary periods against expectations. Behavior outside the initialized calendar range is undefined; see <a href="reference--model-structure.html#system-calendar">System calendar</a> for provisioning.</p>
 <p><strong>Period conversion</strong> with <code>dim_dt</code>:</p>
 <pre><code class="language-sql">SELECT dt_year, dt_quarter,
        AGG({sales: {dim_dt as quarter: pp}}) as last_quarter
@@ -69,8 +69,8 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <p><code>dim_dt as quarter</code> makes <code>pp</code> operate at quarter grain even if the query groups by year + quarter.</p>
 <p><a id="22-function-modifiers"></a></p>
 <h2 id="function-modifiers">Function modifiers <a class="section-link" aria-label="Link to section" href="#function-modifiers">#</a></h2>
-<p>The <a href="02-syntax--system_macros.dml">system macro reference copy</a> defines macros such as <code>rank</code>, <code>pot</code>, <code>grand</code>, <code>firstday</code>, and <code>lastday</code>. The selected executable&#39;s packaged resources determine the available names, formulas, and prerequisites. An unknown modifier diagnostic lists available names on the checked build.</p>
-<p><code>firstday</code> and <code>lastday</code> pivot the measure to <code>dim_dt as date</code> and therefore need a query time grain coarser than a day; applying them (or <code>lastmonth</code>, which pivots to month) at the same grain they pivot to is rejected as an unnecessary pivot, not a crash. Verified on the 2026-12-11 build.</p>
+<p>The <a href="02-syntax--system_macros.dml">system macro reference copy</a> defines macros such as <code>rank</code>, <code>pot</code>, <code>grand</code>, <code>firstday</code>, and <code>lastday</code>. The selected executable&#39;s packaged resources determine the available names, formulas, and prerequisites.</p>
+<p><code>firstday</code> and <code>lastday</code> pivot the measure to <code>dim_dt as date</code> and therefore need a query time grain coarser than a day; applying them (or <code>lastmonth</code>, which pivots to month) at the same grain they pivot to is rejected as an unnecessary pivot.</p>
 <p><strong>Filter modifier</strong> <code>+f</code> is not a system macro — it is a schema-level modifier:</p>
 <table>
 <thead>
@@ -106,11 +106,11 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 </tr>
 <tr>
 <td>Simple composite + source-column predicate</td>
-<td>Propagates to its atomic dependencies; verified for <code>divide({sales}, {cnt})</code>. Use only when every dependency should receive the filter</td>
+<td>Propagates to its atomic dependencies, as in <code>divide({sales}, {cnt})</code>. Use only when every dependency should receive the filter</td>
 </tr>
 <tr>
 <td>Atomic measure with <code>+d</code> and source-column <code>+f</code></td>
-<td>Supported in the checked AVG rollup; inspect that filtering precedes the fine-grain aggregation</td>
+<td>Supported in rollups; inspect that filtering precedes the fine-grain aggregation</td>
 </tr>
 <tr>
 <td>Predicate referencing an aggregate measure, e.g. <code>"{cnt} &gt; 3"</code></td>
@@ -150,12 +150,17 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <tr>
 <td><code>-df: dim</code></td>
 <td><code>{measure: {-df: dim}}</code></td>
-<td>Combined <code>-d</code> + <code>-f</code>: removes a dimension field from the evaluation dimension (<code>-d</code>) <strong>and</strong> removes filters on that field from the measure&#39;s evaluation (<code>-f</code>). Query <code>filters:</code> that reference the removed field (or columns that depend on it including via <code>pk()</code> chains) are <strong>not</strong> pushed to the coarser-grain query&#39;s <code>WHERE</code>. Use list form <code>{-df: [dim1, dim2]}</code>. Equivalent to DAX <code>CALCULATE(expr, REMOVEFILTERS(dim))</code>.</td>
+<td>Drop the grouping field and its input filters. Accepts a list of fields.</td>
 </tr>
 <tr>
 <td><code>-f: name</code></td>
-<td><code>{measure: {-f: name}}</code></td>
-<td>Remove filters referencing <code>name</code> from <strong>measure evaluation only</strong>. <code>name</code> can be a <strong>filter name</strong> (defined in query <code>filters:</code>) or a <strong>column name</strong> (including via <code>pk()</code> chain dependencies). Use list form <code>{-f: [name1, name2]}</code>. Does <strong>not</strong> change grouping. Query filters still define the report row set — when a blocked filter is not an output grain column, constrain population (e.g. <code>EXISTS</code>) rather than dropping the filter silently.</td>
+<td><code>{sales: {-f: chosen}}</code></td>
+<td>Exclude one named input filter for this measure. Grouping stays unchanged.</td>
+</tr>
+<tr>
+<td><code>-f: column</code></td>
+<td><code>{sales: {-f: brand}}</code></td>
+<td>Remove input filters on a column outside the measure’s grouping keys. For a grouping key, use <code>-df</code> to remove both grouping and filters. A list can mix columns and named filters, as in <code>-f: [brand, chosen]</code>.</td>
 </tr>
 <tr>
 <td><code>dimension: [dims]</code></td>
@@ -163,6 +168,7 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>Replace the entire evaluation dimension with the listed dimension fields. It shares the <code>dimension:</code> token with dataset/query/materialize properties, but here it modifies one measure reference rather than declaring dataset identity, query grouping, or a materialization key. Semantically close to <code>-d</code>, but generates different SQL: a separate aggregation CTE instead of a window <code>OVER (PARTITION BY …)</code>—see <a href="reference--troubleshooting--README.html">pitfalls P43</a>. Across time grains (e.g. <code>{m:{dimension:[dt_quarter]}}</code> on a <code>dt_month</code> query), bridge via the calendar and broadcast the coarse total onto fine rows — not a grand-total scalar.</td>
 </tr>
 </tbody></table>
+<p><strong>Removing a filter.</strong> <code>-f</code> accepts names only. To remove <code>brand = 1 OR store = 3</code>, declare it as <code>chosen: {formula: 'brand = 1 OR store = 3'}</code> under <code>filters:</code> and use <code>-f: chosen</code>. To exclude every applicable filter on both columns, use <code>-f: [brand, store]</code>. Removing only <code>brand</code> would split the predicate and fails compilation. Declare independently removable conditions as separate filters.</p>
 <h3 id="quick-glossary-avoid-ambiguity">Quick glossary (avoid ambiguity) <a class="section-link" aria-label="Link to section" href="#quick-glossary-avoid-ambiguity">#</a></h3>
 <table>
 <thead>
@@ -194,7 +200,7 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 </tbody></table>
 <p><a id="same-dimension-d-with--d--df--illegal"></a></p>
 <h3 id="same-dimension-modifier-conflicts">Same-dimension modifier conflicts <a class="section-link" aria-label="Link to section" href="#same-dimension-modifier-conflicts">#</a></h3>
-<p>The language contract prohibits intersecting field sets in <code>+d</code> and either <code>-d</code> or <code>-df</code> within one modifier object. Different fields can coexist, as in <code>SUM({销量: {+d: 门店, -d: 品牌}})</code>. Since the 2026-11-15 fix the compiler rejects same-field conflicts with <code>conflicting dimension modifiers +d and -d/-df for [fields]</code> (verified on the 2026-11-20 and 2026-11-23 builds). See <a href="reference--semantics.html#45-modifier-composition">modifier composition</a>.</p>
+<p>Intersecting field sets in <code>+d</code> and either <code>-d</code> or <code>-df</code> within one modifier object are illegal. Different fields can coexist, as in <code>SUM({销量: {+d: 门店, -d: 品牌}})</code>. See <a href="reference--semantics.html#45-modifier-composition">modifier composition</a>.</p>
 <p><a id="23a--df--combined--d-and--f"></a></p>
 <h3 id="-df--combined--d-and--f"><code>-df</code> — combined <code>-d</code> and <code>-f</code> <a class="section-link" aria-label="Link to section" href="#-df--combined--d-and--f">#</a></h3>
 <p><code>-df</code> combines the semantics of two modifiers:</p>
@@ -202,9 +208,9 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <li><strong><code>-d</code></strong> (don&#39;t group by): removes a dimension field from the measure&#39;s evaluation dimension, producing a coarser-grain aggregation.</li>
 <li><strong><code>-f</code></strong> (remove filter): removes filters on that dimension from the measure&#39;s evaluation — query <code>filters:</code> that reference the dimension (or columns that depend on it via <code>pk()</code> chains) are not pushed to the coarser-grain query&#39;s <code>WHERE</code>.</li>
 </ul>
-<p><code>-df</code> is shorthand for <code>{-d: dim, -f: dim}</code> — both forms produce identical compiled SQL. Use <code>-df</code> for brevity.</p>
+<p><code>-df: dim</code> is shorthand for <code>{-d: dim, -f: dim}</code>. The same whole-predicate rule applies.</p>
 <p>Use <code>-df</code> in ratio measures where the denominator must ignore both the grouping and the filtering of a dimension.</p>
-<p><strong>Problem it solves</strong>: Without <code>-df</code>, query <code>filters:</code> are pushed to dataset <code>WHERE</code> <em>before</em> aggregation. When <code>-d</code> generates a coarser-grain temp table (ratio denominator), it computes from the filtered base — shrinking the denominator. <code>-df</code> blocks this pushdown for the specified dimension: the filter is applied only to temp tables whose grain includes that dimension, and omitted from temp tables where the dimension was removed.</p>
+<p><strong>Problem it solves</strong>: Without <code>-df</code>, query <code>filters:</code> are pushed to dataset <code>WHERE</code> <em>before</em> aggregation. When <code>-d</code> evaluates a ratio denominator at a coarser grain, the filtered row set remains its input — shrinking the denominator. <code>-df</code> blocks this pushdown for the specified dimension: the filter applies only while that dimension remains in evaluation scope and is omitted when the dimension is removed.</p>
 <p><strong>When to use <code>-df</code> vs <code>-d</code></strong>:</p>
 <table>
 <thead>
@@ -280,7 +286,7 @@ GROUP BY region
 </code></pre>
 <p><a id="23b--d-on-composite-measures-with-full-outer-join"></a></p>
 <h2 id="-d-on-composite-measures-with-full-outer-join"><code>{-d:}</code> on composite measures with FULL OUTER JOIN <a class="section-link" aria-label="Link to section" href="#-d-on-composite-measures-with-full-outer-join">#</a></h2>
-<p>Independent measure datasets normally compose at aligned evaluation grains (<em>key-union</em>). Alignment uses <strong>NULL-safe equality</strong> across the full grouping key. Matching NULL positions align when the other dimensions agree. Designated row-preserving <code>LEFT JOIN</code> and <code>nullpk</code> attachments also use NULL-safe equality. For population, key uniqueness and missing-row fill, see <a href="reference--semantics.html#34-cross-dataset-auto-join">cross-dataset composition</a> and <a href="reference--join-null-equality.html">join NULL equality</a>.</p>
+<p>Independent measure datasets normally compose at aligned evaluation grains (<em>key-union</em>). Alignment uses <strong>NULL-safe equality</strong> across the full grouping key. Matching NULL positions align when the other dimensions agree. Designated row-preserving lookups also use NULL-safe equality. For population, key uniqueness and missing-row fill, see <a href="reference--semantics.html#34-cross-dataset-auto-join">cross-dataset composition</a> and <a href="reference--join-null-equality.html">join NULL equality</a>.</p>
 <p>For exact primary-side population, use an unfilled presence measure guaranteed non-null for each real primary group and NULL for absent groups. For INNER population, require presence on both sides. An unfilled driving-source business measure can instead be a deliberate stronger guard: non-null implies that the driving source produced the group, but valid groups with a NULL business value are removed too. A filled measure is not a population proof because it can be non-null on an absent group; secondary-source and unproven composite measures are not driving-population proofs either. NULL arithmetic does not by itself remove secondary-only output rows.</p>
 <p><a id="24-combining-modifiers"></a></p>
 <h2 id="combining-modifiers">Combining modifiers <a class="section-link" aria-label="Link to section" href="#combining-modifiers">#</a></h2>
@@ -327,14 +333,12 @@ GROUP BY product
 #   ...then: {sales_yoy: rank}
 q_col: '{sales: {yoy, rank}}'
 </code></pre>
-<p><strong>Time modifiers and multi-path functions:</strong> the verified build pushes <code>ytd</code> into the current and comparison branches of <code>yoy</code>. Both <code>{sales: {yoy, ytd}}</code> and <code>{sales: {ytd, yoy}}</code> emitted identical SQL for the recorded monthly probe: YTD sales divided by prior-year YTD sales, minus one. This is not a sum of monthly growth rates. Do not sort modifiers by category or infer a different meaning solely from generated intermediate names.</p>
+<p><strong>Time modifiers and multi-path functions:</strong> do not infer composition semantics from generated intermediate names or sort modifiers by category. When order matters, define named intermediate measures explicitly and verify the result. A cumulative comparison is not a sum of monthly growth rates.</p>
 <p>Grain-changing macros such as <code>firstday</code> have additional multi-path constraints. Compile and inspect the exact combination before relying on it. Quote authored <code>+f</code> expressions containing YAML indicators, for example <code>{sales: {+f: "amount &gt; 5", yoy}}</code>.</p>
-<p><strong>Intermediate measure reuse.</strong> Before creating a new intermediate, the compiler searches existing measures for one with the same formula (by expanded formula, shorthand, or map form). If a user-defined or previously generated measure matches, it is reused. This avoids redundant intermediates and lets users name their intermediates deliberately.</p>
-<p><strong>Name collision handling.</strong> If the auto-generated intermediate name (e.g. <code>sales_yoy</code>) collides with an existing measure that has a <em>different</em> formula, the compiler appends a numeric suffix: <code>sales_yoy__2</code>, <code>sales_yoy__3</code>, etc.</p>
-<p><strong>Compatibility:</strong> macro prerequisites, time context, allowed dimensions, duplicate keys, and reaggregation determine whether a stack is valid. Compile the exact stack on the target build. Two range macros and repeated macro keys are not general composition mechanisms. If an error remains after expressing the stages explicitly, keep the diagnostic and reproducer; a manually named intermediate does not establish equivalence by itself.</p>
+<p><strong>Compatibility:</strong> macro prerequisites, time context, allowed dimensions, duplicate keys, and reaggregation determine whether a stack is valid. Compile the exact stack with the executable you intend to use. Two range macros and repeated macro keys are not general composition mechanisms. If an error remains after expressing the stages explicitly, keep the diagnostic and reproducer; a manually named intermediate does not establish equivalence by itself.</p>
 <p><a id="26-modifier-matrix"></a></p>
 <h2 id="modifier-matrix">Modifier matrix <a class="section-link" aria-label="Link to section" href="#modifier-matrix">#</a></h2>
-<p>The allowed-name list on the 2026-12-11 build has 33 entries: 7 structural forms plus 26 system macros. Every rejection below is a loud <code>COMPILE_ERROR</code> naming the unmet prerequisite, never a silent fallback.</p>
+<p>The matrix below separates structural forms from system macros. A prerequisite failure is a compile error naming the unmet prerequisite.</p>
 <p><strong>Structural forms</strong> — details in <a href="#23-dimension-modifiers">dimension modifiers</a> and <a href="#22-function-modifiers">function modifiers</a>:</p>
 <table>
 <thead>
@@ -356,8 +360,8 @@ q_col: '{sales: {yoy, rank}}'
 <td><code>-d</code> + <code>-f</code> combined: drop grain and block its filters</td>
 </tr>
 <tr>
-<td><code>-f: name</code></td>
-<td>Block filters on a filter or column name; grouping unchanged</td>
+<td><code>-f</code></td>
+<td>Exclude whole filters by column or filter name. Grouping stays unchanged.</td>
 </tr>
 <tr>
 <td><code>+f: cond</code></td>
@@ -459,12 +463,12 @@ q_col: '{sales: {yoy, rank}}'
 <tbody><tr>
 <td><code>yoy</code></td>
 <td>Growth vs one year ago (decimal)</td>
-<td>Any grain; uses <code>ya</code> internally</td>
+<td>Any grain; uses the year-ago period</td>
 </tr>
 <tr>
 <td><code>pop</code></td>
 <td>Growth vs previous period (decimal)</td>
-<td>Any grain; uses <code>pp</code> internally</td>
+<td>Any grain; uses the previous period</td>
 </tr>
 <tr>
 <td><code>mom</code></td>
@@ -522,12 +526,8 @@ q_col: '{sales: {yoy, rank}}'
 <td>Query time grain coarser than <code>month</code></td>
 </tr>
 </tbody></table>
-<h2 id="修饰符速查">修饰符速查 <a class="section-link" aria-label="Link to section" href="#修饰符速查">#</a></h2>
-<p>修饰符只调整本次指标引用。用 <code>{sales: {+f: {status: completed}}}</code> 限定该指标的输入。用 <code>+d</code> 增加计算分组，再用外层聚合回到报表分组。用 <code>-d</code> 移除分组维度，用 <code>-df</code> 同时移除该维度上的相关筛选。期间修饰符 <code>pp</code> 取上期，<code>pop</code> 算环比，<code>ytd</code> 算年初至今。多个修饰符按声明顺序应用。</p>
-<p><strong>比较期会影响输出行</strong>：<code>pp</code>/<code>yoy</code>/<code>ytd</code> 等按系统日历（滚动窗口：当前年往前 10 年、往后 11 年）而不是按数据已有期间求值。不写时间范围时，输出可能包含数据末端之后的期间行——<code>ytd</code> 的这类行还带着看似合理的非空累计值，最容易误读。日历覆盖范围之外的期间即使 fact 存在也不会出现在时间修饰查询中。务必给时间修饰查询写明显式时间范围并核对边界月份，详见上文英文 &quot;Calendar-driven period rows&quot; 一节与<a href="reference--troubleshooting--time.html#extra-month-after-the-latest-source-data">排错示例</a>。</p>
-<p><strong>全部 33 个修饰符的粒度前置条件见上文 &quot;Modifier matrix&quot; 表</strong>：粒度不匹配时编译器响亮报错并指明要求（如 <code>mtd</code> 需 <code>day</code> 粒度、<code>p3m</code> 需 <code>month</code> 粒度）；<code>grand</code> 只能用于无 <code>GROUP BY</code> 的查询，<code>firstday</code>/<code>lastday</code>/<code>lastmonth</code> 需要比其转换目标更粗的查询时间粒度。</p>
 <h2 id="time-modifiers-on-composite-ratios">Time modifiers on composite ratios <a class="section-link" aria-label="Link to section" href="#time-modifiers-on-composite-ratios">#</a></h2>
-<p>A time modifier can apply directly to a named composite measure. For example, define <code>gross_margin_ytd</code> with <code>formula: '{gross_margin: ytd}'</code>, where <code>gross_margin</code> divides gross profit by revenue. The cumulative context recalculates the dependencies and then the ratio; it does not add monthly percentages. See the <a href="reference--examples--composable-metrics.html">complete profitability example</a>. This verified ratio example is not a promise that arbitrary non-additive formulas can be rolled up without checking their semantics.</p>
+<p>A time modifier can apply directly to a named composite measure. For example, define <code>gross_margin_ytd</code> with <code>formula: '{gross_margin: ytd}'</code>, where <code>gross_margin</code> divides gross profit by revenue. The cumulative context recalculates the dependencies and then the ratio; it does not add monthly percentages. See the <a href="reference--examples--composable-metrics.html">complete profitability example</a>. Check the semantics of non-additive formulas before rolling them up.</p>
 <h2 id="fixed-axis-totals-and-output-membership">Fixed-axis totals and output membership <a class="section-link" aria-label="Link to section" href="#fixed-axis-totals-and-output-membership">#</a></h2>
-<p>The <a href="examples--fixed-total-en.html">fixed-total example</a> uses the date field <code>dt_month</code> and a query grouped by region and month. With January selected, <code>-d: dt_month</code> retains January in the denominator while <code>-df: dt_month</code> includes both fixture months. Both queries still output only January rows. This fixture does not establish dynamic pivot axes, subtotal-level predicates or arbitrary <code>dim_dt</code> removal behavior.</p>
+<p>The <a href="examples--fixed-total-en.html">fixed-total example</a> uses the date field <code>dt_month</code> and a query grouped by region and month. With January selected, <code>-d: dt_month</code> retains January in the denominator while <code>-df: dt_month</code> includes both sample months. Both queries still output only January rows. Validate the same boundary behavior on your own model before relying on it.</p>
 </main></body></html>

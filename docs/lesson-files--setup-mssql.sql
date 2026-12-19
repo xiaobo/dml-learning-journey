@@ -1,5 +1,6 @@
--- Run only in a new, empty SQL Server practice database.
--- Creates sample objects. Does not drop or replace existing objects.
+-- Run only in a new, empty SQL Server practice database after provisioning
+-- the connection with: dmlc --init --connection=<practice-connection>
+-- Creates sample source objects. Does not create runtime objects or drop or replace existing objects.
 CREATE TABLE TABLE_REGION (
   region nvarchar(20) NOT NULL PRIMARY KEY,
   manager nvarchar(40) NOT NULL
@@ -12,18 +13,6 @@ CREATE TABLE TABLE_SALES (
   status nvarchar(20) NOT NULL,
   amount decimal(18,2) NOT NULL
 );
--- Time-comparison SQL uses the standard system calendar.
-CREATE TABLE DML_CALENDAR (
-  dt_date date NOT NULL PRIMARY KEY,
-  dt_month date NOT NULL
-);
-DECLARE @calendar_date date = '2024-12-01';
-WHILE @calendar_date < '2025-03-01'
-BEGIN
-  INSERT INTO DML_CALENDAR (dt_date, dt_month)
-  VALUES (@calendar_date, DATEFROMPARTS(YEAR(@calendar_date), MONTH(@calendar_date), 1));
-  SET @calendar_date = DATEADD(day, 1, @calendar_date);
-END;
 INSERT INTO TABLE_REGION (region, manager) VALUES
 ('North', 'Ada'),
 ('South', 'Lin');

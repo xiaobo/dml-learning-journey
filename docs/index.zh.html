@@ -1,8 +1,9 @@
-<!doctype html><html data-search-title="DML：定义报表指标" lang="zh-CN" data-course-locale="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML：定义报表指标</title><link rel="stylesheet" href="official.css?v=6a3ff6e4bb"><script src="legacy-routes.js?v=c11d9693ef"></script><meta name="description" content="用 DML 定义净收入、毛利率等指标，月报和地区报表都可以引用。你可以查看生成的 SQL，也可以用同一份数据和现有报表核对结果。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/index.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/index.zh.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/index.ja.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/index.de.html"><link rel="alternate" hreflang="x-default" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><meta property="og:type" content="website"><meta property="og:title" content="DML：定义报表指标"><meta property="og:description" content="用 DML 定义净收入、毛利率等指标，月报和地区报表都可以引用。你可以查看生成的 SQL，也可以用同一份数据和现有报表核对结果。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/index.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><a class="skip" href="#main">跳到正文</a><header><div class="bar"><a class="brand" href="index.zh.html">DML</a><nav><a data-text="docs" href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a></nav><div class="tools"><a href="search.zh.html">搜索文档</a><a lang="en" hreflang="en" href="index.en.html">English</a><a lang="de" hreflang="de" href="index.de.html">Deutsch</a><a lang="ja" hreflang="ja" href="index.ja.html">日本語</a></div></div></header><main id="main"><div class="wrap">
+<!doctype html><html data-search-title="DML：定义报表指标" lang="zh-CN" data-course-locale="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML：定义报表指标</title><link rel="stylesheet" href="official.css?v=24f975969e"><script src="legacy-routes.js?v=c11d9693ef"></script><meta name="description" content="DML 是写在 YAML 里的指标模型。报表只说明要看哪些指标、按什么分组；dmlc 把它编译成可以审阅的 SQL，在你已有的数据库上运行。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/index.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/index.zh.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/index.ja.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/index.de.html"><link rel="alternate" hreflang="x-default" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><meta property="og:type" content="website"><meta property="og:title" content="DML：定义报表指标"><meta property="og:description" content="DML 是写在 YAML 里的指标模型。报表只说明要看哪些指标、按什么分组；dmlc 把它编译成可以审阅的 SQL，在你已有的数据库上运行。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/index.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><a class="skip" href="#main">跳到正文</a><header><div class="bar"><a class="brand" href="index.zh.html">DML</a><nav><a data-text="docs" href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a></nav><div class="tools"><a href="search.zh.html">搜索文档</a><a lang="en" hreflang="en" href="index.en.html">English</a><a lang="de" hreflang="de" href="index.de.html">Deutsch</a><a lang="ja" hreflang="ja" href="index.ja.html">日本語</a></div></div></header><main id="main"><div class="wrap">
 <div class="hero" id="metric-theatre">
-<h1>让不同报表共用一个指标公式</h1>
-<p>用 DML 定义净收入、毛利率等指标，月报和地区报表都可以引用。你可以查看生成的 SQL，也可以用同一份数据和现有报表核对结果。</p>
-<div class="actions"><a href="docs.zh.html" class="button">阅读文档</a><a href="learn.zh.html" class="secondary">跟着示例学 DML</a></div></div>
+<h1>每个指标只定义一次，<br>每张报表都算得一样</h1>
+<p>DML 是写在 YAML 里的指标模型。报表只说明要看哪些指标、按什么分组；dmlc 把它编译成可以审阅的 SQL，在你已有的数据库上运行。</p>
+<div class="actions"><a href="#refunds" class="button">看一个例子</a><a href="docs.zh.html" class="secondary">阅读文档</a></div>
+<p class="hero-note">目前可编译到 DuckDB、PostgreSQL、MySQL、SQL Server、SQLite 和 AnalyticDB MySQL。</p></div>
 <section id="refunds">
 <h2>扣除退款后，两张报表怎么变？</h2>
 <p>月报按月份汇总，地区报表按地区汇总。两张报表都用模型里的净收入。改下面这一行，再运行原来的两条查询。</p>
@@ -19,7 +20,7 @@
 <tr><td>月报</td><td>二月</td><td>230</td><td>200</td></tr>
 <tr><td>地区报表</td><td>东区</td><td>250</td><td>210</td></tr>
 <tr><td>地区报表</td><td>西区</td><td>80</td><td>80</td></tr></tbody></table></div></div>
-<p>两笔退款都来自东区：一月退了 10，二月退了 30。西区没有退款，仍是 80。</p>
+<p>两笔退款都来自东区：一月退了 10，二月退了 30。西区没有退款，仍是 80。两条查询一个字都没改。</p>
 <details>
 <summary>查看模型和两条查询</summary>
 <pre><code>dialect: duckdb
@@ -47,10 +48,64 @@
 <h3>月报</h3>
 <pre><code>SELECT dt_month, AGG(净收入) FROM MODEL GROUP BY dt_month ORDER BY dt_month</code></pre>
 <h3>地区报表</h3>
-<pre><code>SELECT 地区, AGG(净收入) FROM MODEL GROUP BY 地区 ORDER BY 地区</code></pre><h3>二月的上月净收入是多少？</h3><p>dt_month 对应订单表里的月份列 report_month。按月查询时，pp 取上一个月的净收入。扣除退款后，二月是 200，上月（一月）是 90。</p><pre><code>SELECT AGG(净收入), AGG(上月净收入) FROM MODEL WHERE dt_month='2025-02-01'</code></pre><a href="task-examples.zh.zip" class="">下载可运行的示例</a><p>解压后，进入 net-revenue 文件夹，运行以下命令：</p><pre><code>dmlc -q --model=model.dml monthly.sql
-dmlc -q --model=model.dml regional.sql
-dmlc -q --model=after-refunds/model.dml monthly.sql
-dmlc -q --model=after-refunds/model.dml regional.sql
-dmlc -q --model=after-refunds/model.dml previous-month.sql</code></pre></details>
+<pre><code>SELECT 地区, AGG(净收入) FROM MODEL GROUP BY 地区 ORDER BY 地区</code></pre><h3>二月的上月净收入是多少？</h3><p>dt_month 对应订单表里的月份列 report_month。按月查询时，pp 取上一个月的净收入。扣除退款后，二月是 200，上月（一月）是 90。</p><pre><code>SELECT AGG(净收入), AGG(上月净收入) FROM MODEL WHERE dt_month='2025-02-01'</code></pre><a href="task-examples.zh.zip" class="">下载可运行的示例</a><p>解压后，进入 net-revenue 文件夹，运行以下命令。示例包不含编译器；请向项目管理员或产品联系人索取 dmlc 及其 SHA-256 校验值。</p><pre><code>dmlc -q --with-validation --model=model.dml monthly.sql
+dmlc -q --with-validation --model=model.dml regional.sql
+dmlc -q --with-validation --model=after-refunds/model.dml monthly.sql
+dmlc -q --with-validation --model=after-refunds/model.dml regional.sql
+dmlc -q --with-validation --model=after-refunds/model.dml previous-month.sql</code></pre></details>
+</section>
+<section id="fit">
+<h2>DML 适合你吗？</h2>
+<div class="fit">
+<div>
+<h3>值得一试，如果你</h3>
+<ul>
+<li>同一个指标（收入、毛利率、复购率）在多张报表、多段 SQL 里各写一遍，数字时常对不上。</li>
+<li>同比、上期、年初至今、占比这类计算，每换一种分组就要重写一遍子查询或窗口函数。</li>
+<li>关联维表之后合计变大，需要花时间排查是不是重复计数。</li>
+<li>需要向业务方说清楚一个数是怎么算出来的，并拿得出对应的 SQL。</li></ul></div>
+<div>
+<h3>可能不需要，如果你</h3>
+<ul>
+<li>只有一两张直接查单表的简单报表。直接写 SQL 更省事。</li>
+<li>需要下单、审批或把数据写回业务系统。DML 只负责读取和计算。</li>
+<li>只想要一份指标说明文档，并不打算让它执行。</li></ul></div></div>
+</section>
+<section id="for-sql-users">
+<h2>写过 SQL 报表的人会关心的四件事</h2>
+<div class="points">
+<div>
+<h3>先汇总，再关联</h3>
+<p>来自不同数据集的指标先各自汇总到查询的分组，再按共同的维度字段合并。一对多关联不会把明细行重复计入合计。前提是数据集声明的键确实唯一，dmlc 可以连上数据库检查这一点。</p>
+<p class="links"><a href="explanation--dimensions.zh.html">维度与粒度</a><a href="duplicate-key.zh.html">一笔销售被算了两次</a></p></div>
+<div>
+<h3>比较期写在指标上</h3>
+<pre><code>上月净收入: '{净收入: pp}'</code></pre>
+<p>pp（上一期）、ya（去年同期）、ytd（年初至今）跟随查询的时间粒度：按月查就是上月，按季度查就是上季度。不用为每种粒度改写 SQL。</p>
+<p><a href="reference--modifiers.zh.html">指标修饰符</a></p></div>
+<div>
+<h3>比率按定义汇总，不取平均</h3>
+<p>毛利率定义为毛利除以净收入。累计时先把分子、分母分别加总再相除：北区一月 40%、二月 20%，前两个月累计是 25%，而不是两个月的平均 30%。</p>
+<p class="links"><a href="guide--cumulative-margin-zh.html">计算累计毛利率</a><a href="reference--semantics.zh.html">求值语义</a></p></div>
+<div>
+<h3>SQL 看得见，结果对得上</h3>
+<p>每条模型查询都能先编译成目标数据库的 SQL 供审阅，再执行。迁移时，用同一份数据运行现有 SQL 和 DML 查询，逐行比较结果。</p>
+<p><a href="how-to--compile-and-validate-zh.html#5-执行并比较结果">用同一份数据核对</a></p></div></div>
+</section>
+<section id="start-here">
+<h2>从哪里开始</h2>
+<div class="routes">
+<div>
+<h3>第一次接触</h3>
+<p>先看五幕毛利率动画，再在浏览器里完成十二章互动教程。不需要安装任何东西。</p>
+<p class="links"><a href="learn.zh.html">学习 DML</a><a href="journey.zh.html">互动教程</a></p></div>
+<div>
+<h3>手上已有 SQL 报表</h3>
+<p>先看一个口径之争：同样六张进货单，复购率可以是 50%，也可以是 25%。再挑一个熟悉的指标，与现有 SQL 对照。</p>
+<p class="links"><a href="repeat-purchases.zh.html">复购率案例</a><a href="checked-exercise.html">运行并核对第一张报表</a></p></div>
+<div>
+<h3>想弄清语言的设计</h3>
+<p>维度怎样决定一行代表什么，指标在哪个粒度上求值，指标值怎样变成分组标签。</p>
+<p class="links"><a href="explanation--core-concepts.zh.html">核心概念</a><a href="reference--semantics.zh.html">求值语义</a><a href="explanation--measure-as-dimension.zh.html">指标用作维度</a></p></div></div>
 </section></div>
 <nav aria-label="Languages" class="language-links" style="display:flex;flex-wrap:wrap;gap:1em;margin:1.5em 0"><a lang="en" hreflang="en" href="index.en.html">English</a><a lang="zh" hreflang="zh" href="index.zh.html">中文</a><a lang="ja" hreflang="ja" href="index.ja.html">日本語</a><a lang="de" hreflang="de" href="index.de.html">Deutsch</a></nav></main></body></html>

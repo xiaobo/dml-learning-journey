@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML の評価セマンティクス · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="このページでは、評価コンテキスト、粒度の互換性、組み合わせの規則を定義します。宣言の構文については、モデル構造、指標、クエリ、マテリアライズを参照してください。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="DML の評価セマンティクス · DML"><meta property="og:description" content="このページでは、評価コンテキスト、粒度の互換性、組み合わせの規則を定義します。宣言の構文については、モデル構造、指標、クエリ、マテリアライズを参照してください。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--semantics.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--semantics.de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--semantics.html">English</a> <a lang="zh" hreflang="zh" href="reference--semantics.zh.html">中文</a></header><main><h1 id="dml-evaluation-semantics">DML の評価セマンティクス</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#scope-and-position">適用範囲と位置づけ</a></li><li><a href="#what-this-spec-covers">この仕様で扱う内容</a></li><li><a href="#what-this-spec-does-not-cover">この仕様で扱わない内容</a></li><li><a href="#three-layer-architecture">3 層アーキテクチャ</a></li><li><a href="#core-building-blocks">基本要素</a></li><li><a href="#design-principles">設計原則</a></li><li><a href="#evaluation-context-model">評価コンテキストのモデル</a></li><li><a href="#definition">定義</a></li><li><a href="#canonical-grain-roles">粒度と指標コンテキストの標準用語</a></li><li><a href="#context-transition">コンテキストの切り替え</a></li><li><a href="#dim_dt--the-time-dimension"><code>dim_dt</code> — 時間ディメンション</a></li><li><a href="#standard-time-dimension-fields">標準の時間ディメンションフィールド</a></li><li><a href="#calendar-dataset">カレンダーデータセット</a></li><li><a href="#filter-context-and-pushdown">フィルターのコンテキストとプッシュダウン</a></li><li><a href="#grain-system">粒度の仕組み</a></li><li><a href="#three-grain-types">粒度の 3 つの種類</a></li><li><a href="#grain-compatibility-rule">粒度の互換性ルール</a></li><li><a href="#multi-level-aggregation-via-d"><code>+d</code> による多段階集計</a></li><li><a href="#cross-dataset-auto-join">データセット間の自動結合</a></li><li><a href="#grain-safety-enforcement-existing-compiler-behavior">粒度の安全性チェック（既存のコンパイラの動作）</a></li><li><a href="#time-grain-rules">時間粒度のルール</a></li><li><a href="#measure-as-dimension">メジャーをディメンションとして使う</a></li><li><a href="#modifier-schema-constraints">修飾子のスキーマ制約</a></li><li><a href="#modifier-composition">修飾子の組み合わせ</a></li></ul></details>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML の評価セマンティクス · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="このページでは、評価コンテキスト、粒度の互換性、組み合わせの規則を定義します。宣言の構文については、モデル構造、指標、クエリ、マテリアライズを参照してください。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="DML の評価セマンティクス · DML"><meta property="og:description" content="このページでは、評価コンテキスト、粒度の互換性、組み合わせの規則を定義します。宣言の構文については、モデル構造、指標、クエリ、マテリアライズを参照してください。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--semantics.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--semantics.de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--semantics.html">English</a> <a lang="zh" hreflang="zh" href="reference--semantics.zh.html">中文</a></header><main><h1 id="dml-evaluation-semantics">DML の評価セマンティクス</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#scope-and-position">適用範囲と位置づけ</a></li><li><a href="#what-this-spec-covers">この仕様で扱う内容</a></li><li><a href="#what-this-spec-does-not-cover">この仕様で扱わない内容</a></li><li><a href="#three-layer-architecture">3 層アーキテクチャ</a></li><li><a href="#core-building-blocks">基本要素</a></li><li><a href="#design-principles">設計原則</a></li><li><a href="#evaluation-context-model">評価コンテキストのモデル</a></li><li><a href="#definition">定義</a></li><li><a href="#canonical-grain-roles">粒度と指標コンテキストの標準用語</a></li><li><a href="#context-transition">コンテキストの切り替え</a></li><li><a href="#dim_dt--the-time-dimension"><code>dim_dt</code> — 時間ディメンション</a></li><li><a href="#standard-time-dimension-fields">標準の時間ディメンションフィールド</a></li><li><a href="#calendar-dataset">カレンダーデータセット</a></li><li><a href="#filter-context-and-pushdown">フィルターのコンテキストとプッシュダウン</a></li><li><a href="#grain-system">粒度の仕組み</a></li><li><a href="#three-grain-types">粒度の 3 つの種類</a></li><li><a href="#grain-compatibility-rule">粒度の互換性ルール</a></li><li><a href="#multi-level-aggregation-via-d"><code>+d</code> による多段階集計</a></li><li><a href="#cross-dataset-auto-join">データセット間の自動結合</a></li><li><a href="#grain-safety-rules">粒度の安全規則</a></li><li><a href="#time-grain-rules">時間粒度のルール</a></li><li><a href="#measure-as-dimension">指標をディメンションとして使う</a></li><li><a href="#modifier-schema-constraints">修飾子のスキーマ制約</a></li><li><a href="#modifier-composition">修飾子の組み合わせ</a></li></ul></details>
 <p>このページでは、評価コンテキスト、粒度の互換性、組み合わせの規則を定義します。宣言の構文については、<a href="reference--model-structure.ja.html">モデル構造</a>、<a href="reference--measures.ja.html">指標</a>、<a href="reference--query-yaml.ja.html">クエリ</a>、<a href="reference--materialization.ja.html">マテリアライズ</a>を参照してください。</p>
 <p><a id="1--scope-and-position"></a></p>
 <h2 id="scope-and-position">適用範囲と位置づけ <a class="section-link" aria-label="この節へのリンク" href="#scope-and-position">#</a></h2>
@@ -152,9 +152,9 @@
 <td>フィルターに <code>condition</code> を追加する</td>
 </tr>
 <tr>
-<td><code>-f: dim</code></td>
+<td><code>-f: name</code></td>
 <td>変更なし</td>
-<td><code>dim</code> を参照するフィルターを削除する</td>
+<td>名前付きフィルターまたは列に対する条件全体を除外します。<a href="reference--modifiers.ja.html">フィルター修飾子</a>を参照してください。</td>
 </tr>
 <tr>
 <td>dt マクロ（例 <code>ya</code>、<code>pp</code>、<code>ytd</code>）</td>
@@ -178,7 +178,7 @@
 <li><code>{dim_dt.periods_per_year}</code> — 1 年あたりの期間数: 週は52、月は12、四半期は4</li>
 <li><code>{dim_dt.datepart}</code> — SQLの日付部分を表す文字列</li>
 </ul>
-<p><strong>設計上の目的</strong>: メジャーの式では、具体的な時間フィールド（<code>dt_date</code>、<code>dt_month</code>、<code>dt_quarter</code>）の代わりに<code>dim_dt</code>を使います。これにより、式を書き換えずに任意の時間粒度でメジャーを評価できます。</p>
+<p><strong>設計目標</strong>: 指標の式では、具体的な <code>dt_date</code>/<code>dt_month</code>/<code>dt_quarter</code> ではなく <code>dim_dt</code> を使います。これにより、指標を書き換えずに任意の時間粒度で使えます。</p>
 <p><strong>期間の変換</strong>: <code>dim_dt as quarter</code>を使うと、クエリが年と四半期でグループ化されていても、<code>pp</code>は四半期単位で処理します。次の例を参照してください。</p>
 <pre><code class="language-sql">SELECT dt_year, dt_quarter,
        AGG({売上高: {dim_dt as quarter: pp}}) as 前四半期売上高
@@ -265,8 +265,8 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>レポートごとの絞り込み（チャネル、ブランド、日付範囲）</td>
 </tr>
 <tr>
-<td>メジャーの式</td>
-<td><code>.dml</code>のメジャー</td>
+<td>指標の式</td>
+<td><code>.dml</code>の指標</td>
 <td>対象外の行が結果グループに残ってもよい場合に、どの行を計算対象とするかを指標ごとに定める条件</td>
 </tr>
 <tr>
@@ -275,9 +275,9 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>現在の宣言型DMLでは表現できない、ソースデータの対象範囲に対する恒久的な制限</td>
 </tr>
 </tbody></table>
-<p>ソース側の<code>WHERE</code>と、条件に合わない場合にNULLを返すメジャー内の条件は、一般には置き換えられません。前者では対象外の行だけで構成されるグループが消えますが、後者では残る場合があります。これらのレイヤー間で条件を移す前に、グループの有無、同じクエリ内の他の指標、重複除去・結合・ウィンドウ処理の挙動、およびNULLのセマンティクスを検証してください。</p>
-<p><strong>プッシュダウンの規則</strong>: クエリの<code>filters:</code>で指定したフィルターは、集計前にデータセットの<code>WHERE</code>句にプッシュダウンされます。<code>-d</code>がより粗い粒度の一時テーブルを生成する場合も、フィルターは適用されるため、比率の分母が小さくなることがあります。特定のディメンションフィールドについてフィルターのプッシュダウンを無効にするには、<code>-df</code>を使います。</p>
-<p><strong>依存関係の追跡</strong>: コンパイラは列の導出元をたどります。<code>店舗名</code>（<code>pk({店舗番号}).MDM_STORE(店舗番号).店舗名</code>）のフィルターは、<code>店舗番号</code>に<code>-df</code>を指定するとプッシュダウンされません。この列が<code>店舗番号</code>だけから導出されるためです。</p>
+<p>ソース側の<code>WHERE</code>と、条件に合わない場合にNULLを返す指標内の条件は、一般には置き換えられません。前者では対象外の行だけで構成されるグループが消えますが、後者では残る場合があります。これらのレイヤー間で条件を移す前に、グループの有無、同じクエリ内の他の指標、重複除去・結合・ウィンドウ処理の挙動、およびNULLのセマンティクスを検証してください。</p>
+<p><strong>プッシュダウン規則</strong>: クエリの <code>filters:</code> は集約前にデータセットの <code>WHERE</code> へプッシュダウンされます。<code>-d</code> が粗い粒度で評価される場合、除去されたディメンションに対するフィルターは基になる行にも適用されます。そのため比率の分母が小さくなることがあります。グループ化とそのディメンションに対するフィルターの両方を取り除く必要がある場合は <code>-df</code> を使います。</p>
+<p><strong>依存関係の規則</strong>: 派生列に対するフィルターは、その列の派生元フィールドに結び付いています。<code>店舗番号</code> が <code>-df</code> で除去されると、<code>店舗名</code>（<code>pk({店舗番号}).MDM_STORE(店舗番号).店舗名</code>）に対するフィルターはブロックされます。これは <code>店舗名</code> が <code>店舗番号</code> だけから派生しているためです。</p>
 <hr>
 <p><a id="3--grain-system"></a></p>
 <h2 id="grain-system">粒度の仕組み <a class="section-link" aria-label="この節へのリンク" href="#grain-system">#</a></h2>
@@ -298,9 +298,9 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>基になるテーブルの 1 行は、このディメンションを構成するフィールドの値の組み合わせ 1 つを表す</td>
 </tr>
 <tr>
-<td><strong>メジャーの粒度</strong></td>
+<td><strong>指標の粒度</strong></td>
 <td>式 + 修飾子 + 省略可能な<code>dimensions:</code>制約</td>
-<td>メジャーの式が有効な粒度</td>
+<td>指標の式が有効な粒度</td>
 </tr>
 <tr>
 <td><strong>クエリの粒度</strong></td>
@@ -310,19 +310,19 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 </tbody></table>
 <p><a id="32-grain-compatibility-rule"></a></p>
 <h3 id="grain-compatibility-rule">粒度の互換性ルール <a class="section-link" aria-label="この節へのリンク" href="#grain-compatibility-rule">#</a></h3>
-<p><strong>クエリの粒度は、すべてのメジャーの粒度と互換性がなければなりません。</strong></p>
-<p><code>dimensions:</code>制約のないアトミックメジャーの場合:</p>
+<p><strong>クエリの粒度は、すべての指標の粒度と互換性がなければなりません。</strong></p>
+<p><code>dimensions:</code>制約のないアトミック指標の場合:</p>
 <ul>
-<li>そのメジャーが属するデータセットのディメンションフィールドを組み合わせた互換性のあるディメンションであれば、どのディメンションでもメジャーを評価できます。</li>
+<li>その指標が属するデータセットのディメンションフィールドを組み合わせた互換性のあるディメンションであれば、どのディメンションでも指標を評価できます。</li>
 <li>コンパイラは、宣言された粒度と要求されたコンテキストに基づいて集計方法を選びます。各行を一意に特定できると宣言された粒度では、元の値をそのまま射影する場合があります。</li>
 </ul>
-<p><code>dimensions: [[dims]]</code>制約のあるアトミックメジャーの場合:</p>
+<p><code>dimensions: [[dims]]</code>制約のあるアトミック指標の場合:</p>
 <ul>
-<li>メジャーは、指定された粒度で<strong>のみ</strong>評価できます。</li>
-<li>このメジャーを使う他の式では、<code>{measure: {+d: dim}}</code>を明示的に指定して、その粒度にドリルダウンする必要があります。</li>
+<li>指標は、指定された粒度で<strong>のみ</strong>評価できます。</li>
+<li>この指標を使う他の式では、<code>{measure: {+d: dim}}</code>を明示的に指定して、その粒度にドリルダウンする必要があります。</li>
 <li>コンパイラは互換性のない粒度を受け付けず、エラーメッセージ <code>cannot set dimension [...] since only [...] are allowed</code> を出します。</li>
 </ul>
-<p>データセットまたはマテリアライズの<code>dimension:</code>にはディメンションが 1 つ入ります。メジャーの<code>dimensions:</code>には、許可されるディメンションを選択肢として指定し、内側のリスト 1 つがディメンション 1 つに対応します。後者は制約であり、データセットの識別やクエリのグループ化を宣言するものではありません。各ディメンション宣言の規則については、<a href="explanation--dimensions.ja.html">ディメンションの役割</a>を参照してください。</p>
+<p>データセットまたはマテリアライズの<code>dimension:</code>にはディメンションが 1 つ入ります。指標の<code>dimensions:</code>には、許可されるディメンションを選択肢として指定し、内側のリスト 1 つがディメンション 1 つに対応します。後者は制約であり、データセットの識別やクエリのグループ化を宣言するものではありません。各ディメンション宣言の規則については、<a href="explanation--dimensions.ja.html">ディメンションの役割</a>を参照してください。</p>
 <p>複合指標には、次のルールが適用されます。</p>
 <ul>
 <li>粒度は、修飾子の解決後に参照先の各指標の粒度を定義するディメンションの和集合で決まります。</li>
@@ -351,7 +351,7 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>指標をディメンションとして使用する場合（<a href="#37-measure-as-dimension">指標をディメンションとして使う</a>）、結果はグループ化キーになり、通常の集計済み指標列にはなりません。</td>
 </tr>
 </tbody></table>
-<p>外側の集計関数（<code>SUM</code>、<code>AVG</code>、<code>MAX</code> など）は<strong>作成者が選びます</strong>。コンパイラが自動で選ぶことはありません。外側の集計がある場合、コンパイラは通常、CTE（<code>WITH ... AS (SELECT ... GROUP BY ...) SELECT ...</code>）を生成します。</p>
+<p>外側の集計関数 (<code>SUM</code>、<code>AVG</code>、<code>MAX</code> など) は、作成者によって選択された <strong></strong> です。コンパイラがそれを発明したわけではありません。外部集計の場合、評価には 2 つの論理段階があります。最初はより細かい粒度で、次にクエリ粒度で行われます。</p>
 <p><strong>パターン</strong>：アトミック指標 → 外側の集計を指定する複合指標の中で <code>+d</code> により細かい粒度に掘り下げる → 任意の粒度でクエリを実行する</p>
 <pre><code class="language-yaml"># Atomic measure (dataset grain: dt_date × store_id × prod_id)
 販売数量:
@@ -379,8 +379,8 @@ FROM MODEL GROUP BY dt_year, dt_quarter
     formula: |-
         divide({売上高}, {取扱店舗数})
 </code></pre>
-<pre><code class="language-sql">-- Query at ブランド × quarter grain — the +d inside each measure
--- generates intermediate CTEs at 商品番号 / 店舗番号 grain, then rolls up.
+<pre><code class="language-sql">-- Query at ブランド × quarter grain — each +d reference is evaluated
+-- at 商品 or store grain and then rolled up.
 SELECT dt_quarter, ブランド,
        AGG(売上高),
        AGG(取扱商品数),
@@ -392,13 +392,13 @@ GROUP BY dt_quarter, ブランド
 <p><code>+d</code> が、明示的な外側の集計を含む指標の式の中ではなく、<strong>クエリディメンション</strong>のバインディングに指定されている場合は、<strong>指標をディメンションとして使用する方法</strong>（<a href="#37-measure-as-dimension">指標をディメンションとして使う</a>）に該当し、上記の 2 段階のパターンには該当しません。</p>
 <p><a id="34-cross-dataset-auto-join"></a></p>
 <h3 id="cross-dataset-auto-join">データセット間の自動結合 <a class="section-link" aria-label="この節へのリンク" href="#cross-dataset-auto-join">#</a></h3>
-<p>独立した指標データセットは通常、個別に集計してから、すべてのグループ化キーの和集合を取ります（<em>キーの和集合</em>）。<strong>NULL セーフな等価比較</strong>はキー全体を比較します。そのため、他のディメンションも一致する場合、同じ位置に NULL があるキー同士が対応します。行を保持するよう指定された <code>LEFT JOIN</code> および <code>nullpk</code> による結合でも、NULL セーフな等価比較を使用します。明示的な SQL 述語は、記述どおりの意味を保ちます。例については、<a href="reference--join-null-equality.ja.html">結合時の NULL の等価比較</a>を参照してください。</p>
-<p><strong>行集合と出力される結合種別。</strong> コンパイラは <code>FULL OUTER JOIN</code> を使うことも、<code>UNION</code> で一意なキー集合を作成して <code>LEFT JOIN</code> で指標を結合することもできます。どちらの形式でも、キーの照合には NULL セーフな比較を使います。キーの和集合による行集合は有効な既定動作であり、エラーではありません。キーの和集合に関するコンパイラ通知は情報提供です。INFO が表示されるだけで <code>--strict</code> は失敗しません。</p>
-<p>肯定条件を連言した <code>IS NOT NULL</code> フィルターは、あるソースがそのグループを生成したことを証明できる場合に行集合を絞り込めます。厳密な主側の行集合が必要な場合は、<code>COUNT(1)</code> のような専用の補完なし存在確認指標を使用してください。業務指標が NULL のグループを含め、実在する主グループはすべて残ります。駆動ソースで計算される補完なし業務指標も、有効な<strong>より強い</strong>ガードになり得ます。その非 NULL 値はソースが存在しない場合には現れませんが、業務値が NULL の実在グループも除外されます。コンパイラがどちらかのガードを証明できる場合、情報通知は表示されません。ネイティブなフル結合では、証明されたガードによって出力結合を <code>LEFT JOIN</code> に近づけられることもあります。両側のガードが証明されれば <code>INNER JOIN</code> に近づきます。最終形は出力された SQL を確認してください。</p>
+<p>独立した指標データセットは通常、個別に集計され、そのすべてのグループ化キーが結合されます（<em>キーユニオン</em>）。<strong>NULL セーフな等価比較</strong>は完全なキーを比較するため、他のディメンションも一致するときに、同じ位置の NULL どうしが対応付けられます。行を保持する特定のルックアップでも NULL セーフな等価比較が使われます。明示的な SQL 述語は、書かれたとおりのセマンティクスを保持します。例については、<a href="reference--join-null-equality.ja.html">結合での NULL 等価性</a>を参照してください。</p>
+<p><strong>Population.</strong> モデル化された駆動母集団または明示的なフィルターによって絞り込まれない限り、独立した指標母集団はキー ユニオンによって結合されます。キー結合は有効なデフォルトであり、エラーではありません。生成された SQL を調べて、特定のクエリがその論理集団をどのように実装するかを確認します。</p>
+<p>肯定的な連言 <code>IS NOT NULL</code> フィルターは、あるソースがそのグループを生成したことを証明できる場合、行集合を絞り込めます。正確なプライマリ行集合が必要な場合は、<code>COUNT(1)</code> のような専用の未補完プレゼンス指標を使用します。これにより、ビジネス指標が NULL のグループを含め、実際のプライマリグループはすべて残ります。駆動ソースで計算する未補完のビジネス指標も、有効な<strong>より強い</strong>ガードになり得ます。そのソースが存在しない場合は NULL 以外の値を生成できませんが、ビジネス値が NULL の実際のグループも除外されます。</p>
 <p>Fill、<code>coalesce</code>、時間シフトまたは粒度キー変更された値、ウィンドウ、副ソースの指標、および単純な NULL 伝播算術を超えるクロスソース合成は、選択したソース行集合への所属を確立しません。値を変更したり行を削除したりすることはあっても、コンパイラはそれらを駆動ソースがグループを生成した証拠として使えません。1 つのソース内で計算される指標の式形は関係ありません。除算、条件式、キャストを含めても、外部結合で欠けている側は、その列がどう計算されたかに関わらずアーム全体で NULL になるためです。完全なカレンダーやエンティティ一覧には、範囲を限定したスパインを行集合のソースとして使用してください。欠落行の補完は、すでに存在する行の値を変更するだけです。</p>
 <p>共有キーの意味、キー全体の一意性、NULL を含むグループ化キーの照合、対応する行がない場合の処理、欠落行の補完を個別に検証してください。独立した事前集計では、参照先のキーの重複や照合ルールの誤りは解消されません。SQL を確認すれば、生成されたクエリの構造が分かります。データベースでの検証と結果の比較は別途行う必要があります。</p>
-<p><a id="35-grain-safety-enforcement-existing-compiler-behavior"></a></p>
-<h3 id="grain-safety-enforcement-existing-compiler-behavior">粒度の安全性チェック（既存のコンパイラの動作） <a class="section-link" aria-label="この節へのリンク" href="#grain-safety-enforcement-existing-compiler-behavior">#</a></h3>
+<p><a id="35-grain-safety-rules"></a></p>
+<h3 id="grain-safety-rules">粒度の安全規則 <a class="section-link" aria-label="この節へのリンク" href="#grain-safety-rules">#</a></h3>
 <p>コンパイラはコンパイル時に粒度の安全性をチェックします。</p>
 <ol>
 <li><p><strong>指標のディメンション制約違反</strong>：許可されているディメンションが <code>dimensions: [[顧客番号]]</code> の指標を、<code>dt_date</code> も含むクエリディメンションで参照すると、コンパイラは次のメッセージを出して拒否します。</p>
@@ -412,22 +412,22 @@ GROUP BY dt_quarter, ブランド
 </li>
 <li><p><strong>データセット間で粒度に互換性がない</strong>：異なるデータセットに属する 2 つの指標に、クエリの粒度を満たすだけの共通ディメンションがない場合、コンパイラはエラーを報告します。</p>
 </li>
-<li><p><strong>指標をディメンションとして使う場合のルール</strong>：<a href="#37-measure-as-dimension">指標をディメンションとして使う</a>と、リリース時の注意事項を参照してください。エンティティキーが欠けている場合は拒否されますが、静的チェックですべての不正な変換を検出できるわけではありません。</p>
+<li><p><strong>ディメンションとしての指標ルール</strong>: <a href="#37-measure-as-dimension">ディメンションとしての指標</a>を参照してください。完全なエンティティ キーを宣言し、正確なクエリと結果を検証します。</p>
 </li>
 </ol>
 <p><strong>コンパイルで確認できる範囲</strong>：コンパイルに成功しただけでは、生成された SQL が有効であることも、数値が正しいことも確認できません。分類と集計の各段階を確認し、実データのキーを検証し、結果は別途比較してください。</p>
 <p><a id="36-time-grain-rules"></a></p>
 <h3 id="time-grain-rules">時間粒度のルール <a class="section-link" aria-label="この節へのリンク" href="#time-grain-rules">#</a></h3>
 <ul>
-<li>レポートの集計単位を明確にするため、時間粒度はできるだけ 1 つに絞り、明示してください。確認済みのビルドでは <code>dt_year, dt_month</code> を併用できます。この確認で、複数の時間修飾子のあらゆる組み合わせが使えると分かったわけではありません。</li>
+<li>明確なレポート契約を結ぶには、明示的な時間単位を 1 つだけ設定することをお勧めします。複数の時間フィールドが必要な場合は、すべての指標に対して意図した時間コンテキストを記述し、境界期間を確認します。</li>
 <li>粒度の粗い時間フィールドには、各期間の開始時点を値として使用します。等価比較では 1 つの期間が選択され、構造化された <code>range: [start, end]</code> では、その粒度で両端が含まれます。</li>
 <li>WHERE 内の述語の順序は記述上の慣例であり、文法上の制約ではありません。</li>
 <li>マクロの実際の前提条件と、解決済みの <code>dim_dt</code> を使用します。時間によるグループ化フィールドが表示されていなくても、時間フィルターでコンテキストを指定できます。</li>
 </ul>
 <p><a id="37-measure-as-dimension"></a></p>
-<h3 id="measure-as-dimension">メジャーをディメンションとして使う <a class="section-link" aria-label="この節へのリンク" href="#measure-as-dimension">#</a></h3>
+<h3 id="measure-as-dimension">指標をディメンションとして使う <a class="section-link" aria-label="この節へのリンク" href="#measure-as-dimension">#</a></h3>
 <p><strong>指標をディメンションとして使う</strong>フィールドは、<strong>クエリディメンション</strong>の一部です。その値は、データセットの物理列ではなく、指標またはその指標を使ったスカラー式の評価結果です。このフィールドはクエリディメンションとしての役割（<a href="explanation--dimensions.ja.html">ディメンションの役割</a>）を保ち、<strong>クエリ結果の粒度</strong>を決める一要素になります。データセットの同一性は定義しません。</p>
-<p>解説：<a href="explanation--measure-as-dimension.ja.html">指標をディメンションとして使う</a>。このセクションでは、複数パス処理で満たすべき仕様を示します。<a href="explanation--measure-as-dimension.ja.html">解説</a>では、検証済みの記述形式と確認すべき分類処理の段階を示します。コンパイラは、これらのクエリ列を物理ディメンション列や通常の出力指標とは別にモデル化し、指標の計算には通常の処理を再利用します。</p>
+<p>説明: <a href="explanation--measure-as-dimension.ja.html">ディメンションとしての指標</a>。このセクションでは、意図されたマルチパス契約について説明します。 <a href="explanation--measure-as-dimension.ja.html">explanation</a> は、検査する分類段階を説明します。コンパイラは、通常の指標計算動作を再利用しながら、これらのクエリ列を物理ディメンション列および通常の出力指標とは別にモデル化します。</p>
 <p><a id="371-syntax-on-columnsdimension"></a></p>
 <h4 id="syntax-on-columnsdimension"><code>columns.dimension</code> での構文</h4>
 <p>記述形式とサポート範囲（DML 形式のクエリ）：</p>
@@ -465,10 +465,10 @@ GROUP BY dt_quarter, ブランド
 <td><code>dimension:</code> で評価ディメンションを置き換える、または <code>rank</code> を使うクエリディメンションの式です。<code>+d</code> による複数パスでの結合パターンには該当しません。</td>
 </tr>
 </tbody></table>
-<p>これらのバインディングの記述と検証には、<code>type: query</code> を推奨します。生成されたテストフィクスチャのヘッダーに SQL が表示されていても、対応する Model Query と SQL の往復変換がサポートされていることの証明にはなりません。</p>
+<p>これらのバインディングの作成と検証には <code>type: query</code> を優先します。</p>
 <p><a id="372-evaluation-semantics-multi-pass"></a></p>
 <h4 id="evaluation-semantics-multi-pass">評価のセマンティクス（複数パス）</h4>
-<p>指標をディメンションとして使う式を <code>M</code>、その式で明示した <code>+d</code> フィールドの集合を <code>K</code>、通常のクエリディメンションのフィールドの集合を <code>Q</code> とします。評価と結合の粒度は <code>G = Q ∪ K</code> で、指標から派生したラベルは含みません。内部の集計段階で <code>K</code> が再定義されることはありません。</p>
+<p><code>M</code> をディメンションとして使う指標の式、<code>K</code> を明示的に指定した <code>+d</code> フィールド、<code>Q</code> を通常のクエリディメンションフィールドとします。評価およびアタッチの粒度は、指標から派生したラベルを除いて <code>G = Q ∪ K</code> です。中間の集計段階で <code>K</code> が再定義されることはありません。</p>
 <ol>
 <li><strong>細かい粒度での評価。</strong> ディメンションとして使う各指標を <code>G</code> の粒度で評価します。通常の出力指標も <code>G</code> の粒度で評価し、後で上位の粒度に集計するために必要な状態や構成指標を保持します。</li>
 <li><strong>完全な分類キー <code>G</code> で結合。</strong> 分類リレーションには、完全なキーごとにスカラー値が 1 つ必要です。分類リレーションが、それを使う指標と同じリレーションにない場合は、分類値で指標をグループ化する前に結合します。店舗と月の組み合わせで分類する場合、結合には店舗と月の両方が必要で、<code>+d: 店舗番号</code> だけでは不十分です。粗い粒度で結合するには、結合先で完全なキーを利用できるか、結合先から導出できることを証明できなければなりません。細かい粒度で結合するには、明示的なドリルダウンと上位の粒度への集計が必要です。NULL キーとクエリの対象データ集合に関するセマンティクスを維持します。</li>
@@ -484,18 +484,18 @@ GROUP BY dt_quarter, ブランド
 <h4 id="d-compatibility"><code>+d</code> の互換性</h4>
 <p>分類と、それに関与する同階層のドリルダウン参照には、明示的なエンティティキーを使います。互換性は、<code>+d</code> の引数の表記だけでなく、解決後の評価ディメンションとスコープによって決まります。</p>
 <p><strong>共通の <code>+d</code>。</strong> ディメンションとして使う各指標には、完全なキーを明示する必要があります。複数の独立したラベルを使えるのは、それぞれのキーが集合として等しい場合に限ります。キー内のフィールドの宣言順序は問いません。</p>
-<p><strong>キーを省略した参照。</strong> 同階層の指標からエンティティの粒度を推論しないでください。<code>+d</code> または <code>dimension:</code> でエンティティキーを明示します。キーを指定せずに指標をバインドすると拒否されます。検証した顧客数による分類では、どちらの形式もコンパイルできます。この結果から、すべての分類形式が使えるとは判断できません。出力指標を追加または削除しても、分類先が変わってはなりません。</p>
+<p><strong>修飾子なしの参照。</strong> 同階層の指標からエンティティ粒度を推測しないでください。明示的な <code>+d</code> または <code>dimension:</code> のエンティティキーを使用します。修飾子なしの指標バインドは拒否されます。出力指標を追加または削除しても、分類のメンバーシップを変更してはいけません。</p>
 <p><strong>異なるキー。</strong> キーが異なる独立したラベルは拒否されます。ラベルは、同じクエリ内の別のラベルに依存できません。異なるエンティティ粒度を一般的に対応付けるには、別途モデル化したリレーションが必要です。</p>
 <p><a id="374-constraints"></a></p>
 <h4 id="constraints">制約</h4>
 <ol>
-<li><p>分類には明示的なエンティティキーが必要です（<code>+d</code> を推奨します。<code>dimension:</code> も認識されます）。複数ラベルの互換性と上位の粒度への安全な集計は仕様上の要件であり、リリースで一律に保証されるものではありません。実際に使用するクエリを検証してください。</p>
+<li><p>分類には明示的なエンティティ キーが必要です (<code>+d</code> が推奨されます。<code>dimension:</code> も認識されます)。正確なクエリ、分類メンバーシップ、およびロールアップ結果を検証します。</p>
 </li>
-<li><p>期間修飾子の組み合わせ全般は未検証です。test_82d では、<code>mat</code> を使い、移動する 1 年間の時間範囲に基づいて分類する処理をテストしています。この結果は、<code>yoy</code> や <code>pop</code> の正しさを裏付けるものではありません。分類とレポートの時間範囲が明示され、結果を裏付ける証拠がある組み合わせだけを使ってください。</p>
+<li><p>期間と修飾子の組み合わせは、明示的な分類とレポート期間の範囲でのみ使用し、独立した予想に対して結果を検証します。</p>
 </li>
 <li><p>スカラー変換は、インラインで記述することも、名前を付けて定義することもできます。完全な分類キーごとに、一意に定まる値を 1 つ返す必要があります。</p>
 </li>
-<li><p>指標の <code>dimensions:</code> の許可リストと、粒度の安全性に関する規則（<a href="#35-grain-safety-enforcement-existing-compiler-behavior">粒度の安全性</a>）は、指標をディメンションとして使う式内のすべての指標参照に、それぞれが実際に評価される粒度で適用されます。</p>
+<li><p>指標の <code>dimensions:</code> の許可リストと、粒度の安全性に関する規則（<a href="#35-grain-safety-rules">粒度の安全性</a>）は、指標をディメンションとして使う式内のすべての指標参照に、それぞれが実際に評価される粒度で適用されます。</p>
 </li>
 <li><p>データセット間の自動結合（<a href="#34-cross-dataset-auto-join">データセット間の組み合わせ</a>）でも、各データセットの指標は共通のクエリ粒度に集計されます。指標をディメンションとして使うフィールドは、付加と上位粒度への集計の後、そのクエリ粒度の一部になります。</p>
 </li>
@@ -537,10 +537,10 @@ report:
 </ul>
 <p><a id="45-modifier-composition"></a></p>
 <h2 id="modifier-composition">修飾子の組み合わせ <a class="section-link" aria-label="この節へのリンク" href="#modifier-composition">#</a></h2>
-<p>修飾子は記述された順序のままにします。複数のマクロによって中間指標が生成されることがあります。複数の評価経路を持つ関数に適用した時間マクロは、代わりに各分岐へ伝播することがあります。<a href="reference--modifiers.ja.html#25-modifier-stacking">修飾子を重ねて適用する場合のセマンティクス</a>と、そこに記載されているリリース時の確認項目を参照してください。</p>
+<p>作成されたモディファイアの順序を保持します。いくつかのマクロは中間指標を作成する場合があります。マルチパス関数の時間マクロは、代わりに各ブランチに伝播する場合があります。 <a href="reference--modifiers.ja.html#25-modifier-stacking">スタッキング セマンティクス</a>を参照してください。</p>
 <p>修飾子ごとに YAML キーを 1 つ記述します。<code>{+f: {a: 1, b: 2}}</code> のように書き、<code>+f</code> キーを繰り返し指定しないでください。<code>-df</code> は、ディメンションとフィルターの両方を削除します。</p>
 <p><strong>同じディメンションでの修飾子の競合</strong></p>
-<p>言語契約は、1つの修飾子オブジェクト内で <code>+d</code> のフィールドセットが <code>-d</code> または <code>-df</code> のフィールドセットと交差する場合にコンパイルエラーを要求します。コンパイラは 2026-11-15 の修正以降この要件を強制しています（2026-11-20、2026-11-23、2026-11-29 のビルドで検証済み）。診断は参照、修飾子ペア、交差フィールドを示します。代数で裸の <code>{m}</code> に約分しては<strong>いけません</strong>。また <code>{+d: x, -df: x}</code> を <code>{-f: x}</code> に黙って書き換えても<strong>いけません</strong>（出力粒度がすでに <code>x</code> を含む場合、<code>-df</code> と <code>-f</code> は異なります）。</p>
+<p><code>+d</code> のフィールド集合は、1つの修飾子オブジェクト内で <code>-d</code> または <code>-df</code> のフィールド集合と交差してはなりません。そのような修飾子オブジェクトには一意の読み方がないため不正です。それを代数的に約分して修飾子なしの <code>{m}</code> に<strong>してはいけません</strong>。また、<code>{+d: x, -df: x}</code> を <code>{-f: x}</code> と同等として<strong>扱ってはいけません</strong>（出力粒度にすでに <code>x</code> が含まれる場合、<code>-df</code> と <code>-f</code> は異なります）。</p>
 <table>
 <thead>
 <tr>
@@ -550,7 +550,7 @@ report:
 </thead>
 <tbody><tr>
 <td><code>{销量: {+d: 门店, -d: 门店}}</code></td>
-<td>同じフィールドを追加して削除する指定には、暗黙に採用できる一意の解釈がありません。相殺して <code>{销量}</code> にすると、入力ミスが見えなくなり、各店舗を等しく重み付けする <code>AVG({销量: {+d: 门店}})</code> とは異なる意味になります。</td>
+<td>同じフィールドを追加および削除します。一意の読み取りはありません。 <code>{销量}</code> にキャンセルするとタイプミスが隠され、<code>AVG({销量: {+d: 门店}})</code> から分岐します (ストアごとの重みが等しい)</td>
 </tr>
 <tr>
 <td><code>{销量: {+d: 门店, -df: 门店}}</code></td>
@@ -558,5 +558,5 @@ report:
 </tr>
 </tbody></table>
 <p>意図を明確にするには、<code>{销量}</code> / <code>SUM({销量: {+d: 门店}})</code> / <code>{销量: {-d:…\|-df:…\|-f:…}}</code> のいずれかを記述する必要があります。<br><strong>異なる</strong>ディメンションは、<code>SUM({销量: {+d: 门店, -d: 品牌}})</code> のように引き続き併用できます。</p>
-<p>2026-11-15 以降のビルドは、地域合計を繰り返す代わりに、チェック済みの同フィールドディメンション競合を <code>conflicting dimension modifiers +d and -d/-df for [fields]</code> で拒否します（2026-11-20、2026-11-23、2026-11-29 のビルドで検証済み）。この診断に遭遇した作者は上記の形式のいずれかを選ぶべきです。</p>
+<p>この診断にヒットした著者は、上記の形式のいずれかを選択する必要があります。</p>
 </main></body></html>

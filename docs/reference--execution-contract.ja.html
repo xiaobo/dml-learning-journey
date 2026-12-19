@@ -1,62 +1,27 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>生成 SQL の実行契約 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="このページでは、コンパイル済みアーティファクトとは何か、方言ごとにその形状がどう異なるか、外部実行エンジンが何を提供しなければならないかを説明します。生成された SQL を BI ツール、スケジューラー、データベースドライバー統合に埋め込む前にご覧ください。以下の形状は dmlc 0.3.16（ビルド 2026-11-29）で同じ集約クエリを各方言に対して strict コンパイルして測定したものです。依存する前にご"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="生成 SQL の実行契約 · DML"><meta property="og:description" content="このページでは、コンパイル済みアーティファクトとは何か、方言ごとにその形状がどう異なるか、外部実行エンジンが何を提供しなければならないかを説明します。生成された SQL を BI ツール、スケジューラー、データベースドライバー統合に埋め込む前にご覧ください。以下の形状は dmlc 0.3.16（ビルド 2026-11-29）で同じ集約クエリを各方言に対して strict コンパイルして測定したものです。依存する前にご"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--execution-contract.de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--execution-contract.html">English</a> <a lang="zh" hreflang="zh" href="reference--execution-contract-zh.html">中文</a></header><main><h1 id="generated-sql-execution-contract">生成 SQL の実行契約</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#1-an-artifact-is-not-always-one-statement">1. アーティファクトは常に1つの文とは限りません</a></li><li><a href="#2-what-an-external-executor-must-provide">2. 外部エグゼキュータが提供しなければならないもの</a></li><li><a href="#3-the-system-calendar-is-a-runtime-dependency">3. システムカレンダーはランタイム依存</a></li><li><a href="#4-capturing-machine-readable-output">4. 機械可読出力のキャプチャ</a></li><li><a href="#5-validation-coverage-differs-by-dialect">5. 検証カバレッジは方言によって異なります</a></li></ul></details>
-<p>このページでは、コンパイル済みアーティファクトとは何か、方言ごとにその形状がどう異なるか、外部実行エンジンが何を提供しなければならないかを説明します。生成された SQL を BI ツール、スケジューラー、データベースドライバー統合に埋め込む前にご覧ください。以下の形状は dmlc 0.3.16（ビルド 2026-11-29）で同じ集約クエリを各方言に対して strict コンパイルして測定したものです。依存する前にご自身のビルドで検証してください。</p>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>生成 SQL の実行契約 · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="このページでは、コンパイルされた SQL を検査して安全に実行する方法について説明します。これは使用契約であり、1 つのコンパイラ ビルドの記録ではありません。常に、使用する予定の dmlc 実行可能ファイルとデータベース接続を使用してアーティファクトをコンパイルし、検証してください。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="生成 SQL の実行契約 · DML"><meta property="og:description" content="このページでは、コンパイルされた SQL を検査して安全に実行する方法について説明します。これは使用契約であり、1 つのコンパイラ ビルドの記録ではありません。常に、使用する予定の dmlc 実行可能ファイルとデータベース接続を使用してアーティファクトをコンパイルし、検証してください。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--execution-contract.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--execution-contract.de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--execution-contract.html">English</a> <a lang="zh" hreflang="zh" href="reference--execution-contract-zh.html">中文</a></header><main><h1 id="generated-sql-execution-contract">生成 SQL の実行契約</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#1-an-artifact-is-not-always-one-statement">1. アーティファクトは常に1つの文とは限りません</a></li><li><a href="#2-what-an-external-executor-must-provide">2. 外部エグゼキュータが提供しなければならないもの</a></li><li><a href="#3-the-system-calendar-is-a-runtime-dependency">3. システムカレンダーはランタイム依存</a></li><li><a href="#4-capturing-machine-readable-output">4. 機械可読出力のキャプチャ</a></li><li><a href="#5-validate-the-actual-coverage">5。実際の適用範囲を検証する</a></li></ul></details>
+<p>このページでは、コンパイルされた SQL を検査して安全に実行する方法について説明します。これは使用契約であり、1 つのコンパイラ ビルドの記録ではありません。常に、使用する予定の dmlc 実行可能ファイルとデータベース接続を使用してアーティファクトをコンパイルし、検証してください。</p>
 <p><a id="artifact-shape"></a></p>
 <h2 id="1-an-artifact-is-not-always-one-statement">1. アーティファクトは常に1つの文とは限りません <a class="section-link" aria-label="この節へのリンク" href="#1-an-artifact-is-not-always-one-statement">#</a></h2>
-<p><code>--compile</code> はターゲット方言で形作られた SQL テキストを出力します。方言とクエリによって、アーティファクトは共通テーブル式を持つ単一の <code>SELECT</code> か、最終 <code>SELECT</code> の前に一時リレーションを作成する複数の順序付けられた文のスクリプトになります。</p>
-<table>
-<thead>
-<tr>
-<th>方言</th>
-<th>測定されたアーティファクト形状</th>
-<th>単一の文？</th>
-<th>一時オブジェクト</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>duckdb</code></td>
-<td>CTE を持つ1つの <code>SELECT</code></td>
-<td>はい</td>
-<td>なし</td>
-</tr>
-<tr>
-<td><code>mysql</code></td>
-<td>CTE を持つ1つの <code>SELECT</code></td>
-<td>はい</td>
-<td>なし</td>
-</tr>
-<tr>
-<td><code>sqlite</code></td>
-<td>CTE を持つ1つの <code>SELECT</code></td>
-<td>はい</td>
-<td>なし</td>
-</tr>
-<tr>
-<td><code>postgres</code></td>
-<td><code>drop table if exists pg_temp....</code> + <code>create temporary table ... as</code> ペア、次に最終 <code>SELECT</code></td>
-<td>いいえ</td>
-<td><code>pg_temp</code> テーブル</td>
-</tr>
-<tr>
-<td><code>mssql</code></td>
-<td>一意クラスタ化インデックスを持つ <code>#temp</code> テーブル作成、次に最終 <code>SELECT</code></td>
-<td>いいえ</td>
-<td><code>#temp</code> テーブル</td>
-</tr>
-</tbody></table>
-<p>より複雑なクエリは任意の方言で中間リレーションを追加できます。固定された文数を仮定しないでください。実際にコンパイルしたアーティファクトを検査してください。</p>
+<p><code>--compile</code> は、選択した方言の SQL を出力します。クエリと方言に応じて、成果物は 1 つのステートメントである場合もあれば、中間または一時的な関係を含む順序付けられたスクリプトである場合もあります。ステートメント数が固定されていること、一時オブジェクトの命名スキームが固定されていること、またはセミコロンで区切られた部分が独立して実行できることを想定しないでください。</p>
+<p>埋め込む前に正確なアーティファクトを検査します。</p>
+<pre><code class="language-sh">dmlc --compile --strict query.sql --model=model.dml --json --artifacts=gen
+</code></pre>
+<p>診断とアーティファクト ディレクトリ内のファイルを確認します。形状または診断がコンシューマーがサポートするものと異なる場合は、別のモデルまたはビルドで観察された出力に依存するのではなく、クエリまたは実行アプローチを変更します。</p>
 <p><a id="external-execution"></a></p>
 <h2 id="2-what-an-external-executor-must-provide">2. 外部エグゼキュータが提供しなければならないもの <a class="section-link" aria-label="この節へのリンク" href="#2-what-an-external-executor-must-provide">#</a></h2>
-<p><code>dmlc -q</code> がクエリを実行する場合、ランタイムが方言形状を処理します。アーティファクトを直接消費する外部エグゼキュータは代わりに次を行う必要があります：</p>
+<p><code>dmlc -q</code> がクエリを実行すると、ランタイムがアーティファクトの形状を処理します。生成された SQL を直接消費する外部エグゼキュータは、代わりに次のことを行う必要があります。</p>
 <ol>
-<li><strong>文を1つのセッションで順番に実行する。</strong> 一時テーブルは同じデータベースセッション内で作成・読み取りされます。スクリプトをセミコロンで分割し、別々の接続でまたは順序を変えて実行すると、一時リレーションが失われます。</li>
-<li><strong>最終 <code>SELECT</code> が完了するまでセッションを開いたままにする。</strong> <code>pg_temp</code> と <code>#temp</code> オブジェクトはセッション終了時に自動的に破棄されます。</li>
-<li><strong>参照される永続リレーションを提供する。</strong> アーティファクトは物理ソーステーブルと<a href="reference--model-structure.ja.html#system-calendar">システムカレンダー</a>を参照しますが、それらを作成しません。以下のカレンダーセクションを参照してください。</li>
-<li><strong>十分な権限を持つアカウントを使用する。</strong> 一時テーブル形状は一時オブジェクトの作成権限を必要とします。検証と実行はさらにカレンダーの存在を必要とする場合があります。データベースの権限モデルを参照してください。</li>
+<li><strong> ステートメントを 1 つのセッションで順番に実行します。</strong> 中間または一時的なリレーションが作成され、同じデータベース セッション内で読み取られます。接続間でスクリプトを分割したり、順序を変更したりすると、それらの関係が失われる可能性があります。</li>
+<li><strong>最終結果が読み取られるまでセッションを開いたままにしてください。</strong> セッションスコープのオブジェクトは、セッションが終了すると消える場合があります。</li>
+<li><strong>参照される永続関係を提供します。</strong> アーティファクトは、物理ソース テーブルと <a href="reference--model-structure.ja.html#system-calendar"> システム カレンダー</a> を参照します。彼らはそれらを作成しません。</li>
+<li><strong>十分な権限を持つアカウントを使用してください。</strong> アカウントには、一時オブジェクトの作成、ソース テーブルの読み取り、およびシステム カレンダーの使用のための権限が必要な場合があります。</li>
+<li><strong>目的のデータベースで結果を検証します。</strong> コンパイルにより、SQL が生成されたことが証明されます。特定のデータベース、ドライバー、権限セット、またはツールが正しく実行されたことを証明するものではありません。</li>
 </ol>
-<p>消費ツールが単一の <code>SELECT</code> のみを受け付ける場合 — 多くの BI ツールがそうです — 複数文のアーティファクトを直接貼り付けることはできません。サブクエリとしてネストすることを意図した形状のために <code>--embed</code> でコンパイルし、本番使用前にターゲットデータベースで結果を検証してください。</p>
+<p>使用側ツールが単一の <code>SELECT</code> のみを受け入れる場合 (多くの BI ツールは受け入れます)、サブクエリとしてネストすることを目的とした形状に対して <code>--embed</code> を使用してコンパイルし、運用環境で使用する前にターゲット データベースで結果を検証します。</p>
 <p><a id="calendar-dependency"></a></p>
 <h2 id="3-the-system-calendar-is-a-runtime-dependency">3. システムカレンダーはランタイム依存 <a class="section-link" aria-label="この節へのリンク" href="#3-the-system-calendar-is-a-runtime-dependency">#</a></h2>
-<p>時間オプションや時間修飾子を使用するアーティファクトは<code>DML_CALENDAR</code>テーブルを参照しますが、そのDDLは含みません。これは単一ステートメントと複数ステートメントの両方の形態、および<code>--embed</code>出力に適用されます。SQLを実行する前に、カレンダーがターゲットスキーマに存在している必要があります。<code>dmlc --init --connection=&lt;id&gt;</code>でプロビジョニングします(または<code>dmlc --init --artifacts=DIR --dialect=&lt;dialect&gt;</code>で冪等なスクリプトを出力し、特権アカウントで実行します)。カレンダーは21年のローリングウィンドウ<code>[current year − 10, current year + 11)</code>で、2016–2036は2026時点のスナップショットです。プロビジョニングスクリプトは実行日を基準にウィンドウを固定するため、年をまたいだら再実行してください(新しい年の最初のdmlc接続で自動的に更新されます)</p>
+<p>時間オプションまたは時間修飾子を使用するアーティファクトは <code>DML_CALENDAR</code> テーブルを参照しますが、その DDL は決して含まれません。 SQL を実行する前に、カレンダーがターゲット スキーマに存在している必要があります。 <code>dmlc --init --connection=&lt;id&gt;</code> を使用してプロビジョニングするか、特権アカウントが実行できるように <code>dmlc --init --artifacts=DIR --dialect=&lt;dialect&gt;</code> を使用してべき等スクリプトを発行します。</p>
+<p>カレンダーは循環する年ウィンドウです。 1 年の境界後に再プロビジョニングするか、アクセス許可が許可されている場合は通常の dmlc 接続パスを使用して更新します。</p>
 <p><a id="output-capture"></a></p>
 <h2 id="4-capturing-machine-readable-output">4. 機械可読出力のキャプチャ <a class="section-link" aria-label="この節へのリンク" href="#4-capturing-machine-readable-output">#</a></h2>
 <p><code>--output</code> を使用して結果とレポートをファイルに書き込みます。コンパイラがエンコーディングを制御します。stdout のシェルリダイレクトは一部のプラットフォームで損失があります：</p>
@@ -66,48 +31,12 @@
 <li>stdout をキャプチャしなければならない場合は、<code>cmd.exe</code> リダイレクトを使用するか、プロセスを spawn して stdout を明示的に UTF-8 としてデコードしてください。<a href="how-to--compile-and-validate.ja.html#3-capture-json-without-changing-its-encoding">コンパイルと検証</a>の Node.js キャプチャスクリプトは両方を示しています。</li>
 </ul>
 <p><a id="validation-coverage"></a></p>
-<h2 id="5-validation-coverage-differs-by-dialect">5. 検証カバレッジは方言によって異なります <a class="section-link" aria-label="この節へのリンク" href="#5-validation-coverage-differs-by-dialect">#</a></h2>
-<p><code>--validate</code> は宣言されたデータセットキーをライブデータと照合し、データベースがクエリを計画できるかをプローブします — ほとんどの方言は <code>EXPLAIN</code> をラップし、SQL Server はクエリを実行しないセッションスコープの <code>SHOWPLAN_XML</code> プローブを使用します。コンパイル成功はライブ検証を意味しません。実際の範囲は検証レポートの <code>checkedDatasets</code> を確認し、未チェックの項目は不明として扱い、依存する前に対象データベースで生成された SQL を検証してください。症状別のトラブルシューティングは<a href="reference--troubleshooting--README.ja.html">トラブルシューティング索引</a>を参照してください。</p>
-<p>5 つの方言すべてがデータセットキーチェックとクエリプランプローブを提供します（dmlc 0.3.16、2026-12 ビルドで測定）：</p>
-<table>
-<thead>
-<tr>
-<th>方言</th>
-<th>データセットキーチェック</th>
-<th>クエリプランプローブ</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>DuckDB</td>
-<td>はい</td>
-<td><code>EXPLAIN</code></td>
-</tr>
-<tr>
-<td>SQLite</td>
-<td>はい</td>
-<td><code>EXPLAIN QUERY PLAN</code></td>
-</tr>
-<tr>
-<td>MySQL</td>
-<td>はい</td>
-<td><code>EXPLAIN</code></td>
-</tr>
-<tr>
-<td>PostgreSQL</td>
-<td>はい</td>
-<td><code>EXPLAIN (FORMAT JSON)</code></td>
-</tr>
-<tr>
-<td>SQL Server</td>
-<td>はい</td>
-<td><code>SHOWPLAN_XML</code> セッションプローブ</td>
-</tr>
-</tbody></table>
-<p>同じ契約に属する移植性と権限に関する注意事項：</p>
+<h2 id="5-validate-the-actual-coverage">5。実際の適用範囲を検証する <a class="section-link" aria-label="この節へのリンク" href="#5-validate-the-actual-coverage">#</a></h2>
+<p><code>--validate</code> は、宣言されたデータセット キーをライブ データと照合してチェックし、レポート行を返さずにクエリを計画できるかどうかをデータベースに問い合わせます。コンパイルの成功はライブ検証を意味するものではなく、検証はビジネスの正確性を証明するものではありません。</p>
+<p>実際のスコープについては、検証レポートの <code>checkedDatasets</code> を調べてください。チェックされていない項目を不明なものとして扱い、結果の行を独立した期待値と比較し、生成された SQL を依存する前に目的のデータベースでテストします。症状別のトラブルシューティング エントリについては、<a href="reference--troubleshooting--README.ja.html">トラブルシューティング インデックス</a>を参照してください。</p>
+<p>追加の実行境界:</p>
 <ul>
-<li>コンパイルアーティファクトは正規の方言形状であり、必ずしもエンジンがそのまま受け入れるテキストではありません。SQLite アーティファクトには <code>FULL OUTER JOIN</code> と <code>IS NOT DISTINCT FROM</code> が含まれる場合があり、SQLite はそのまま拒否します。<code>-q</code> 実行パスはそれらを書き換えます。アーティファクトの直接実行は検証ステップとして扱い、当然と考えないでください。</li>
-<li><code>dmlc -q</code> と <code>run_query</code> はクエリ専用の面です：アドホックな書き込み SQL（DDL/DML、セッション <code>SET</code>、複数文スクリプト）はすべての接続で <code>READ_ONLY_VIOLATION</code> により拒否されます — これを許可するフラグや設定はありません。dmlc が実行する書き込みは、<code>readOnly: false</code> の接続で自身の管理チャネル（<code>--init</code>、<code>--setup</code>、クエリ時の自動準備）を通じて行われ、dmlc 所有のオブジェクトのみが対象です。<code>setup_sql</code>/<code>prepare_sql</code> 成果物は監査材料です：内容を確認するか、特権を持つ実行基盤に渡してください。dmlc はそれらを再生しません。</li>
-<li>システムカレンダーやマテリアライズオブジェクトを保守する実行パスには、それらのオブジェクトへの書き込み権限が必要です。標準のクエリパスは必要に応じてカレンダーを自動で保守します — 読み取り専用のデータベースアカウントはカレンダーに触れるクエリで失敗します。上記のように特権アカウントでプロビジョニングするか、ランタイムオブジェクトに触れない読み取り専用パスに留めてください。</li>
-<li>SQL Server では、失敗したデータセットキーチェックが、基になるデータベースメッセージなしにステージレベルのエラーを報告する場合があります。疑わしいキー宣言は、データベース上で同等のクエリで直接検証してください。</li>
+<li><code>dmlc -q</code> はクエリ専用サーフェスです。アドホック DDL、DML、セッション変更ステートメント、および任意の複数ステートメントのスクリプトは拒否されます。これらのタスクにはデータベース クライアントまたは特権操作プロセスを使用します。</li>
+<li>システム カレンダーまたはマテリアライゼーション オブジェクトを維持する操作には、それらのオブジェクトに対する書き込み権限が必要です。適切なアカウントを使用してプロビジョニングするか、ランタイム オブジェクトに影響を与えない読み取り専用クエリを使用します。</li>
 </ul>
 </main></body></html>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>故障排查索引 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="在下方查找症状，或按固定 ID 查找已知陷阱。诊断步骤见“排查查询问题”，结构化诊断信息见“错误代码”。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="故障排查索引 · DML"><meta property="og:description" content="在下方查找症状，或按固定 ID 查找已知陷阱。诊断步骤见“排查查询问题”，结构化诊断信息见“错误代码”。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--troubleshooting--README.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--troubleshooting--README.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--troubleshooting--README.html">English</a></header><main><h1 id="troubleshooting-index">故障排查索引</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#error--fix-quick-reference">错误与修复方法速查</a></li><li><a href="#find-a-pitfall-by-id">按 ID 查找常见陷阱</a></li></ul></details>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>故障排查索引 · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="在下方查找症状，或按固定 ID 查找已知陷阱。诊断步骤见“排查查询问题”，结构化诊断信息见“错误代码”。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="故障排查索引 · DML"><meta property="og:description" content="在下方查找症状，或按固定 ID 查找已知陷阱。诊断步骤见“排查查询问题”，结构化诊断信息见“错误代码”。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--troubleshooting--README.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--troubleshooting--README.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--troubleshooting--README.html">English</a></header><main><h1 id="troubleshooting-index">故障排查索引</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#error--fix-quick-reference">错误与修复方法速查</a></li><li><a href="#find-a-pitfall-by-id">按 ID 查找常见陷阱</a></li></ul></details>
 <p>在下方查找症状，或按固定 ID 查找已知陷阱。诊断步骤见“<a href="how-to--troubleshoot-query.zh.html">排查查询问题</a>”，结构化诊断信息见“<a href="reference--error-codes.zh.html">错误代码</a>”。</p>
 <h2 id="error--fix-quick-reference">错误与修复方法速查 <a class="section-link" aria-label="本节链接" href="#error--fix-quick-reference">#</a></h2>
 <table>
@@ -65,22 +65,7 @@
 <td><a href="reference--troubleshooting--grain-and-joins.zh.html#p66">P66</a>–<a href="reference--troubleshooting--grain-and-joins.zh.html#p68">P68</a></td>
 </tr>
 <tr>
-<td>对同一对象使用 <code>{+d:x,-d:x}</code> / <code>{+d:x,-df:x}</code> 时，会在没有提示的情况下变成单独的 <code>{m}</code> 或 <code>{-f:x}</code></td>
-<td>此写法不合法，必须明确报错。改写表达式，直接指定所需操作。</td>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p79">P79</a></td>
-</tr>
-<tr>
-<td><code>-f</code> / <code>-df</code> 分支移除了与分组粒度无关的查询筛选条件，导致 FOJ 另一侧的行混入结果</td>
-<td>继续限制报表覆盖的数据范围（<code>EXISTS</code> / 半连接）。<code>-f</code> 不改变分组。</td>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p80">P80</a></td>
-</tr>
-<tr>
-<td>月度查询中的 <code>{m:{dimension:[dt_quarter]}}</code> 被作为标量接入，或接入时使用了错误的粒度</td>
-<td>通过日历关联较粗粒度的 CTE，将季度值分发到该季度的各行</td>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p81">P81</a></td>
-</tr>
-<tr>
-<td>细粒度 CTE 中的 <code>WHERE</code> 及其外层的 <code>SUM</code> 被改写为粗粒度的 <code>filters: "销售笔数 &gt; 3"</code></td>
+<td>细粒度过滤器直接放置在粗查询上</td>
 <td>在指标内部使用 <code>SUMIF</code> / <code>SUM(iif)</code>，并指定与之匹配的 <code>{+d: …}</code></td>
 <td><a href="reference--troubleshooting--grain-and-joins.zh.html#p69">P69</a></td>
 </tr>
@@ -93,31 +78,6 @@
 <td><code>… reference is not allowed in PARTITION BY</code></td>
 <td>如果在指标的窗口函数中直接将 <code>{col}</code> 用于窗口定义，请将明细计算移到 <code>columns:</code>，或使用 <code>{-d:}</code> / <code>{dimension:}</code>。</td>
 <td><a href="reference--troubleshooting--grain-and-joins.zh.html#p71">P71</a></td>
-</tr>
-<tr>
-<td>上卷时比率的分母算错（本应为 <code>left × right</code>，实际为 <code>left²</code>），且没有诊断信息</td>
-<td>两个定义粒度的字段指向同一列。<code>-df</code>/<code>dimension:</code> 将第二个角色绑定到了第一个键。使用 <code>pk()</code> 引用已声明维度的 <code>sql:</code> 数据集。</td>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p72">P72</a></td>
-</tr>
-<tr>
-<td>上卷的复合指标生成额外的行，或生成实际不存在的 <code>left = right</code> 行</td>
-<td>跨数据集的 <code>-df</code> 使用键并集 / <code>FULL OUTER</code> 语义；请使用精确的驱动存在性判断，或有意使用更强的、未填充的驱动业务指标 <code>'{primary_measure} is not null':</code></td>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p73">P73</a></td>
-</tr>
-<tr>
-<td><code>-df</code> 上卷丢弃了定义粒度的一个字段，仅发出“skip dimension column”警告</td>
-<td>基于同一物理表的两个 <code>table:</code> 数据集使用了不同的列集合。保持列集合完全一致，或避免使用让同一张表承担不同角色的数据集。</td>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p74">P74</a></td>
-</tr>
-<tr>
-<td>重命名维度后，<code>-df</code> 报错 <code>column(s) [x] … not in dimension</code></td>
-<td><code>-df</code> 的参数应使用已声明的粒度字段名，而不是源列名。</td>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p76">P76</a></td>
-</tr>
-<tr>
-<td><code>MAX(pk(…))</code> 报错 <code>dataset must be specified … did you mean X</code></td>
-<td>将 <code>dataset:</code> 设为<strong>使用方</strong>数据集</td>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p77">P77</a></td>
 </tr>
 </tbody></table>
 <h2 id="find-a-pitfall-by-id">按 ID 查找常见陷阱 <a class="section-link" aria-label="本节链接" href="#find-a-pitfall-by-id">#</a></h2>
@@ -294,7 +254,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.zh.html#p43">P43</a></td>
-<td><code>{dimension: [...]}</code> 与 <code>{-d: dim_dt}</code> 的区别（SQL 结构不同）</td>
+<td><code>{dimension: [...]}</code> vs <code>{-d: dim_dt}</code>（不同的求值粒度）</td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.zh.html#p44">P44</a></td>
@@ -350,7 +310,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--time.zh.html#p59">P59</a></td>
-<td>未检查列就进行同比计算</td>
+<td>同比叙述，未检查比较基础</td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--queries.zh.html#p60">P60</a></td>
@@ -382,7 +342,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.zh.html#p69">P69</a></td>
-<td>将细粒度的 <code>WHERE</code> 放到粗粒度查询的 <code>filters:</code> 中</td>
+<td>细粒度谓词放置在粗查询上<code>filters:</code></td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.zh.html#p70">P70</a></td>
@@ -391,46 +351,6 @@
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.zh.html#p71">P71</a></td>
 <td>在指标的 <code>PARTITION BY</code> 中直接使用 <code>{col}</code></td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p72">P72</a></td>
-<td>两个定义粒度的字段指向同一列，导致跨数据集上卷绑定到错误的键</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p73">P73</a></td>
-<td>使用 <code>-df</code> 上卷的复合指标会输出仅存在于连接另一侧的行，还可能生成实际不存在的键值</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p74">P74</a></td>
-<td>基于同一张物理表的两个 <code>table:</code> 数据集：合并时的特殊行为及 <code>-df</code> 指定的粒度在无提示的情况下丢失</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p75">P75</a></td>
-<td>查询中通过 <code>filters:</code> 保护指标的筛选条件：结构和失败方式</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p76">P76</a></td>
-<td><code>-df</code> 和 <code>-d</code> 的参数是已声明的粒度字段名，而非源列名</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p77">P77</a></td>
-<td>对聚合关系使用 <code>pk()</code>：以 <code>sql:</code> 为目标，并在外层定义上使用 <code>dataset:</code></td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p79">P79</a></td>
-<td>在同一维度上将 <code>+d</code> 与 <code>-d</code> 或 <code>-df</code> 搭配使用</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p80">P80</a></td>
-<td>使用 <code>-f</code> 或 <code>-df</code> 后，针对非粒度字段的查询筛选条件将不再用于筛选报表行</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p81">P81</a></td>
-<td>使用 <code>dimension:</code> 跨粒度替换时间维度，不将值广播到日历各期</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.zh.html#p78">P78</a></td>
-<td>使用 <code>sql:</code> 转义时，必须在其中写明限定数据总体和窗口的谓词</td>
 </tr>
 </tbody></table>
 </main></body></html>

@@ -1,7 +1,7 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YAML 查询声明 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="本页介绍 type: query、列、筛选器、物化方式的选择以及 after:。此查询使用的模型指标与模型查询 SQL 相同。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="YAML 查询声明 · DML"><meta property="og:description" content="本页介绍 type: query、列、筛选器、物化方式的选择以及 after:。此查询使用的模型指标与模型查询 SQL 相同。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--query-yaml.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--query-yaml.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--query-yaml.html">English</a></header><main><h1 id="yaml-query-declarations">YAML 查询声明</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#basic-structure">基本结构</a></li><li><a href="#detail-vs-aggregation">明细与聚合</a></li><li><a href="#auto-join-of-multi-dataset-measures">自动联接多个数据集中的指标</a></li><li><a href="#column-references-in-dml-format">DML 格式的列引用</a></li><li><a href="#auto-aliasing-and-direct-reference">自动别名与直接引用</a></li><li><a href="#visibility-hidden"><code>visibility: hidden</code></a></li><li><a href="#query-dimension-format">查询维度格式</a></li><li><a href="#filter-placement-hierarchy">过滤器的放置层级</a></li><li><a href="#pk-chaining"><code>pk</code> 链式查找</a></li><li><a href="#after-clause"><code>after:</code> 子句</a></li><li><a href="#allows-all"><code>allows: ALL</code></a></li><li><a href="#yaml-syntax-pitfalls">YAML 语法常见问题</a></li><li><a href="#yaml-查询速查">YAML 查询速查</a></li></ul></details>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YAML 查询声明 · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="本页介绍 type: query、列、筛选器、物化方式的选择以及 after:。此查询使用的模型指标与模型查询 SQL 相同。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="YAML 查询声明 · DML"><meta property="og:description" content="本页介绍 type: query、列、筛选器、物化方式的选择以及 after:。此查询使用的模型指标与模型查询 SQL 相同。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--query-yaml.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--query-yaml.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--query-yaml.html">English</a></header><main><h1 id="yaml-query-declarations">YAML 查询声明</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#basic-structure">基本结构</a></li><li><a href="#detail-vs-aggregation">明细与聚合</a></li><li><a href="#auto-join-of-multi-dataset-measures">自动联接多个数据集中的指标</a></li><li><a href="#column-references-in-dml-format">DML 格式的列引用</a></li><li><a href="#auto-aliasing-and-direct-reference">自动别名与直接引用</a></li><li><a href="#visibility-hidden"><code>visibility: hidden</code></a></li><li><a href="#query-dimension-format">查询维度格式</a></li><li><a href="#filter-placement-hierarchy">过滤器的放置层级</a></li><li><a href="#pk-chaining"><code>pk</code> 链式查找</a></li><li><a href="#after-clause"><code>after:</code> 子句</a></li><li><a href="#allows-all"><code>allows: ALL</code></a></li><li><a href="#yaml-syntax-pitfalls">YAML 语法常见问题</a></li><li><a href="#yaml-query-quick-reference">YAML查询快速参考</a></li></ul></details>
 <p>本页介绍 <code>type: query</code>、列、筛选器、物化方式的选择以及 <code>after:</code>。此查询使用的模型指标与<a href="reference--model-query-sql.zh.html">模型查询 SQL</a> 相同。</p>
 <blockquote>
-<p><strong>文件名约束：</strong>用 <code>dmlc -c</code> 编译 <code>.dml</code> 文件时，<code>type: query</code> 块名必须与文件名（不含 <code>.dml</code>）一致。例如名为 <code>my_report.dml</code> 的文件必须包含 <code>my_report: type: query</code> 而非 <code>some_other_name: type: query</code>。编译器拒绝不匹配并报：<code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code>。一个 <code>.dml</code> 文件<strong>只</strong>容纳一个 <code>type: query</code> 块：compile 和 execute 拒绝多查询文件并报 <code>only one model query is allowed. found: [...]</code>。注意 <code>--lint</code> 只检查语法和 schema，<strong>不</strong>报告该约束（实测构建 2026-11-29），因此仅 lint 的 CI 门禁可能放过编译后会拒绝的文件——在 CI 中应做编译而非仅 lint。</p>
+<p><strong>文件名约束：</strong>用 <code>dmlc -c</code> 编译 <code>.dml</code> 文件时，<code>type: query</code> 块名必须与文件名（不含 <code>.dml</code>）一致。例如名为 <code>my_report.dml</code> 的文件必须包含 <code>my_report: type: query</code> 而非 <code>some_other_name: type: query</code>。编译器拒绝不匹配并报：<code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code>。一个 <code>.dml</code> 文件<strong>只</strong>容纳一个 <code>type: query</code> 块：compile 和 execute 拒绝多查询文件并报 <code>only one model query is allowed. found: [...]</code>。在 CI 中逐个编译查询，以发现文件名和查询数量错误。</p>
 </blockquote>
 <p><a id="41-basic-structure"></a></p>
 <h2 id="basic-structure">基本结构 <a class="section-link" aria-label="本节链接" href="#basic-structure">#</a></h2>
@@ -18,7 +18,7 @@
             formula: '{销售额: yoy}'
 </code></pre>
 <p><code>columns:</code> 必填。其非维度键命名输出列；值为公式或直接指标引用。可选的 <code>dataset:</code> 选择驱动数据集。单独使用时是明细查询；与 <code>columns.dimension</code> 组合时是 <a href="explanation--aggregate-on-drive.zh.html">aggregate-on-drive</a>（数据集粒度必须等于或细于查询粒度）。</p>
-<p>查询筛选器有以下形式。每个键都是一个筛选器的名称，指标引用修饰符可以通过该名称指定筛选器。</p>
+<p>查询支持具名和匿名筛选。多个指标复用同一条件时，建议为它命名。</p>
 <table>
 <thead>
 <tr>
@@ -35,18 +35,28 @@
 <td>判断值是否在列表中</td>
 </tr>
 <tr>
+<td><code>&lt;column&gt;: {range: [lo, hi]}</code></td>
+<td>列的区间筛选，包含两端</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;: {column: &lt;column&gt;, range: [lo, hi]}</code></td>
+<td>指定列的具名区间筛选</td>
+</tr>
+<tr>
 <td><code>&lt;name&gt;: {column: &lt;column&gt;, 数值: &lt;数值&gt;}</code></td>
 <td>对显式指定的列应用命名等值筛选器</td>
 </tr>
 <tr>
-<td><code>&lt;name&gt;: {column: &lt;column&gt;, range: [lo, hi]}</code></td>
-<td>对显式指定的列应用命名范围筛选器，包含上下限</td>
+<td><code>&lt;name&gt;: {formula: '品牌 = 1 OR store = 3'}</code></td>
+<td>具名布尔条件</td>
 </tr>
 <tr>
-<td><code>&lt;name&gt;: {visibility: hidden, default: on}</code></td>
-<td>已启用默认值的隐藏筛选器</td>
+<td><code>"品牌 = 1 OR store = 3":</code></td>
+<td>值为空的匿名条件</td>
 </tr>
 </tbody></table>
+<p>从 <code>数值</code>、<code>range</code>、<code>formula</code> 中选一项。只有结构化的值筛选和区间筛选可以使用 <code>column</code>。<code>visibility: hidden</code> 和 <code>default: off</code> 等选项需要配合筛选条件使用。</p>
+<p>具名筛选不能与当前查询可见列同名。<code>品牌: {数值: 1}</code> 等简写直接使用列名。若要用 <a href="reference--modifiers.zh.html"><code>-f</code></a> 单独移除某个条件，请为它取一个独立的名称，例如 <code>selected_brand</code>。</p>
 <p><a href="#48-filter-placement-hierarchy">筛选器放置规则</a>决定每个谓词在哪个阶段应用。</p>
 <p><a id="42-detail-vs-aggregation"></a></p>
 <h2 id="detail-vs-aggregation">明细与聚合 <a class="section-link" aria-label="本节链接" href="#detail-vs-aggregation">#</a></h2>
@@ -98,7 +108,7 @@ merchant_duplicate_payments:
 <p>聚合查询引用<strong>不同数据集</strong>中的指标时，按 <strong>FULL OUTER JOIN</strong> 的语义在共有的维度字段上联接。仅存在于一个数据集中的行也会保留，另一个数据集的指标值为 NULL。</p>
 <p><strong>输出的</strong>联接类型取决于编译器能够证明的行集契约。组合模板从键并集 / <code>FULL OUTER JOIN</code> 语义开始。当指标是驱动来源上的未填充指标，并且其非空值不可能在缺失行上被制造出来时，<code>"{primary_measure} is not null":</code> 这类肯定的合取筛选器可以剪除仅存在于次侧的行。如果编译器证明了这种形态，键并集信息提醒就不再显示，输出的联接也可能收紧为 <code>LEFT JOIN</code>；两侧均有已证明的保护条件时，可能收紧为 <code>INNER JOIN</code>。</p>
 <p>请谨慎选择保护条件。未填充的 <code>COUNT(1)</code> 等专用存在性指标会精确保留主行集。<code>SUM(amount)</code> 等业务指标是更强的筛选器：它还会移除值为 NULL 的真实主分组。这种更强的结果往往正是所需，但它与精确存在性并不是同一契约。Fill、<code>coalesce</code>、时间平移或粒度重键值、窗口、次来源指标，以及超出简单 NULL 传播算术的跨来源组合，都不能证明驱动行集。在单一来源内计算的指标无论公式如何都符合条件，因为无论列如何计算，外联接缺失的一侧都是 NULL。当编译器无法证明保护条件时，信息提醒仍会保留。INFO 提醒本身不会导致 <code>--strict</code> 失败。行集保护条件不要放入 <code>after:</code>，以便它们对血缘、审查和复用保持可见。</p>
-<p>必须使用公式作为键，即写成 <code>"{expr}":</code>，并将值留空。<code>name: {condition: …}</code> 不符合架构定义。</p>
+<p>对未筛选的存在性指标可用 <code>"{present} is not null":</code>。筛选后的计数可能为零，使用 <code>&gt; 0</code> 只保留有合格行的分组。参见<a href="how-to--design-measures.zh.html#independent-aggregates">独立聚合</a>。</p>
 <p><a id="44-column-references-in-dml-format"></a></p>
 <h2 id="column-references-in-dml-format">DML 格式的列引用 <a class="section-link" aria-label="本节链接" href="#column-references-in-dml-format">#</a></h2>
 <table>
@@ -172,37 +182,32 @@ merchant_duplicate_payments:
 </ul>
 <p><a id="46-visibility-hidden"></a></p>
 <h2 id="visibility-hidden"><code>visibility: hidden</code> <a class="section-link" aria-label="本节链接" href="#visibility-hidden">#</a></h2>
-<p>从最终查询输出中隐藏列，同时让该列在中间临时表中仍然可用。</p>
+<p><code>visibility: hidden</code> 将字段标记为仅计算。它不是最终输出契约的一部分。</p>
 <table>
 <thead>
 <tr>
 <th>项目</th>
-<th>行为</th>
+<th>规则</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>最终的 SELECT</td>
-<td>隐藏列通常不会出现在输出中，但如果筛选器或 HAVING 子句引用了隐藏列，该列可能会进入最终输出。确定具体输出列之前，请检查生成的 SQL。</td>
+<td>最终输出</td>
+<td>不应选择隐藏字段作为输出列</td>
 </tr>
 <tr>
-<td>中间临时表</td>
-<td>隐藏列<strong>仍可</strong>用于 JOIN 条件和 <code>filters:</code></td>
+<td>过滤器和关系</td>
+<td>隐藏字段仍然可以参与过滤器和关系逻辑</td>
 </tr>
 <tr>
-<td>引用隐藏维度字段的 <code>filters:</code></td>
-<td>可以通过编译，但可能会收紧可选联接，也可能强制物化辅助结果。请检查生成的 SQL。</td>
+<td><code>after:</code> SQL</td>
+<td>不要按名称引用隐藏字段；它们不是输出列</td>
 </tr>
 <tr>
-<td><code>after:</code> 中按名称引用隐藏维度字段的 SQL</td>
-<td><strong>失败</strong> — <code>query columns refer to nonexistence source column</code></td>
-</tr>
-<tr>
-<td>PK 链</td>
-<td><strong>保持完整</strong> — 仅设置 <code>visibility: hidden</code> 不会触发 PK 警告</td>
+<td>契约报告</td>
+<td>编译、检查所选列并验证实际输出形状</td>
 </tr>
 </tbody></table>
-<p><strong>指导：</strong> 如果 <code>after:</code> 按名称引用维度字段，请移除 <code>visibility: hidden</code>。如果 <code>after:</code> 仅使用指标列，请保留该设置。如果输出受契约约束，请编译查询，确认最终结果中没有隐藏的辅助列。只有输出契约明确允许时，才能包含额外的列。</p>
-<p><strong>有效的 YAML 写法：</strong> 使用 <code>- dim: {visibility: hidden}</code>，或使用键位于 dim 条目<strong>下一级</strong>的嵌套映射。将 <code>visibility:</code> 与 dim 键并列在同一缩进层级会因缩进不足而触发架构检查错误。请使用内联或嵌套写法。仅使用 <code>dmlc -c</code> 时，务必检查编译生成的 SELECT（架构检查在编辑器中或通过 <code>dmlc --lint</code> 运行）。</p>
+<p>使用 <code>- dim: {visibility: hidden}</code> 或等效的嵌套对象形式。将 <code>visibility:</code> 保留在维度条目下方；不正确的缩进是架构错误。当字段必须在报表中可见时，请删除标记。</p>
 <p><a id="47-query-dimension-format"></a></p>
 <h2 id="query-dimension-format">查询维度格式 <a class="section-link" aria-label="本节链接" href="#query-dimension-format">#</a></h2>
 <pre><code class="language-yaml">columns:
@@ -259,7 +264,7 @@ columns:
 </tbody></table>
 <p>将源数据的 <code>WHERE</code> 条件移到指标输入的筛选条件中，会改变结果中是否存在相应的行，除非仅由被排除行构成的组不可能出现，或按契约，这类组与结果中实际存在且指标值为 NULL 的组等价。请明确证明这一例外成立。如果例外不成立或无法确定，请保留会移除行的写法。</p>
 <p><strong>结构化范围的语义：</strong> 查询的 <code>filters:</code> 中，<code>range: [start, end]</code> 按 <code>dt_&lt;grain&gt;</code> 声明的时间粒度包含两个端点。对于 2025 年的日度数据，使用 <code>['2025-01-01', '2025-12-31']</code>；对于月度数据，使用 <code>['2025-01-01', '2025-12-01']</code>。SQL 方言可以使用 <code>&lt; dateadd(day, 1, end)</code> 之类的不包含上界的物理条件来实现该范围，但 DML 输入的结束值仍是范围内最后一个包含的值。</p>
-<p><strong>列表与范围的常见误用：</strong> 直接使用列表值 <code>dim: ['a', 'b']</code> 会编译为 <code>WHERE dim IN ('a', 'b')</code>（精确匹配两个值之一），<strong>不会</strong>编译为包含端点的范围。对于日期维度，这可能导致数据在没有提示的情况下被遗漏。<code>dt_date: ['2024-01-01', '2025-12-31']</code> 只返回指定两天的行，不会返回整个 2 年时间跨度内的行。需要指定包含端点的区间时，请始终使用 <code>range: [start, end]</code>：</p>
+<p><strong>列表与范围 — 常见的陷阱：</strong>普通列表值<code>dim: ['a', 'b']</code>编译为<code>WHERE dim IN ('a', 'b')</code>（这两个值的精确匹配），<strong>不是</strong>包含范围。对于日期维度，这是一个容易错过的数据丢失陷阱：<code>dt_date: ['2024-01-01', '2025-12-31']</code> 仅返回这两天的行，而不是完整的 2 年跨度。当您表示包含区间时，请始终使用 <code>range: [start, end]</code>：</p>
 <pre><code class="language-yaml"># Wrong — only 2 days of data
 filters:
     dt_date: ['2024-01-01', '2025-12-31']
@@ -315,7 +320,7 @@ columns:
     总部组织编号: pk({总部编号}).{客户名录}.组织编号
     总部联系人姓名: pk({总部组织编号}).{组织名录}.员工姓名
 </code></pre>
-<p>在已检查的构建版本中，支持同一文件内的前向引用，包括列依赖和 <code>pk()</code> 的目标。为便于阅读，请将被依赖项写在前面。包含文件有独立的可见性边界，请参阅<a href="reference--model-composition.zh.html">模型组合</a>。</p>
+<p>支持相同文件前向引用，包括列依赖项和 <code>pk()</code> 目标。保持依赖优先顺序以提高可读性。包括有单独的可见性边界；参见<a href="reference--model-composition.zh.html">模型组成</a>。</p>
 <p><a id="410-after-clause"></a></p>
 <h2 id="after-clause"><code>after:</code> 子句 <a class="section-link" aria-label="本节链接" href="#after-clause">#</a></h2>
 <p><code>after:</code> 是可选的。省略时，编译器会解析出代表查询维度字段的<strong>可见输出列</strong>，并按解析后的维度字段顺序依次使用这些列作为排序键，对结果行进行升序排序。因此，隐藏维度字段可能通过可见查询列的别名参与排序，而不使用定义中写明的字段名。如果没有有效的输出维度，则不保证行顺序。省略 NULL 的排序修饰符时，使用目标 SQL 方言的默认规则。</p>
@@ -349,6 +354,6 @@ columns:
 <li><strong>为复合指标指定 <code>dataset:</code></strong>：错误。如果公式引用了其他指标，请省略 <code>dataset:</code>。</li>
 <li><strong>不同数据集中的维度字段名称不一致</strong>：统一为同一个名称（例如 <code>tag_id</code>），并在 <code>columns:</code> 中配置映射。</li>
 </ul>
-<h2 id="yaml-查询速查">YAML 查询速查 <a class="section-link" aria-label="本节链接" href="#yaml-查询速查">#</a></h2>
-<p>用 <code>type: query</code> 定义查询。用 <code>dimension:</code> 指定结果分组，用 <code>columns:</code> 指定输出。筛选条件的位置决定它作用于源行、单个指标还是聚合后的结果。跨数据集组合时，先确认关联键、值为 NULL 的键以及仅在一侧出现的分组。用 <code>after:</code> 处理最终排序等查询操作。</p>
+<h2 id="yaml-query-quick-reference">YAML查询快速参考 <a class="section-link" aria-label="本节链接" href="#yaml-query-quick-reference">#</a></h2>
+<p>使用 <code>type: query</code> 定义查询，<code>dimension:</code> 用于结果分组，<code>columns:</code> 用于输出。筛选器放置确定谓词是应用于源行、一个指标还是聚合结果。对于跨数据集组合，检查关系键、NULL 键和仅出现在一侧的组。使用 <code>after:</code> 进行最终查询操作，例如排序。</p>
 </main></body></html>

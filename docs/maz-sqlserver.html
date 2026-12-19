@@ -1,45 +1,34 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>在 SQL Server 上使用 Maz · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="面向熟悉 SQL 的报表开发、应用开发和数据运维人员。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="在 SQL Server 上使用 Maz · DML"><meta property="og:description" content="面向熟悉 SQL 的报表开发、应用开发和数据运维人员。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="maz-sqlserver.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="maz-sqlserver.ja.html">日本語</a> <a lang="en" hreflang="en" href="maz-sqlserver-en.html">English</a></header><main><h1 id="在-sql-server-上使用-maz">在 SQL Server 上使用 Maz</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#用教程中的销售数据做季度报表">用教程中的销售数据做季度报表</a></li><li><a href="#准备第一季度">准备第一季度</a></li><li><a href="#新月份和历史更正怎样处理">新月份和历史更正怎样处理</a></li><li><a href="#中断后继续工作">中断后继续工作</a></li><li><a href="#处理常见问题">处理常见问题</a></li><li><a href="#查看全局-runner-进展">查看全局 runner 进展</a></li></ul></details>
-<p>面向熟悉 SQL 的报表开发、应用开发和数据运维人员。</p>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>在 SQL Server 上使用 Maz · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="面向熟悉 SQL 的报表开发者、应用开发者和数据运维人员。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="在 SQL Server 上使用 Maz · DML"><meta property="og:description" content="面向熟悉 SQL 的报表开发者、应用开发者和数据运维人员。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="maz-sqlserver.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="maz-sqlserver.ja.html">日本語</a> <a lang="en" hreflang="en" href="maz-sqlserver-en.html">English</a></header><main><h1 id="在-sql-server-上使用-maz">在 SQL Server 上使用 Maz</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#用教程销售数据做季度报表">用教程销售数据做季度报表</a></li><li><a href="#准备第一季度">准备第一季度</a></li><li><a href="#测试新月份和历史更正">测试新月份和历史更正</a></li><li><a href="#验证最终结果">验证最终结果</a></li></ul></details>
+<p>面向熟悉 SQL 的报表开发者、应用开发者和数据运维人员。</p>
 <blockquote>
-<p>本练习使用月销售额与季度销售额两个 Maz。先用 <code>dmlc --init --connection=&lt;id&gt;</code> 安装运行时（日历、catalog、共享过程），再用生成的 <code>setup_sql</code> 注册各 Maz 的 writer 与依赖。执行 <code>prepare_sql</code> 后，根据返回的 <code>data_ready=1</code> 执行业务查询。等待期间可用 <code>prepare_status_sql</code> 查看本次请求，用 <code>DML_MAZ_PROGRESS</code> 查看全局进展。</p>
+<p>本练习使用互动教程的 8 行源数据构建月度和季度销售汇总。请使用空的 SQL Server 练习库和可写的练习连接。运行前审阅命令，并对照源行验证每一步结果。</p>
 </blockquote>
-<p>先阅读<a href="maz-prepare-refresh.html">prepare 与 refresh 的选择、参数和恢复规则</a>。</p>
-<h2 id="用教程中的销售数据做季度报表">用教程中的销售数据做季度报表 <a class="section-link" aria-label="本节链接" href="#用教程中的销售数据做季度报表">#</a></h2>
-<p>互动教程第 12 章的 <code>销售明细</code> 数据集读取 <code>TABLE_SALES</code>，用 <code>销售明细编号</code> 标识一笔销售，<code>dt_month</code> 记录月份，<code>销售额: SUM({销售金额})</code> 计算销售额。继续使用这份模型和 8 笔原始数据。1 月合计 70，2 月合计 100。</p>
-<p>这个扩展新增两个物化结果和一张季度报表。</p>
-<p><code>TABLE_SALES</code>（销售明细） → <code>SALES_MONTHLY</code>（月销售额） → <code>SALES_QUARTERLY</code>（季度销售额） → <code>季度销售额</code>（报表）</p>
-<p>查询准备先检查上游需要的月份，再构建下游季度。每个需要重建的分片单独提交。</p>
+<p>先阅读<a href="maz-prepare-refresh.html">选择 prepare 和 refresh</a>。</p>
+<h2 id="用教程销售数据做季度报表">用教程销售数据做季度报表 <a class="section-link" aria-label="本节链接" href="#用教程销售数据做季度报表">#</a></h2>
+<p>在互动教程第 12 章，<code>销售明细</code> 读取 <code>TABLE_SALES</code>，用 <code>销售明细编号</code> 标识一笔销售，用 <code>dt_month</code> 记录月份，并用 <code>SUM({销售金额})</code> 计算销售额。一月合计 70，二月合计 100。</p>
+<p>本扩展增加两个物化结果和一个季度报表：</p>
+<p><code>TABLE_SALES</code>（销售明细）→ <code>SALES_MONTHLY</code>（月度销售）→ <code>SALES_QUARTERLY</code>（季度销售）→ <code>季度销售额</code>（报表）</p>
+<p>参考<a href="journey.zh.html#capstone">互动教程第 12 章</a>，并可下载原始 <a href="model.dml">model.dml</a> 和 <a href="lesson-files--setup-mssql.sql">SQL Server 初始化脚本</a>。</p>
 <h2 id="准备第一季度">准备第一季度 <a class="section-link" aria-label="本节链接" href="#准备第一季度">#</a></h2>
 <ol>
-<li>在空的 SQL Server 练习库中用 <code>sqlcmd</code> 或 SQL Server Management Studio 运行互动教程的安装脚本——<code>dmlc -q</code> 是纯查询面，不执行即席写脚本。若已运行过该练习，继续使用同一个练习库。</li>
-<li>运行下方的日历扩展。教程的练习日历只有日期和月份，范围截至 2025 年 2 月。这一步增加季度并补齐到 6 月底。</li>
-<li>将教程的 <code>model.dml</code> 另存为 <code>quarterly_sales.dml</code>。保留已有的 <code>dialect: mssql</code>，在文件末尾加上下面的物化和报表定义。</li>
-</ol>
-<p>回看<a href="journey.zh.html#capstone">互动教程第 12 章</a>，下载原始 <a href="model.dml">model.dml</a> 和 <a href="lesson-files--setup-mssql.sql">SQL Server 安装脚本</a>。</p>
-<details>
-<summary>展开 SQL Server 日历扩展</summary>
-
-<pre><code class="language-sql">ALTER TABLE dbo.DML_CALENDAR ADD dt_quarter date NULL;
-GO
-UPDATE dbo.DML_CALENDAR
-SET dt_quarter = DATEFROMPARTS(YEAR(dt_date), 3 * (DATEPART(quarter, dt_date) - 1) + 1, 1);
-ALTER TABLE dbo.DML_CALENDAR ALTER COLUMN dt_quarter date NOT NULL;
-
-;WITH dates AS (
-    SELECT CAST('20250301' AS date) AS dt_date
-    UNION ALL
-    SELECT DATEADD(day, 1, dt_date) FROM dates WHERE dt_date &lt; '20250630'
-)
-INSERT dbo.DML_CALENDAR (dt_date, dt_month, dt_quarter)
-SELECT dt_date, DATEFROMPARTS(YEAR(dt_date), MONTH(dt_date), 1),
-       DATEFROMPARTS(YEAR(dt_date), 3 * (DATEPART(quarter, dt_date) - 1) + 1, 1)
-FROM dates
-OPTION (MAXRECURSION 0);
+<li><p>为空的练习库配置可写的 dmlc 连接。示例使用连接 ID <code>default</code>，请替换为你的 ID。</p>
+</li>
+<li><p>先预置一次与模型无关的运行时：</p>
+<pre><code class="language-powershell">dmlc --init --connection=default
 </code></pre>
-</details>
-
+</li>
+<li><p>用 <code>sqlcmd</code> 或 SQL Server Management Studio 在该数据库中运行互动教程的 <code>setup-mssql.sql</code>。脚本只创建 <code>TABLE_SALES</code>、<code>TABLE_REGION</code> 源表并写入源行。如果已经在该数据库完成过这个练习，可以继续使用同一批行。</p>
+</li>
+<li><p>将教程的 <code>model.dml</code> 另存为 <code>quarterly_sales.dml</code>。保留原有 <code>dialect: mssql</code>，并追加下面的物化和报表定义。</p>
+</li>
+<li><p>验证声明的源键，然后注册该模型的物化定义：</p>
+<pre><code class="language-powershell">dmlc --validate quarterly_sales.dml --query-name=quarterly_sales --connection=default --json
+dmlc --setup quarterly_sales.dml --connection=default
+</code></pre>
+</li>
+</ol>
 <details>
-<summary>展开物化与报表定义</summary>
+<summary>查看物化和报表定义</summary>
 
 <pre><code class="language-yaml">SALES_MONTHLY:
   type: materialize
@@ -66,114 +55,61 @@ SALES_QUARTERLY:
 </code></pre>
 </details>
 
-<pre><code class="language-powershell">$compiled = dmlc --compile --strict --json --artifacts=gen quarterly_sales.dml | ConvertFrom-Json
-$compiled.data.setupSql    # setup_sql
-$compiled.data.prepareSql  # prepare_sql
-$compiled.data.sql         # sql
+<p>本练习使用大写且稳定的物化名称。若要审计生成的 SQL，可把编译产物写入审查目录：</p>
+<pre><code class="language-powershell">dmlc --compile --strict --json --artifacts=gen quarterly_sales.dml
 </code></pre>
-<p>编译扩展后的模型，用生成的 <code>setup_sql</code> 注册本模型的物化与依赖（运行时需已由 <code>dmlc --init</code> 安装）。随后在自动提交连接上执行 <code>季度销售额</code> 的 <code>prepare_sql</code>；它完成准备和实际就绪检查后返回 <code>data_ready=1</code>，再执行同一请求的业务 <code>sql</code>。等待期间可从另一连接用 <code>prepare_status_sql</code> 观察状态。错误或等待超时后暂不查询，排除原因后重试普通准备。SQL Server 会话需要 <code>IMPLICIT_TRANSACTIONS OFF</code> 且 <code>@@TRANCOUNT = 0</code>。业务查询仍为 SELECT 或 CTE。</p>
-<p>第一季度返回 <strong>170</strong>。1、2、3 月都已有月分片状态，3 月的分片当时为空。示例使用大写物化名，以避开当前 SQL Server 登记对混合大小写嵌套名称的问题。</p>
-<h2 id="新月份和历史更正怎样处理">新月份和历史更正怎样处理 <a class="section-link" aria-label="本节链接" href="#新月份和历史更正怎样处理">#</a></h2>
-<p>按下方顺序在练习库运行三次数据变动。源事务提交后再执行 refresh。两次插入分别使用教程已有的地区和客户。</p>
+<p>这些产物是审查证据。使用 dmlc 执行路径时，<code>--setup</code> 负责注册；查询运行器会准备报表请求所需的分区。</p>
+<p>运行第一季度报表：</p>
+<pre><code class="language-powershell">dmlc quarterly_sales.dml --query-name=quarterly_sales --connection=default --output=q1.json --overwrite
+</code></pre>
+<p>第一次执行会先准备该请求所需的缺失月度和季度分区，然后返回 Q1 = <strong>170</strong>。三月当时没有源行，因此贡献为空。</p>
+<h2 id="测试新月份和历史更正">测试新月份和历史更正 <a class="section-link" aria-label="本节链接" href="#测试新月份和历史更正">#</a></h2>
+<p>按顺序应用三个受控源变更。已经准备好的分区不会因为源数据提交后自动改变：刷新前重新运行报表，故意看到旧值是预期行为。每次写入影响已准备好的范围后，刷新受影响的 <code>SALES_MONTHLY</code> 范围，并在进入下一步前对照预期检查报表。</p>
 <table>
 <thead>
 <tr>
-<th>源表变化</th>
-<th>要执行的操作</th>
-<th>报表结果</th>
+<th>源变更</th>
+<th>必要操作</th>
+<th>预期报表结果</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>向 <code>TABLE_SALES</code> 插入 3 月销售额 30。一季度已发布</td>
-<td>refresh <code>SALES_MONTHLY</code> 的 3 月，默认刷新该月及已物化的一季度</td>
-<td>一季度 <strong>170 → 200</strong></td>
+<td>向 <code>TABLE_SALES</code> 插入三月销售 30</td>
+<td>刷新 <code>SALES_MONTHLY</code> 的 2025 年 3 月范围</td>
+<td>Q1 <strong>170 → 200</strong></td>
 </tr>
 <tr>
-<td>向 <code>TABLE_SALES</code> 插入 4 月销售额 40。二季度及所需月分片尚未构建</td>
-<td>保留一季度的编译结果。在 <code>quarterly_sales.dml</code> 中，把 <code>dt_quarter</code> 的起止日期都改为 <code>2025-04-01</code>，重新运行上面的编译命令。执行新结果中的 <code>prepareSql</code>，收到 <code>data_ready=1</code> 后，再执行同一结果中的 <code>sql</code>。核对二月修正后的金额时，用之前保留的一季度编译结果，或把起止日期都改回 <code>2025-01-01</code> 后重新编译。</td>
-<td>二季度首次返回 <strong>40</strong></td>
+<td>插入四月销售 40，然后把 <code>quarterly_sales.dml</code> 中 <code>dt_quarter</code> 的两个筛选边界都改为 <code>2025-04-01</code></td>
+<td>运行新的 Q2 报表请求</td>
+<td>Q2 首次返回 <strong>40</strong></td>
 </tr>
 <tr>
-<td>更正 2 月 <code>销售明细编号 = 2</code> 的销售额，20 改为 25</td>
-<td>refresh <code>SALES_MONTHLY</code> 的 2 月，默认刷新该月及受影响一季度</td>
-<td>一季度 <strong>200 → 205</strong>，二季度保持 <strong>40</strong></td>
+<td>将二月 <code>销售明细编号 = 2</code> 的销售额从 20 更正为 25</td>
+<td>刷新 <code>SALES_MONTHLY</code> 的 2025 年 2 月范围</td>
+<td>Q1 <strong>200 → 205</strong>，Q2 保持 <strong>40</strong></td>
 </tr>
 </tbody></table>
-<p>回放使用 2025 年的历史分片。3 月补录和 2 月更正后，仅执行普通准备仍会复用旧结果。首次查询二季度时，正常准备能从源表读取 4 月的新数据，因为二季度和上游分片都是首次构建。如果上游已有缓存，包括曾构建为空的月份，提交后通知受影响月份可避免漏刷新。</p>
-<details>
-<summary>展开三次写入及通知的 SQL</summary>
-
-<pre><code class="language-sql">-- 1. 3 月补录。源写入提交后登记刷新需求，并尝试调用 runner。
-INSERT dbo.TABLE_SALES (id, region, customer, dt_month, status, amount)
+<p>写入语句如下：</p>
+<pre><code class="language-sql">INSERT dbo.TABLE_SALES (id, region, customer, dt_month, status, amount)
 VALUES (9, N'North', N'A', '20250301', N'completed', 30);
 
-EXEC dbo.DML_REFRESH_MAZ
-    @_materialize = N'SALES_MONTHLY',
-    @_range_start = '20250301',
-    @_range_end   = '20250331';
-
--- 2. 4 月首次入库。写入提交后首次准备二季度。
 INSERT dbo.TABLE_SALES (id, region, customer, dt_month, status, amount)
 VALUES (10, N'South', N'C', '20250401', N'completed', 40);
 
--- 3. 回到一季度。2 月更正提交后刷新月及季度。
 UPDATE dbo.TABLE_SALES SET amount = 25 WHERE id = 2;
-
-EXEC dbo.DML_REFRESH_MAZ
+</code></pre>
+<p>用 <code>sqlcmd</code> 或 SQL Server Management Studio 刷新受影响的月度入口。依赖注册会同时标记依赖它的季度结果进行重建。范围应包含已经提交的源变更：</p>
+<pre><code class="language-sql">EXEC dbo.DML_MAZ_REFRESH
     @_materialize = N'SALES_MONTHLY',
-    @_range_start = '20250201',
-    @_range_end   = '20250228';
+    @_range_start = '2025-03-01',
+    @_range_end = '2025-03-31',
+    @_invalidate_only = 0;
 </code></pre>
-<p>运行每个步骤后，先用表中列出的报表范围验证结果，再运行下一步。如果加载脚本显式打开事务，先提交该事务，再在自动提交连接上调用 refresh。</p>
-</details>
-
-<p>默认 refresh 先统一失效并登记选中月及受影响季度，再调用 runner；忙时可返回已受理。读取报表前执行 Query 的 prepare_sql，它会等待并检查本次就绪。若希望等查询使用时再重建，显式增加 @_invalidate_only=1；它提交标记后返回，不启动 runner，不取消既有待办。</p>
-<p>需要核验整张报表时，对 <code>SALES_QUARTERLY</code> 使用 <code>DML_PREPARE_MAZ</code>、第一季度范围和 <code>@_force_update = 1</code>，强制重建本次必要月份和季度。只知道某个月源数据变化时，从 <code>SALES_MONTHLY</code> 调用 refresh；只刷新季度不会发现未通知的旧月缓存。</p>
-<p><code>@_match</code> 默认 exact；<code>like</code> 配合 <code>SALES~_%</code> 匹配字面前缀 SALES_，配合 <code>%</code> 匹配全部已登记 Maz。日期包含起止日；refresh 同时省略日期处理已有范围，不预建整个日历。跨月移动须覆盖旧月和新月。</p>
-<h2 id="中断后继续工作">中断后继续工作 <a class="section-link" aria-label="本节链接" href="#中断后继续工作">#</a></h2>
-<p>每片独立提交。后片失败时，已完成片保留，当前片回滚。普通 prepare 可补齐已知目标和范围；重新执行带 force_update=1 的 prepare 是新强刷。</p>
-<p>默认 refresh 中断后，已登记的剩余分片保存在 STATE。排除错误后，可调用无参 <code>DML_REFRESH_MAZ</code>，或通过后续 prepare、refresh 唤起 runner。再次发送默认 refresh 或 force_update=1 会重新声明需求，允许重做已完成片。无参 refresh 只继续待办，不重新失效已完成片。取消或超时后须先关闭该物理连接，再继续待办；仅 ROLLBACK 不会释放会话级 runner 锁。提交响应丢失时，先重新检查状态。</p>
-<h2 id="处理常见问题">处理常见问题 <a class="section-link" aria-label="本节链接" href="#处理常见问题">#</a></h2>
-<table>
-<thead>
-<tr>
-<th>现象</th>
-<th>检查和处理</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>源数据已更正，报表仍显示旧值</td>
-<td>核对源事务是否提交、失效是否覆盖全部入口和日期，以及报表随后是否执行了 <code>prepare_sql</code>。只通知下游时，检查它依赖的上游是否也需要失效。</td>
-</tr>
-<tr>
-<td>找不到过程、目标或 <code>@_match</code> 参数</td>
-<td>确认连接的是目标库，并由部署端执行模型生成的 <code>setup_sql</code>。精确名称用已登记的 Maz 名称。LIKE 无匹配时调用成功但无更新，先确认匹配集合。</td>
-</tr>
-<tr>
-<td>提示需要自动提交</td>
-<td>使用 <code>autoCommit=true</code> 的连接，确认没有显式或隐式事务。在源写入事务提交后再发出失效调用。</td>
-</tr>
-<tr>
-<td>失效报日期缺失、反向或日历未覆盖</td>
-<td>同时传入两个有序日期，确认 <code>dbo.DML_CALENDAR</code> 覆盖区间内每一天。明确需要全部已物化范围时，可以同时省略两个日期。</td>
-</tr>
-<tr>
-<td>提示缺少 writer 权限</td>
-<td>请数据库管理员核查调用账号对失效过程和每个受影响 Maz 写入过程的执行权限。失效前校验本次所有受影响目标，未授权则拒绝。</td>
-</tr>
-<tr>
-<td>锁超时或调用时断连</td>
-<td>客户端取消或超时后，关闭发生取消的物理连接。有连接池时丢弃该连接，以释放会话级 runner 锁。排除错误后，用无参 <code>DML_REFRESH_MAZ</code> 继续已登记的待办。如果查询准备失败，重新执行整段 <code>prepare_sql</code>，返回 <code>data_ready=1</code> 后再查询。</td>
-</tr>
-</tbody></table>
-<p>有状态表读取权限时，可以用下面的查询检查分片。</p>
-<pre><code class="language-sql">SELECT materialize, dim_dt, state, COALESCE(last_end_time, created_end_time) AS build_finished_at
-FROM dbo.DML_MATERIALIZE_STATE
-WHERE materialize IN (N'SALES_QUARTERLY', N'SALES_MONTHLY')
-ORDER BY materialize, dim_dt;
-</code></pre>
-<p><code>state = 0</code> 表示普通失效，<code>state = 3</code> 表示无效且待主动刷新，<code>state = 1</code> 表示已有完整结果发布。构建时间记录的是 Maz 写入完成时间。判断是否包含某次更正时，还要核对失效通知和随后的准备。</p>
-<p>用下列源表查询核对练习最终结果。第一季度是 205，第二季度是 40。</p>
+<p><code>@_invalidate_only = 0</code> 会刷新并重建受影响分区。只有当部署明确把失效标记和重算分开时，才使用 <code>1</code>；后续的 dmlc 报表请求会重建所需的已失效分区。更正二月数据时，范围使用 <code>2025-02-01</code> 到 <code>2025-02-28</code>。</p>
+<p>四月请求不同：该季度此前尚未准备，因此第一个 Q2 报表请求会在请求过程中准备它。refresh 用于处理已经准备好的分区后来发生的源变更。</p>
+<p>重新检查第一季度时，在同一个 <code>quarterly_sales.dml</code> 文件中把报表筛选的两个边界改回 <code>2025-01-01</code>，然后再次运行报表。准备和执行是独立操作；不要因为一次调用成功就推断数据已刷新，应逐项比较结果。</p>
+<h2 id="验证最终结果">验证最终结果 <a class="section-link" aria-label="本节链接" href="#验证最终结果">#</a></h2>
+<p>下面的独立源查询应返回 Q1 = 205、Q2 = 40：</p>
 <pre><code class="language-sql">WITH source_rows AS (
     SELECT DATEFROMPARTS(YEAR(dt_month), 3 * (DATEPART(quarter, dt_month) - 1) + 1, 1) AS dt_quarter,
            amount
@@ -185,12 +121,5 @@ FROM source_rows
 GROUP BY dt_quarter
 ORDER BY dt_quarter;
 </code></pre>
-<p>参阅<a href="maz-prepare-refresh.html">prepare 与 refresh 使用约定</a>。</p>
-<h2 id="查看全局-runner-进展">查看全局 runner 进展 <a class="section-link" aria-label="本节链接" href="#查看全局-runner-进展">#</a></h2>
-<p>用生成的 <code>setup_sql</code> 安装共享进展视图，然后查询：</p>
-<pre><code class="language-sql">SELECT pending_partitions, runner_running, estimated_seconds
-FROM dbo.DML_MAZ_PROGRESS;
-</code></pre>
-<p>视图每次统计最近 60 秒，报告当前待办、不同分片的完成速度、新增速度和预计清空秒数。同一分片在窗口内完成多次只计一次。没有待办时预计秒数为 0；runner 已停止但仍有待办，或无法净消化时，预计秒数为 NULL。监控账号需有视图 SELECT 权限。</p>
-<p>这是全局进展，不是本次报表的就绪证明。读取报表前使用该 Query 的 <code>prepare_sql</code> 等待并确认就绪。完整列说明、runtime 对象归属和恢复步骤见<a href="maz-prepare-refresh.html#runner-progress">prepare 与 refresh 使用约定</a>。</p>
+<p>如果报表不同，不要手工修改生成表。重新检查源变更、受影响日期范围、refresh 操作、生成 SQL 和数据库权限。操作清单见<a href="maz-prepare-refresh.html">选择 prepare 和 refresh</a>。</p>
 </main></body></html>

@@ -13,7 +13,6 @@
 	}
 	clearRetiredAnalytics();
 	const data = window.SmallJourneyCourse;
-	const records = () => window.DMLLearningSamples?.[i18n.locale]?.evidence || window.SmallJourneyObservations;
 	const $ = id => document.getElementById(id);
 	const i18n = window.SmallJourneyI18n, t = i18n.t;
 	const chapterIds = [...data.quizzes.map(q => q.chapter),'capstone'];
@@ -208,7 +207,7 @@
 		return [...groups.values()];
 	}
 	function queryFor(measures,{month='2025-02-01',region='all',fields=['region']}={}) {
-		return 'SELECT '+[...fields,...measures.map(name => `AGG(${name})`)].join(', ')+'\nFROM MODEL\nWHERE dt_month = '+`'${month}'`+(region !== 'all' ? ` AND region = '${region}'` : '')+(fields.length ? '\nGROUP BY '+fields.join(', ') : '');
+		return i18n.names('SELECT '+[...fields,...measures.map(name => `AGG(${name})`)].join(', ')+'\nFROM MODEL\nWHERE dt_month = '+`'${month}'`+(region !== 'all' ? ` AND region = '${region}'` : '')+(fields.length ? '\nGROUP BY '+fields.join(', ') : ''));
 	}
 	function customerValues(rows) { return grouped(rows,['customer']).map(group => sum(group.rows)); }
 	function metrics(rows,{month,region,groupRegion}) {
@@ -332,23 +331,6 @@
 		const url = URL.createObjectURL(new Blob([$('final-query').textContent+'\n'],{type:'text/plain;charset=utf-8'}));
 		const link = document.createElement('a'); link.href = url; link.download = 'query.sql'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url),1000);
 	});
-	for (const element of document.querySelectorAll('.compiler-observation')) {
-		const getCase=() => records().cases.find(c=>c.name===element.dataset.probe);
-  const item=getCase();
-		if (!item) { element.textContent = t('evidenceMissing'); continue; }
-		const label = document.createElement('p');
-		const details = document.createElement('details'), summary = document.createElement('summary');
-		const pre=document.createElement('pre');
-  function translateEvidence() {
-   const snapshots=records(),item=getCase();
-   pre.textContent=item.query+'\n\n'+item.diagnostics.map(d=>d.severity+': '+d.message).join('\n')+'\n\n'+item.sql;
-			label.textContent = t('evidenceRecord',{version:snapshots.version.split('\n')[0].replace('dmlc version ',''),status:item.status,exit:item.exit,note:t(item.status === 'findings' ? 'strictRemaining' : 'strictSucceeded')});
-			summary.textContent = t(item.status === 'findings' ? 'evidenceFindings' : 'evidencePass',{exit:item.exit});
-		}
-		translateEvidence(); document.addEventListener('course-language-change',translateEvidence);
-
-		details.append(summary,label,pre); element.append(details);
-	}
 	function contentChanged(chapter) { document.dispatchEvent(new CustomEvent('course-content-change',{detail:{chapter}})); }
 	const bind = (ids,fn) => ids.forEach(id => $(id).addEventListener('change',() => { fn(); contentChanged($(id).closest('.chapter').id); }));
 	bind(['filter-region'],filters); bind(['share-region','share-mode'],shares); bind(['grain-operation'],grain); bind(['time-month'],time); bind(['duplicate-key'],lookups); bind(['missing-mode'],missing); bind(['final-month','final-group','final-region','final-measures'],finalReport);

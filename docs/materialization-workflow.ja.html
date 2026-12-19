@@ -1,31 +1,39 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>マテリアライズ：宣言から結果の確認まで · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="結果が正しいこと、クエリがマテリアライズされたデータを参照すること、更新後も結果が正しいことの3点を確認します。 宣言を追加したり、SQLが短くなったりしただけでは、最適化が完了したとは判断できません。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="マテリアライズ：宣言から結果の確認まで · DML"><meta property="og:description" content="結果が正しいこと、クエリがマテリアライズされたデータを参照すること、更新後も結果が正しいことの3点を確認します。 宣言を追加したり、SQLが短くなったりしただけでは、最適化が完了したとは判断できません。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="materialization-workflow.de.html">Deutsch</a> <a lang="en" hreflang="en" href="materialization-workflow-en.html">English</a> <a lang="zh" hreflang="zh" href="materialization-workflow.html">中文</a></header><main><h1 id="materialization-from-declaration-to-confirmed-results">マテリアライズ：宣言から結果の確認まで</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#1-save-the-un-optimized-result">1. 最適化前の結果を保存する</a></li><li><a href="#2-declare-and-install">2. 宣言してインストールする</a></li><li><a href="#3-confirm-hits-and-compare-results">3. マテリアライズの利用を確認し、結果を比較する</a></li><li><a href="#4-update-and-invalidate">4. 更新と無効化を行う</a></li><li><a href="#5-keep-the-evidence">5. 検証記録を残す</a></li></ul></details>
-<p><strong>結果が正しいこと、クエリがマテリアライズされたデータを参照すること、更新後も結果が正しいことの3点を確認します。</strong> 宣言を追加したり、SQLが短くなったりしただけでは、最適化が完了したとは判断できません。</p>
-<p>前提として、コンパイラと対象データベースへの接続が必要です。また、マテリアライズを使わずにクエリを検証しておく必要があります。ここで示すのは作業手順であり、すべてのデータベースで互換性を検証したことを示すものではありません。</p>
-<h2 id="1-save-the-un-optimized-result">1. 最適化前の結果を保存する <a class="section-link" aria-label="この節へのリンク" href="#1-save-the-un-optimized-result">#</a></h2>
-<p>データとフィルターを固定し、元の結果、生成されたSQL、キーの集合全体を保存します。売上金額、費用、取引件数など、加算できる指標を選びます。利益率は必ず再計算し、比率を足し合わせてはいけません。後続のクエリに必要なフィールドを残す方法については、<a href="how-to--design-materializations.ja.html">粒度の設計</a>を参照してください。</p>
-<h2 id="2-declare-and-install">2. 宣言してインストールする <a class="section-link" aria-label="この節へのリンク" href="#2-declare-and-install">#</a></h2>
-<p><a href="reference--materialization.ja.html">宣言のリファレンス</a>に従い、粒度（行や集計値を定義するレベル）、指標、許可するマテリアライズを選びます。現在のバージョンのヘルプを確認してから、隔離された練習用データベースで次を実行します。</p>
-<pre><code class="language-powershell">dmlc --advanced-help
-dmlc --init --connection=default             # runtime (calendar + Maz catalog/shared procedures), once per database
-dmlc --setup model.dml --connection=default   # this model's materialize definitions (target tables, writers, dependencies)
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>マテリアライズ：宣言から結果の確認まで · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="3 つのことを確認してください: 結果が正しいこと、クエリが意図したマテリアライズを読み取​​ること、更新後も結果が正しいままであること。 宣言を追加したり、より短い SQL を表示したりしても、最適化が完了したことは証明されません。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="マテリアライズ：宣言から結果の確認まで · DML"><meta property="og:description" content="3 つのことを確認してください: 結果が正しいこと、クエリが意図したマテリアライズを読み取​​ること、更新後も結果が正しいままであること。 宣言を追加したり、より短い SQL を表示したりしても、最適化が完了したことは証明されません。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="materialization-workflow.de.html">Deutsch</a> <a lang="en" hreflang="en" href="materialization-workflow-en.html">English</a> <a lang="zh" hreflang="zh" href="materialization-workflow.html">中文</a></header><main><h1 id="materialization-from-declaration-to-confirmed-results">マテリアライズ：宣言から結果の確認まで</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#choose-a-small-exercise">小さなエクササイズを選択してください</a></li><li><a href="#1-save-the-unoptimized-result">1。最適化されていない結果を保存する</a></li><li><a href="#2-declare-and-install">2. 宣言してインストールする</a></li><li><a href="#3-confirm-use-and-compare-results">3。使用状況の確認と結果の比較</a></li><li><a href="#4-test-a-controlled-update">4。制御された更新をテストする</a></li><li><a href="#5-keep-the-audit-record">5。監査記録を保管する</a></li></ul></details>
+<p><strong>3 つのことを確認してください: 結果が正しいこと、クエリが意図したマテリアライズを読み取​​ること、更新後も結果が正しいままであること。</strong> 宣言を追加したり、より短い SQL を表示したりしても、最適化が完了したことは証明されません。</p>
+<p>前提条件: dmlc、対象接続、および検証済みの非マテリアライズクエリがあること。マテリアライズのサポートと運用用の SQL の形は選択したダイアレクトによって異なるため、最初に分離されたデータベースで手順全体をリハーサルしてください。</p>
+<p><a id="choose-an-exercise-for-your-database"></a></p>
+<h2 id="choose-a-small-exercise">小さなエクササイズを選択してください <a class="section-link" aria-label="この節へのリンク" href="#choose-a-small-exercise">#</a></h2>
+<p>日付フィールドと 1 つの加算指標を公開する 1 つのデータセットから始めます。クエリでクローズされた日付範囲を指定し、テストの実体化を明示的に許可します。毎日の結果を月ごとにグループ化しても、日次ストレージが使用されます。</p>
+<pre><code class="language-yaml">DAILY_SALES:
+  type: materialize
+  parameters: {dt_date: range}
+  dimension: [dt_date]
+  measures: [売上高]
 </code></pre>
-<p><code>init</code>はモデルに依存しないランタイムをインストールし、<code>setup</code>はこのモデルの materialize 定義だけを登録します。どちらも書き込み操作なので、診断出力をすべて確認してください。セットアップはランタイムが存在することが前提で、存在しない場合は「run dmlc --init first」というヒントとともに即座に失敗します。特権アカウントでオフラインにプロビジョニングするには、<code>dmlc --init --artifacts=DIR --dialect=&lt;dialect&gt;</code>で冪等なスクリプトを出力してください。新しいデータベースでは、通常のクエリが必要に応じてマテリアライゼーションに先立ってランタイムをインストールします。実際の動作は現在のバージョンと接続によって異なります。</p>
-<h2 id="3-confirm-hits-and-compare-results">3. マテリアライズの利用を確認し、結果を比較する <a class="section-link" aria-label="この節へのリンク" href="#3-confirm-hits-and-compare-results">#</a></h2>
+<p>実際のデプロイメントでは、大文字の安定した実体化名を使用してください。パラメータ、日付範囲、およびカスケード 粒度がそれらに依存する前に、独自の接続でサポートされていることを確認してください。</p>
+<h2 id="1-save-the-unoptimized-result">1。最適化されていない結果を保存する <a class="section-link" aria-label="この節へのリンク" href="#1-save-the-unoptimized-result">#</a></h2>
+<p>データとフィルターを修正し、元の結果、生成された SQL、および完全なキー セットを保存します。売上高、コスト、取引数などの追加の指標を選択します。マージンは再計算する必要があり、比率として累積することはありません。 <a href="how-to--design-materializations.ja.html">粒度 デザイン</a> では、後でクエリに必要なフィールドを保持する方法について説明します。</p>
+<h2 id="2-declare-and-install">2. 宣言してインストールする <a class="section-link" aria-label="この節へのリンク" href="#2-declare-and-install">#</a></h2>
+<p><a href="reference--materialization.ja.html"> 宣言リファレンス </a> に従って、粒度、指標、および許可されるマテリアライズを選択します。現在の実行可能ファイルのヘルプを確認し、分離された練習用データベースで実行します。</p>
+<pre><code class="language-powershell">dmlc --advanced-help
+dmlc --init --connection=default
+dmlc --setup model.dml --connection=default
+</code></pre>
+<p><code>init</code> はモデル非依存のランタイムオブジェクトを準備し、<code>setup</code> はこのモデルの物化定義を登録します。どちらも書き込み操作です。完全な診断を確認し、必要に応じて <code>--artifacts</code> でスクリプトを監査用に出力します。標準パスでは dmlc コマンドを優先してください。特権アカウントが出力されたスクリプトを手動で実行する場合は、まず正確なデータベースクライアントとセッション設定をリハーサルしてください。</p>
+<h2 id="3-confirm-use-and-compare-results">3。使用状況の確認と結果の比較 <a class="section-link" aria-label="この節へのリンク" href="#3-confirm-use-and-compare-results">#</a></h2>
 <pre><code class="language-powershell">dmlc --validate query.sql --model=model.dml --connection=default --json
 dmlc query.sql --model=model.dml --connection=default --output=optimized.json --overwrite
 </code></pre>
-<p>生成されたSQLまたは実行プランを調べ、想定した集計オブジェクトからデータを読み取るか確認します。最適化前の結果とキーごと、列ごとに比較します。重複行、欠落したグループ、NULL、書式設定前の比率は個別に確認します。ディメンションやフィルターを変えて再度確認します。すべての問いに対して同じ集計が使われるとは限りません。</p>
-<h2 id="4-update-and-invalidate">4. 更新と無効化を行う <a class="section-link" aria-label="この節へのリンク" href="#4-update-and-invalidate">#</a></h2>
-<p>値が既知のレコードを練習用データベースに追加します。どの結果が変わるはずかを先に計算してから、クエリを実行します。キャッシュが更新され、出力が変わることを確認します。診断でセットアップの再実行が求められた場合は、同じモデルと接続でセットアップを実行し、再度検証します。問題を隠すために生成されたテーブルを手作業で編集しないでください。</p>
-<p>SQL Server では、クエリの準備とデータ変更に伴う更新が分離されており、同期制御された単一の実行プロセスがマテリアライズを構築します。生成された<code>prepare_sql</code>を実行します。準備、待機、利用可能かどうかの確認はここでまとめて行われ、通常は業務クエリの<code>sql</code>を実行する前に<code>data_ready=1</code>が返ります。エラーが発生した場合や待機時間が上限に達した場合は、クエリを中止し、原因を解消してから再試行します。</p>
-<p>DML_MAZ_PROGRESSで未処理の作業、実行プロセスの状態、未処理の作業がすべて完了するまでの推定時間を確認します。必要に応じて、ほかの統計列も参照します。全体の進捗を確認しても、クエリごとに実行の準備が整っているかを確認する必要があります。デプロイ時に、生成された<code>setup_sql</code>を実行します。パラメーター、無効化のみを行う方法、復旧手順については<a href="maz-prepare-refresh.ja.html">準備と更新の規約</a>を、一連の手順を試すには<a href="maz-sqlserver.ja.html">月次集計と四半期集計</a>を参照してください。</p>
-<p>ソースデータの変更、更新操作、実際に参照されたオブジェクト、新しい結果を記録します。この手順を省くと、「リアルタイムで更新される」とは言えません。更新の仕組みと必要な権限は、接続ごとに確認します。</p>
-<h2 id="5-keep-the-evidence">5. 検証記録を残す <a class="section-link" aria-label="この節へのリンク" href="#5-keep-the-evidence">#</a></h2>
+<p>生成された SQL または実行計画が予期したサマリー オブジェクトを読み取るかどうかを確認します。最適化されていない結果をキーごと、列ごとに比較します。重複行、欠落グループ、NULL、比率を個別にチェックします。ディメンションとフィルターを変更して再確認します。すべての質問で同じ概要が使用されていると想定しないでください。</p>
+<h2 id="4-test-a-controlled-update">4。制御された更新をテストする <a class="section-link" aria-label="この節へのリンク" href="#4-test-a-controlled-update">#</a></h2>
+<p>練習用データベースに既知のレコードを追加し、どの結果が変わるべきかを先に計算します。使用している方言とデプロイメントに用意された prepare または refresh 操作を使用し、生成された運用 SQL を実行前に確認します。その後、レポートを再実行し、新しい行を期待される変化と比較します。</p>
+<p>診断で新しいセットアップが要求された場合は、同じモデルと接続に対してセットアップを実行し、再テストします。不一致を隠すために生成されたテーブルを手動で編集しないでください。更新が正しく反映されたと主張する前に、ソースの変更、更新アクション、読み取られたオブジェクト、および新しい結果を記録します。</p>
+<h2 id="5-keep-the-audit-record">5。監査記録を保管する <a class="section-link" aria-label="この節へのリンク" href="#5-keep-the-audit-record">#</a></h2>
 <table>
 <thead>
 <tr>
 <th>確認項目</th>
-<th>検証記録</th>
+<th>何を保持するか</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -33,7 +41,7 @@ dmlc query.sql --model=model.dml --connection=default --output=optimized.json --
 <td>最適化前後の結果とその差分</td>
 </tr>
 <tr>
-<td>マテリアライズの利用</td>
+<td>使用するもの</td>
 <td>SQLまたは実行プランで実際に参照されたオブジェクト</td>
 </tr>
 <tr>
@@ -42,8 +50,8 @@ dmlc query.sql --model=model.dml --connection=default --output=optimized.json --
 </tr>
 <tr>
 <td>効果</td>
-<td>同じデータと定義を使った実行プラン。測定時間を示す場合は、キャッシュの状態と繰り返し回数も明記します。</td>
+<td>同じデータと定義に基づいて計画します。タイミングを引用する場合のキャッシュ状態と繰り返し回数</td>
 </tr>
 </tbody></table>
-<p>このページでは作業手順のみを補足し、マテリアライズについて新たな主張は行いません。宣言の例はデータベースの互換性を報告するものではありません。</p>
+<p>このページは操作手順です。宣言例はデータベース互換性レポートではありません。</p>
 </main></body></html>

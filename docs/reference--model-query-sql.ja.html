@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>モデルクエリのSQL · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="このページでは、SQLクエリの構文、モデルの検索、エイリアス、グループ化、出力のルールを説明します。YAMLでのクエリ宣言では、type: queryについて説明します。最初のクエリをコンパイルするでは、チュートリアルで一連の手順を説明します。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="モデルクエリのSQL · DML"><meta property="og:description" content="このページでは、SQLクエリの構文、モデルの検索、エイリアス、グループ化、出力のルールを説明します。YAMLでのクエリ宣言では、type: queryについて説明します。最初のクエリをコンパイルするでは、チュートリアルで一連の手順を説明します。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--model-query-sql.de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--model-query-sql.html">English</a> <a lang="zh" hreflang="zh" href="reference--model-query-sql.zh.html">中文</a></header><main><h1 id="model-query-sql">モデルクエリのSQL</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#two-query-surfaces">クエリを記述する2つの方法</a></li><li><a href="#query-types">クエリの種類</a></li><li><a href="#aggregation-queries">集計クエリ</a></li><li><a href="#detail-queries">明細クエリ</a></li><li><a href="#model-query-sql-specification">モデルクエリのSQL仕様</a></li><li><a href="#fundamental-constraints">基本的な制約</a></li><li><a href="#select-rules">SELECT のルール</a></li><li><a href="#alias-rules">エイリアスのルール</a></li><li><a href="#where-rules">WHERE のルール</a></li><li><a href="#group-by-rules">GROUP BY のルール</a></li><li><a href="#order-by--limit">ORDER BY / LIMIT</a></li><li><a href="#measure-reference-rules">指標の参照ルール</a></li><li><a href="#time-handling">時刻・日付の扱い</a></li><li><a href="#having">HAVING</a></li><li><a href="#quick-reference">クイックリファレンス</a></li><li><a href="#aggregation-lookup-table">集計の早見表</a></li><li><a href="#inline-measures--dml--">インライン指標（<code>/** dml ... **/</code>）</a></li><li><a href="#filters-vs-measure-semantics">クエリのフィルターと指標の意味</a></li><li><a href="#caller-parameters-and-query-kind">呼び出し元パラメータとクエリ種別</a></li><li><a href="#a-time-filter-also-scopes-sibling-measures">時間フィルターは同じクエリ内の他の指標にも適用される</a></li><li><a href="#model-query-sql-速查">Model Query SQL クイックリファレンス</a></li></ul></details>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>モデルクエリのSQL · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="このページでは、SQLクエリの構文、モデルの検索、エイリアス、グループ化、出力のルールを説明します。YAMLでのクエリ宣言では、type: queryについて説明します。最初のクエリをコンパイルするでは、チュートリアルで一連の手順を説明します。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="モデルクエリのSQL · DML"><meta property="og:description" content="このページでは、SQLクエリの構文、モデルの検索、エイリアス、グループ化、出力のルールを説明します。YAMLでのクエリ宣言では、type: queryについて説明します。最初のクエリをコンパイルするでは、チュートリアルで一連の手順を説明します。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--model-query-sql.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--model-query-sql.de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--model-query-sql.html">English</a> <a lang="zh" hreflang="zh" href="reference--model-query-sql.zh.html">中文</a></header><main><h1 id="model-query-sql">モデルクエリのSQL</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#two-query-surfaces">クエリを記述する2つの方法</a></li><li><a href="#query-types">クエリの種類</a></li><li><a href="#aggregation-queries">集計クエリ</a></li><li><a href="#detail-queries">明細クエリ</a></li><li><a href="#model-query-sql-specification">モデルクエリのSQL仕様</a></li><li><a href="#fundamental-constraints">基本的な制約</a></li><li><a href="#select-rules">SELECT のルール</a></li><li><a href="#alias-rules">エイリアスのルール</a></li><li><a href="#where-rules">WHERE のルール</a></li><li><a href="#group-by-rules">GROUP BY のルール</a></li><li><a href="#order-by--limit">ORDER BY / LIMIT</a></li><li><a href="#measure-reference-rules">指標の参照ルール</a></li><li><a href="#time-handling">時刻・日付の扱い</a></li><li><a href="#having">HAVING</a></li><li><a href="#quick-reference">クイックリファレンス</a></li><li><a href="#aggregation-lookup-table">集計の早見表</a></li><li><a href="#inline-measures--dml--">インライン指標（<code>/** dml ... **/</code>）</a></li><li><a href="#filters-vs-measure-semantics">クエリのフィルターと指標の意味</a></li><li><a href="#caller-parameters-and-query-kind">呼び出し元パラメータとクエリ種別</a></li><li><a href="#a-time-filter-also-scopes-sibling-measures">時間フィルターは同じクエリ内の他の指標にも適用される</a></li><li><a href="#model-query-sql-quick-reference">モデルクエリ SQL クイックリファレンス</a></li></ul></details>
 <p>このページでは、SQLクエリの構文、モデルの検索、エイリアス、グループ化、出力のルールを説明します。<a href="reference--query-yaml.ja.html">YAMLでのクエリ宣言</a>では、<code>type: query</code>について説明します。<a href="tutorials--first-query.ja.html">最初のクエリをコンパイルする</a>では、チュートリアルで一連の手順を説明します。</p>
 <p><a id="1-two-query-surfaces"></a></p>
 <h2 id="two-query-surfaces">クエリを記述する2つの方法 <a class="section-link" aria-label="この節へのリンク" href="#two-query-surfaces">#</a></h2>
@@ -95,7 +95,7 @@ WHERE dt_month = date(current_date, 'start of month')
 SELECT ClaimNumber, ClaimOpenDate
 FROM acme.Claim
 </code></pre>
-<p>明細クエリはデータセットの行を返します。検査対象の式のうち、グループ化を伴わない集計式とウィンドウ式も使用できます。<code>GROUP BY</code> を直接指定すると拒否されます。集計クエリは、再利用可能なモデルの指標を指定されたグループ化の粒度で返します。</p>
+<p>詳細クエリはデータセット行を公開します。この詳細サーフェスでは、単純な柱のウィンドウ式が受け入れられます。グループ化されていない生の列の集計と直接の <code>GROUP BY</code> は拒否されます。スカラー集計が必要な場合は指標を定義します。集計クエリは、要求されたグループ化で再利用可能なモデル 指標を公開します。</p>
 <hr>
 <p><a id="3-model-query-sql-specification"></a></p>
 <h2 id="model-query-sql-specification">モデルクエリのSQL仕様 <a class="section-link" aria-label="この節へのリンク" href="#model-query-sql-specification">#</a></h2>
@@ -126,12 +126,12 @@ FROM acme.Claim
 </tr>
 <tr>
 <td>列名に直接付ける <code>{...}</code></td>
-<td>波かっこは <code>.dml</code> 専用です。ここで使うと通知なしで取り除かれます。</td>
+<td>中括弧はモデル式構文であり、モデル クエリ SQL の裸の列構文ではありません。</td>
 <td><code>SELECT 商品, AGG(売上高)</code> のように、名前をそのまま指定します。</td>
 </tr>
 </tbody></table>
-<p>利用側のクエリに適用されるこれらの制約は、DML 全体で SQL の使用を禁止するものではありません。データセットの <code>sql:</code> では、サポートされている結合、UNION、サブクエリを使ってリレーションを用意できます。宣言済みのデータセットは <code>{DATASET}</code> として参照し、物理テーブルの所有関係に従ってください。そのリレーションには正しいキーを明示する必要があります。<a href="reference--model-structure.ja.html#52-dataset-definition-type-dataset">データセットリファレンス</a>では、検査対象となる派生リレーションの検証方法を説明します。データセットの SQL に組み込んだフィルターは、引き続きデータセットに含まれる行を決める条件になります。SQL をモデルに移しても、すべてのルールが利用側のコンテキストに自動で対応するわけではありません。<a href="reference--model-structure.ja.html#52-dataset-definition-type-dataset">データセット定義</a>を参照してください。</p>
-<p>Model Query の <code>SELECT</code> リスト内のインラインウィンドウ関数（<code>OVER()</code>）は、確認済みビルド（2026-11-29）では<strong>サポートされる配置ではありません</strong>。単純な列形式はグループ化診断で拒否され、<code>rank() over (partition by {dimension: dt_month} ...)</code> のようなブレース参照形式は診断なしでコンパイルに失敗することがあります。代わりに、明細ウィンドウは計算列として、集計後ウィンドウは指標式としてモデルに記述し、その指標をクエリから参照してください。一般的なパターンには、<a href="02-syntax--system_macros.dml"><code>system_macros.dml</code></a> の fn マクロ（<code>rank</code>、<code>rank_asc</code>、<code>pot</code>、<code>grand</code>）を優先してください。<a href="reference--modifiers.ja.html#22-function-modifiers">関数修飾子</a>を参照してください。サポートされる配置は <a href="explanation--window-placement.ja.html">ウィンドウ配置</a> で説明されています。</p>
+<p>これらの消費者クエリ制限は、DML 全体にわたる SQL を禁止するものではありません。データセット <code>sql:</code> は、サポートされている結合、ユニオン、およびサブクエリを準備できます。 <code>{DATASET}</code> として宣言されたデータセットを参照し、物理テーブルの所有権を尊重します。この関係には明示的な正しいキーが必要です。 <a href="reference--model-structure.ja.html#52-dataset-definition-type-dataset">データセットリファレンス</a>では、派生関係の検証について説明しています。 SQL に組み込まれたフィルターは、その母集団の一部のままです。 SQL をモデルに移動しても、すべてのルールがコンシューマ コンテキストに自動的に対応するわけではありません。 <a href="reference--model-structure.ja.html#52-dataset-definition-type-dataset">データセット定義</a>を参照してください。</p>
+<p>集計クエリ (<code>FROM MODEL</code>) では、サポートされるインライン ウィンドウ フォームは意図的に狭くなっています。<code>rank() OVER (ORDER BY AGG(売上高) DESC)</code> のように、指標の入力または順序付けには、<code>PARTITION BY</code> および <code>AGG(measure)</code> で修飾子なしのグループ化ディメンションを使用します。モデル クエリ SQL ウィンドウでは、生の列入力または指標式修飾子中かっこを使用しないでください。詳細データセット クエリ (<code>FROM MODEL.&lt;dataset&gt;</code>) では、プレーン列ウィンドウ式を使用できます。再利用可能なロジックやより複雑なロジックの場合は、代わりにモデル内にウィンドウ (計算列としての詳細ウィンドウ、または指標数式内の集計後のウィンドウ) を記述し、クエリからその指標を参照します。一般的なパターンの場合は、<a href="02-syntax--system_macros.dml"><code>system_macros.dml</code></a> (<code>rank</code>、<code>rank_asc</code>、<code>pot</code>、<code>grand</code>) の fn マクロを優先します。<a href="reference--modifiers.ja.html#22-function-modifiers">Function 修飾子</a> を参照してください。サポートされている配置については、<a href="explanation--window-placement.ja.html">ウィンドウの配置</a> で説明されています。</p>
 <p><a id="32-select-rules"></a></p>
 <h3 id="select-rules">SELECT のルール <a class="section-link" aria-label="この節へのリンク" href="#select-rules">#</a></h3>
 <ul>
@@ -175,7 +175,7 @@ SELECT DISTINCT 商品 FROM MODEL.取引明細
 </tr>
 </tbody></table>
 <p>選択リストの前の項目で定義したエイリアスは、指標ではなく<strong>SQL の結果列</strong>を表します。<code>AGG(売上高) AS current_value</code> の後に <code>AGG(current_value)</code> と記述する場合のように、後続の式でその名前を使うと、先に定義した結果列が参照されます。無関係な同名の DML 指標に解決されることはありません。</p>
-<p>修飾子付きの指標参照に、その指標自体の名前をエイリアスとして付けると（例 <code>AGG(売上高, 'pop') AS 売上高</code>）、コンパイラーがエイリアスを指標の再定義として扱うため、循環参照になります。<code>AS sales_mom</code> のように別の名前を使います。修飾子のない <code>AGG(売上高) AS 売上高</code> は冗長ですが、値をそのまま返す指定として受け付けられます。</p>
+<p>修飾子付きの指標参照に、その指標自体の名前をエイリアスとして付けると（例 <code>AGG(売上高, 'pop') AS 売上高</code>）、コンパイラがエイリアスを指標の再定義として扱うため、循環参照になります。<code>AS sales_mom</code> のように別の名前を使います。修飾子のない <code>AGG(売上高) AS 売上高</code> は冗長ですが、値をそのまま返す指定として受け付けられます。</p>
 <p><code>AGG</code> の第1引数には指標名を指定します。通常の値を取得するには <code>AGG(売上高)</code> を、この参照を修飾するには <code>AGG({売上高: yoy})</code> を使います。モデルクエリの SQL では、それ以外の箇所で列名をそのまま指定します。</p>
 <p><a id="34-where-rules"></a></p>
 <h3 id="where-rules">WHERE のルール <a class="section-link" aria-label="この節へのリンク" href="#where-rules">#</a></h3>
@@ -190,7 +190,7 @@ SELECT DISTINCT 商品 FROM MODEL.取引明細
 <h3 id="group-by-rules">GROUP BY のルール <a class="section-link" aria-label="この節へのリンク" href="#group-by-rules">#</a></h3>
 <ul>
 <li>SELECT の非集計フィールドは、すべて GROUP BY に含める必要があります。</li>
-<li>出力順序が重要な場合は、GROUP BY のフィールド順を SELECT に合わせます。確認済みのコンパイラーでは異なる順序も受け付けますが、表示される列の順序が変わることがあります。<code>artifacts.sql</code> と <code>effectiveOutputOrder</code> を確認してください。</li>
+<li>出力順序が重要な場合は、GROUP BY の順序を SELECT と一致させてください。実装固有の並べ替えに依存しない</li>
 <li>時間修飾子には、解決済みの時間コンテキストが必要です。グループ化に使う時間フィールド、または時間フィルターでそのコンテキストを指定できます。複数期間のレポートでは、時間で明示的にグループ化する方法を優先してください。単一期間に絞るフィルターで、出力に現れない時間コンテキストを指定することもできます。</li>
 </ul>
 <pre><code class="language-sql">-- Correct: time modifier + matching time field in GROUP BY
@@ -213,7 +213,7 @@ SELECT 商品, AGG(売上高), AGG({売上高: yoy}) FROM MODEL GROUP BY 商品
 <ul>
 <li>クエリでは <code>AGG(measure)</code> のように、指標を必ず <code>AGG()</code> で囲みます。</li>
 <li>修飾子を使う形式: <code>AGG({measure: modifier})</code> または <code>AGG(measure, 'modifier')</code></li>
-<li>Model Query SQL では、<code>AGG</code> 内で修飾子を使う形式を除き、列名を <code>{...}</code> で囲まないでください。列名を囲む波括弧は通知なしに取り除かれ、列名だけが残ります。列名はそのまま指定してください。</li>
+<li>モデル クエリ SQL の裸の列では <code>{...}</code> を決して使用しないでください (<code>AGG</code> 内の修飾子形式を除く)。裸の名前を直接使用する</li>
 <li>コンパイラが <code>use existing measure "X"</code> と表示したら、<code>AGG(X)</code> を使ってください。式を書き直さないでください。</li>
 </ul>
 <p><a id="38-time-handling"></a></p>
@@ -221,8 +221,7 @@ SELECT 商品, AGG(売上高), AGG({売上高: yoy}) FROM MODEL GROUP BY 商品
 <p><strong>フィールド名</strong>: <code>dt_date</code>、<code>dt_week</code>、<code>dt_month</code>、<code>dt_quarter</code>、<code>dt_year</code>。いずれも該当する期間の初日を表します。</p>
 <p><strong>システムによる派生</strong>: モデルで <code>dt_date</code> などの細かい粒度の標準時間フィールドを明示的に宣言すると、<code>dt_month</code> など、サポート対象の粗い粒度のフィールドが同じデータセットで自動的に使えるようになります。派生フィールドの名前をそのまま使ってください。クエリやフィルターの要件を満たすためだけに、またはエディターの診断を解消するためだけに、重複する物理列を追加しないでください。派生フィールド名から定義に移動すると、明示的に宣言された派生元の時間列が開きます。</p>
 <p><strong>フィルタリング</strong>: <code>WHERE dt_month = '2024-01-01'</code>（期間の初日を指定し、単一期間には <code>BETWEEN</code> ではなく <code>=</code> を使います）。</p>
-<p><a href="reference--expressions.ja.html#34-date-functions-sqlite-dialect">日付関数リファレンス</a>では、SQLite 形式の式を説明しています。コンパイラは、サポート対象の式を選択した方言に変換します。</p>
-<p><code>dt_year</code> と <code>dt_month</code> の両方を指定した検証対象のクエリは、生成された出力に <code>dt_year</code> がないため、コンパイル時に拒否されます。この組み合わせで 2 フィールドのレポートが正常に作成できるとは見なさないでください。年が表示ラベルとしてのみ必要な場合は、必要な月単位でクエリを実行し、その後で月のキーからラベルを生成してください。結果の各行がどの単位で定義されているかは別途確認してください。この結果から、複数の時間フィールドを含むすべてのクエリがサポート対象外だとは判断できません。</p>
+<p><a href="reference--expressions.ja.html#34-date-functions-sqlite-dialect">date 関数のリファレンス </a> では、SQLite スタイルの式形式について説明します。 DML は、サポートされている形式を選択された方言に変換します。</p>
 <p><a id="39-having"></a></p>
 <h3 id="having">HAVING <a class="section-link" aria-label="この節へのリンク" href="#having">#</a></h3>
 <pre><code class="language-sql">-- Customers with 未払額 balance
@@ -238,7 +237,7 @@ WHERE dt_month = date(current_date, 'start of month')
 GROUP BY 商品
 HAVING AGG(売上高) &lt; AGG(売上高, 'pp')
 </code></pre>
-<p><strong>指標をディメンションとして使う場合の注意:</strong> 分類ラベル、またはラベルと同じ粒度の別の指標、あるいはその両方に対する述語は、<strong>ラベル生成後</strong>のフィルターです。Model Query の記述には <code>HAVING</code> が現れることがありますが、意味上、フィルターはラベルが生成された後に適用されます。コンパイルされた SQL では、多くの場合、ラベル生成後の CTE に対する <code>WHERE</code> として適用されます。ドキュメントに <code>HAVING</code> と記載されていても、分類前にフィルタリングできると解釈しないでください。<a href="explanation--measure-as-dimension.ja.html#label-channel-filters">分類ラベルのフィルター</a>を参照してください。</p>
+<p><strong>ディメンションとしての指標に関する注意:</strong> 分類器ラベル（および/またはラベル粒度の同階層指標）に対する述語は、<strong>ラベル生成後</strong>のフィルターです。Model Query のテキストには <code>HAVING</code> が表示される場合がありますが、セマンティック上の契約は「ラベルが存在した後」です。構文上 <code>HAVING</code> が見えることを、分類前にフィルターしてよい根拠にしないでください。<a href="explanation--measure-as-dimension.ja.html#label-channel-filters">分類器ラベルのフィルター</a>を参照してください。</p>
 <p><a id="310-quick-reference"></a></p>
 <h3 id="quick-reference">クイックリファレンス <a class="section-link" aria-label="この節へのリンク" href="#quick-reference">#</a></h3>
 <table>
@@ -323,7 +322,7 @@ HAVING AGG(売上高) &lt; AGG(売上高, 'pp')
 <tr>
 <td>ディメンションのスカラー MIN/MAX</td>
 <td><code>SELECT MIN(dt_month) FROM MODEL</code></td>
-<td>明細データセットを使う: <code>SELECT MIN(dt_month) FROM MODEL.&lt;dataset&gt;</code></td>
+<td><code>初回購入月: MIN({dt_month})</code> を <code>model.dml</code> またはインラインで定義してから、<code>AGG(初回購入月)</code> を使う</td>
 </tr>
 <tr>
 <td>行数でグループを絞り込む</td>
@@ -331,7 +330,7 @@ HAVING AGG(売上高) &lt; AGG(売上高, 'pp')
 <td><code>行数: COUNT({ID})</code> を <code>model.dml</code> またはインラインで定義してから、<code>HAVING AGG(行数) &gt; 100</code> を使う</td>
 </tr>
 </tbody></table>
-<p>唯一の例外は、明細データセット（<code>FROM MODEL.&lt;dataset&gt;</code>）に対して、メタデータを調べる目的で行うスカラー集計です。この例外は、ビジネス指標のダッシュボードには適用されません。</p>
+<p>詳細データセット クエリは、行レベルの検査とサポートされているプレーン列ウィンドウ フォーム用です。モデルが評価契約を所有するように、指標を通じてスカラー ビジネス集約をルーティングします。</p>
 <p><a id="312-inline-measures--dml--"></a></p>
 <h3 id="inline-measures--dml--">インライン指標（<code>/** dml ... **/</code>） <a class="section-link" aria-label="この節へのリンク" href="#inline-measures--dml--">#</a></h3>
 <p><code>.dml</code> ファイルを編集せずに、Model Query SQL 内で一時的な指標を直接定義できます。コンパイラは、<code>FROM</code> で指定された <code>.dml</code> ファイル（<code>FROM MODEL</code> → <code>model.dml</code>、<code>FROM acme</code> → <code>acme.dml</code>）を読み込み、インライン定義を統合してからクエリをコンパイルします。</p>
@@ -409,9 +408,9 @@ SELECT 商品, AGG(一時売上高) FROM MODEL GROUP BY 商品
 </tbody></table>
 <p><code>metabase</code>、<code>superset</code>、<code>finesoft</code>、<code>dataease</code> 用に生成される条件付きセグメントにより、パラメータ未設定時にホストツールがフィルター全体を省略できます。</p>
 <p>入力構文の境界: <code>:name</code> のような名前付きバインド形式はクエリテキストで受け付けられず、裸の <code>{{var}}</code> マーカーはパラメータとして扱われずそのまま通過します。呼び出し元向けの 2 つの入力形式は <code>?</code>（呼び出し元アプリケーションのプリペアドステートメントでバインド）と <code>${name}</code>（<code>DML_PARAMETER_FORMAT</code> に従って書き換えられるテンプレートパラメータ）です。</p>
-<p>生成されるランタイムスクリプトにはエンジンバインドのパラメータマーカー（<code>dml_get_parameter(...)</code>）が含まれる場合があります。実行エンジンがそれらをバインドするため、呼び出し側パラメータではありません。アプリケーション入力には呼び出し側バインドのパラメータを使用し、信頼できない値を SQL に連結しないでください。</p>
+<p>アプリケーション入力には呼び出し元にバインドされたパラメーターを使用します。信頼できない値を SQL に連結しないでください。</p>
 <h2 id="a-time-filter-also-scopes-sibling-measures">時間フィルターは同じクエリ内の他の指標にも適用される <a class="section-link" aria-label="この節へのリンク" href="#a-time-filter-also-scopes-sibling-measures">#</a></h2>
-<p>クエリレベルの月フィルターは、YTD 指標の基準時点を指定できます。このフィルターは、同じクエリ内の通常の指標にも適用されます。<a href="examples--time-context.ja.html">単一の KPI を使う例</a>では、2 月の YTD マージンには 1 月と 2 月のデータが使われますが、通常の売上高には 2 月のデータだけが使われます。基準時点のないクエリは失敗します。カレンダー上の期間でグループ化したクエリでは、累計値はあるものの、その月の売上高がない月が結果に含まれることがあります。どの行を出力するかと、どのデータを指標の計算に使うかは別の問題です。今日の日付やファクトデータの最新日付を暗黙に基準時点として選択しないでください。</p>
-<h2 id="model-query-sql-速查">Model Query SQL クイックリファレンス <a class="section-link" aria-label="この節へのリンク" href="#model-query-sql-速查">#</a></h2>
-<p><code>FROM MODEL</code> は <code>model.dml</code> をバインドします。<code>AGG(売上高)</code> で指標を参照し、<code>GROUP BY 地域</code> で地域ごとに 1 行を出力するよう指定します。<code>WHERE</code> でクエリの対象範囲を限定し、<code>HAVING AGG(売上高) &gt; 0</code> で集計後のグループを絞り込みます。出力列名は <code>AS</code> で指定します。</p>
+<p>クエリ レベルの月フィルターは YTD 指標の時間アンカーを提供できますが、クエリ内の通常の指標もスコープに含めます。 <a href="examples--time-context.ja.html">single-KPI の例 </a> では、2 月の YTD マージンは 1 月と 2 月を使用しますが、通常の収益は 2 月のみです。アンカーされていないクエリは失敗し、グループ化されたカレンダー クエリでは、累積値はあるものの、当期の収益が含まれない月が生成される可能性があります。これらは、出力メンバーシップとメトリック スコープの別個の質問です。意図したアンカーを明示的にします。</p>
+<h2 id="model-query-sql-quick-reference">モデルクエリ SQL クイックリファレンス <a class="section-link" aria-label="この節へのリンク" href="#model-query-sql-quick-reference">#</a></h2>
+<p><code>FROM MODEL</code> は <code>model.dml</code> をバインドします。 <code>AGG(売上高)</code> を使用して指標を参照し、<code>GROUP BY 地域</code> を使用して領域ごとに 1 行を生成します。 <code>WHERE</code> を使用して入力行をスコープし、<code>HAVING AGG(売上高) &gt; 0</code> を使用して集約グループをフィルタリングします。出力列名には <code>AS</code> を使用します。</p>
 </main></body></html>

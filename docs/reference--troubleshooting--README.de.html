@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Übersicht zur Fehlerbehebung · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Suchen Sie unten nach einem Symptom oder nach der ID einer bekannten Fehlerquelle. Fehler in einer Abfrage beheben beschreibt das Vorgehen bei der Diagnose. Fehlercodes erläutert die strukturierten Diagnosemeld"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Übersicht zur Fehlerbehebung · DML"><meta property="og:description" content="Suchen Sie unten nach einem Symptom oder nach der ID einer bekannten Fehlerquelle. Fehler in einer Abfrage beheben beschreibt das Vorgehen bei der Diagnose. Fehlercodes erläutert die strukturierten Diagnosemeld"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--troubleshooting--README.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--troubleshooting--README.html">English</a> <a lang="zh" hreflang="zh" href="reference--troubleshooting--README.zh.html">中文</a></header><main><h1 id="troubleshooting-index">Übersicht zur Fehlerbehebung</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#error--fix-quick-reference">Fehler und Lösungen auf einen Blick</a></li><li><a href="#find-a-pitfall-by-id">Fehlerquelle anhand der ID finden</a></li></ul></details>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Übersicht zur Fehlerbehebung · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="Suchen Sie unten nach einem Symptom oder nach der ID einer bekannten Fehlerquelle. Fehler in einer Abfrage beheben beschreibt das Vorgehen bei der Diagnose. Fehlercodes erläutert die strukturierten Diagnosemeld"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Übersicht zur Fehlerbehebung · DML"><meta property="og:description" content="Suchen Sie unten nach einem Symptom oder nach der ID einer bekannten Fehlerquelle. Fehler in einer Abfrage beheben beschreibt das Vorgehen bei der Diagnose. Fehlercodes erläutert die strukturierten Diagnosemeld"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--troubleshooting--README.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--troubleshooting--README.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--troubleshooting--README.html">English</a> <a lang="zh" hreflang="zh" href="reference--troubleshooting--README.zh.html">中文</a></header><main><h1 id="troubleshooting-index">Übersicht zur Fehlerbehebung</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#error--fix-quick-reference">Fehler und Lösungen auf einen Blick</a></li><li><a href="#find-a-pitfall-by-id">Fehlerquelle anhand der ID finden</a></li></ul></details>
 <p>Suchen Sie unten nach einem Symptom oder nach der ID einer bekannten Fehlerquelle. <a href="how-to--troubleshoot-query.de.html">Fehler in einer Abfrage beheben</a> beschreibt das Vorgehen bei der Diagnose. <a href="reference--error-codes.de.html">Fehlercodes</a> erläutert die strukturierten Diagnosemeldungen.</p>
 <h2 id="error--fix-quick-reference">Fehler und Lösungen auf einen Blick <a class="section-link" aria-label="Link zum Abschnitt" href="#error--fix-quick-reference">#</a></h2>
 <table>
@@ -65,22 +65,7 @@
 <td><a href="reference--troubleshooting--grain-and-joins.de.html#p66">P66</a>–<a href="reference--troubleshooting--grain-and-joins.de.html#p68">P68</a></td>
 </tr>
 <tr>
-<td><code>{+d:x,-d:x}</code> / <code>{+d:x,-df:x}</code> für dasselbe Objekt wird ohne Meldung zu <code>{m}</code> bzw. <code>{-f:x}</code> allein</td>
-<td>Der Ausdruck ist unzulässig und muss einen Fehler auslösen. Den Ausdruck so umschreiben, dass er die beabsichtigte Operation direkt angibt.</td>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p79">P79</a></td>
-</tr>
-<tr>
-<td>Ein <code>-f</code>- / <code>-df</code>-Zweig entfernt einen Abfragefilter außerhalb der Gruppierungsgranularität. Dadurch gelangen Zeilen der Partnerseite von FOJ ins Ergebnis.</td>
-<td>Die bestehende Einschränkung der Grundgesamtheit des Berichts beibehalten (<code>EXISTS</code> / Semi-Join). <code>-f</code> ändert die Gruppierung nicht.</td>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p80">P80</a></td>
-</tr>
-<tr>
-<td>In einer Monatsabfrage wird <code>{m:{dimension:[dt_quarter]}}</code> als Skalar oder auf der falschen Granularität eingebunden</td>
-<td>Die gröber granulare CTE über einen Kalender anbinden und den Quartalswert an alle zugehörigen Zeilen weitergeben</td>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p81">P81</a></td>
-</tr>
-<tr>
-<td><code>WHERE</code> in einer fein granularen CTE mit anschließendem äußerem <code>SUM</code> wird als gröber granulares <code>filters: "Verkaufsanzahl &gt; 3"</code> umgeschrieben</td>
+<td>Feinkörniger Filter, der direkt auf einer groben Abfrage platziert wird</td>
 <td><code>SUMIF</code> / <code>SUM(iif)</code> mit passendem <code>{+d: …}</code> innerhalb der Kennzahl</td>
 <td><a href="reference--troubleshooting--grain-and-joins.de.html#p69">P69</a></td>
 </tr>
@@ -93,31 +78,6 @@
 <td><code>… reference is not allowed in PARTITION BY</code></td>
 <td>Wenn <code>{col}</code> direkt in der Fensterdefinition einer Kennzahl steht, die Detailberechnung nach <code>columns:</code> verschieben oder <code>{-d:}</code> / <code>{dimension:}</code> verwenden.</td>
 <td><a href="reference--troubleshooting--grain-and-joins.de.html#p71">P71</a></td>
-</tr>
-<tr>
-<td>Der Nenner des Verhältnisses wird beim Rollup ohne Diagnosemeldung falsch berechnet (<code>left²</code> statt <code>left × right</code>)</td>
-<td>Zwei Felder der Gruppierungsgranularität verweisen auf dieselbe Spalte. <code>-df</code>/<code>dimension:</code> hat die zweite Rolle an den ersten Schlüssel gebunden. Mit <code>pk()</code> auf ein <code>sql:</code>-Dataset mit deklarierter Dimension zugreifen.</td>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p72">P72</a></td>
-</tr>
-<tr>
-<td>Zusätzliche Zeilen oder fälschlich erzeugte Zeilen mit <code>left = right</code> aus einer zusammengesetzten Rollup-Kennzahl</td>
-<td>Datenbankübergreifendes <code>-df</code> verwendet Schlüsselvereinigungs- / <code>FULL OUTER</code>-Semantik; verwenden Sie exakte treibende Präsenz oder eine bewusst strengere nicht aufgefüllte fachliche Kennzahl der treibenden Quelle <code>'{primary_measure} is not null':</code></td>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p73">P73</a></td>
-</tr>
-<tr>
-<td>Ein <code>-df</code>-Rollup lässt ein Feld der Gruppierungsgranularität weg und gibt nur die Warnung „skip dimension column“ aus</td>
-<td>Zwei <code>table:</code>-Datasets auf derselben physischen Tabelle haben unterschiedliche Spaltenmengen. Identische Spaltenmengen verwenden oder Datasets vermeiden, die dieselbe Tabelle in unterschiedlichen Rollen verwenden.</td>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p74">P74</a></td>
-</tr>
-<tr>
-<td>Nach Umbenennung einer Dimension meldet <code>-df</code> den Fehler <code>column(s) [x] … not in dimension</code></td>
-<td><code>-df</code> erwartet die deklarierten Namen der Felder, die die Gruppierungsgranularität festlegen. Namen von Quellspalten sind hier unzulässig.</td>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p76">P76</a></td>
-</tr>
-<tr>
-<td><code>dataset must be specified … did you mean X</code> bei <code>MAX(pk(…))</code></td>
-<td>Für <code>dataset:</code> das <strong>verwendende</strong> Dataset angeben</td>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p77">P77</a></td>
 </tr>
 </tbody></table>
 <h2 id="find-a-pitfall-by-id">Fehlerquelle anhand der ID finden <a class="section-link" aria-label="Link zum Abschnitt" href="#find-a-pitfall-by-id">#</a></h2>
@@ -294,7 +254,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.de.html#p43">P43</a></td>
-<td><code>{dimension: [...]}</code> und <code>{-d: dim_dt}</code> im Vergleich (unterschiedliche SQL-Struktur)</td>
+<td><code>{dimension: [...]}</code> vs <code>{-d: dim_dt}</code> (unterschiedliche Auswertungsgranularität)</td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.de.html#p44">P44</a></td>
@@ -302,7 +262,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--queries.de.html#p45">P45</a></td>
-<td>Measure in einer Detailabfrage (vs. aggregate-on-drive)</td>
+<td>Kennzahl in einer Detailabfrage (vs. aggregate-on-drive)</td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--queries.de.html#p46">P46</a></td>
@@ -350,7 +310,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--time.de.html#p59">P59</a></td>
-<td>Vorjahresvergleich ohne vorherige Prüfung der Spalten</td>
+<td>YoY-Erzählung ohne Überprüfung der Vergleichsbasis</td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--queries.de.html#p60">P60</a></td>
@@ -382,7 +342,7 @@
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.de.html#p69">P69</a></td>
-<td>Ein fein granulares <code>WHERE</code> unter <code>filters:</code> einer gröber granularen Abfrage angeben</td>
+<td>Feinkörniges Prädikat auf grober Abfrage platziert <code>filters:</code></td>
 </tr>
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.de.html#p70">P70</a></td>
@@ -391,46 +351,6 @@
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.de.html#p71">P71</a></td>
 <td>Bloßes <code>{col}</code> in der <code>PARTITION BY</code>-Klausel einer Kennzahl</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p72">P72</a></td>
-<td>Zwei Felder der Gruppierungsgranularität verweisen auf dieselbe Spalte. Dadurch werden datasetübergreifende Rollups an den falschen Schlüssel gebunden.</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p73">P73</a></td>
-<td>Zusammengesetzte <code>-df</code>-Rollup-Kennzahlen geben Zeilen aus, die nur auf der Partnerseite vorkommen, und können nicht vorhandene Schlüsselwerte erzeugen</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p74">P74</a></td>
-<td>Zwei <code>table:</code>-Datensätze auf derselben physischen Tabelle – Besonderheiten beim Zusammenführen und unbemerkter Verlust der durch <code>-df</code> festgelegten Detailebene</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p75">P75</a></td>
-<td>Schutzfilter für Kennzahlen mit <code>filters:</code> in der Abfrage – Aufbau und Fehlerverhalten</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p76">P76</a></td>
-<td>Die Argumente für <code>-df</code> und <code>-d</code> sind die deklarierten Feldnamen der Detailebene, keine Quellspaltennamen</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p77">P77</a></td>
-<td><code>pk()</code> mit einer Aggregatrelation – <code>sql:</code> als Ziel und <code>dataset:</code> am Wrapper</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p79">P79</a></td>
-<td><code>+d</code> mit <code>-d</code> oder <code>-df</code> für dieselbe Dimension</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p80">P80</a></td>
-<td><code>-f</code> oder <code>-df</code> entfernt einen Abfragefilter, der sich nicht auf die Detailebene bezieht, aus der Auswahl der Berichtszeilen</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p81">P81</a></td>
-<td>Ersetzen der Zeitdimension mit <code>dimension:</code> über unterschiedliche Detailebenen hinweg ohne Vervielfältigung über den Kalender</td>
-</tr>
-<tr>
-<td><a href="reference--troubleshooting--grain-and-joins.de.html#p78">P78</a></td>
-<td>Ein Escape mit <code>sql:</code> muss die Prädikate für seine Grundgesamtheit und sein Fenster selbst enthalten</td>
 </tr>
 </tbody></table>
 </main></body></html>

@@ -1,43 +1,32 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maz auf SQL Server verwenden · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Für Berichts- und Anwendungsentwickler sowie Mitarbeitende im Datenbetrieb mit SQL-Kenntnissen."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.de.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Maz auf SQL Server verwenden · DML"><meta property="og:description" content="Für Berichts- und Anwendungsentwickler sowie Mitarbeitende im Datenbetrieb mit SQL-Kenntnissen."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="maz-sqlserver.ja.html">日本語</a> <a lang="en" hreflang="en" href="maz-sqlserver-en.html">English</a> <a lang="zh" hreflang="zh" href="maz-sqlserver.html">中文</a></header><main><h1 id="using-maz-on-sql-server">Maz auf SQL Server verwenden</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#a-quarterly-report-from-the-tutorial39s-sales-data">Ein Quartalsbericht auf Basis der Umsatzdaten aus dem Tutorial</a></li><li><a href="#prepare-the-first-quarter">Das erste Quartal vorbereiten</a></li><li><a href="#how-new-months-and-historical-corrections-are-handled">Wie neue Monate und Korrekturen an historischen Daten verarbeitet werden</a></li><li><a href="#continuing-after-an-interruption">Nach einer Unterbrechung fortfahren</a></li><li><a href="#common-problems">Häufige Probleme</a></li><li><a href="#watch-global-runner-progress">Gesamtfortschritt des Runners überwachen</a></li></ul></details>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maz auf SQL Server verwenden · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="Für Berichts- und Anwendungsentwickler sowie Mitarbeitende im Datenbetrieb mit SQL-Kenntnissen."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.de.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Maz auf SQL Server verwenden · DML"><meta property="og:description" content="Für Berichts- und Anwendungsentwickler sowie Mitarbeitende im Datenbetrieb mit SQL-Kenntnissen."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/maz-sqlserver.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="maz-sqlserver.ja.html">日本語</a> <a lang="en" hreflang="en" href="maz-sqlserver-en.html">English</a> <a lang="zh" hreflang="zh" href="maz-sqlserver.html">中文</a></header><main><h1 id="using-maz-on-sql-server">Maz auf SQL Server verwenden</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#a-quarterly-report-from-the-tutorial39s-sales-data">Ein Quartalsbericht auf Basis der Umsatzdaten aus dem Tutorial</a></li><li><a href="#prepare-the-first-quarter">Das erste Quartal vorbereiten</a></li><li><a href="#test-new-months-and-historical-corrections">Testen Sie neue Monate und historische Korrekturen</a></li><li><a href="#verify-the-final-result">Überprüfen Sie das Endergebnis</a></li></ul></details>
 <p>Für Berichts- und Anwendungsentwickler sowie Mitarbeitende im Datenbetrieb mit SQL-Kenntnissen.</p>
 <blockquote>
-<p>Diese Übung verwendet zwei Mazes: monatliche und vierteljährliche Umsätze. Installieren Sie die Laufzeitumgebung mit <code>dmlc --init --connection=&lt;id&gt;</code> (Kalender, Katalog, gemeinsame Prozeduren) und registrieren Sie anschließend die Writer und Abhängigkeiten jedes Maz mit dem generierten <code>setup_sql</code>. Führen Sie <code>prepare_sql</code> aus, und sobald es <code>data_ready=1</code> zurückgibt, führen Sie die Geschäftsabfrage aus. Während des Wartens beobachten Sie diese Anfrage mit <code>prepare_status_sql</code> und den Gesamtfortschritt mit <code>DML_MAZ_PROGRESS</code>.</p>
+<p>Diese Übung erstellt monatliche und vierteljährliche Umsätze aus den acht Quellzeilen des interaktiven Tutorials. Verwenden Sie eine leere SQL Server-Übungsdatenbank und eine beschreibbare Übungsverbindung. Prüfen Sie Befehle vor der Ausführung und vergleichen Sie jedes Ergebnis mit den Quellzeilen.</p>
 </blockquote>
-<p>Lesen Sie zuerst <a href="maz-prepare-refresh.de.html">„prepare und refresh auswählen: Parameter und Wiederherstellungsregeln“</a>.</p>
+<p>Lesen Sie zuerst <a href="maz-prepare-refresh.de.html">Vorbereiten und Auffrischen auswählen</a>.</p>
 <h2 id="a-quarterly-report-from-the-tutorial39s-sales-data">Ein Quartalsbericht auf Basis der Umsatzdaten aus dem Tutorial <a class="section-link" aria-label="Link zum Abschnitt" href="#a-quarterly-report-from-the-tutorial39s-sales-data">#</a></h2>
-<p>In Kapitel 12 des interaktiven Tutorials liest der Datensatz <code>Verkaufspositionen</code> aus <code>TABLE_SALES</code>, identifiziert jeden Verkauf anhand von <code>VerkaufspositionID</code>, erfasst den Monat in <code>dt_month</code> und berechnet den Umsatz als <code>SUM({Verkaufsbetrag})</code>. Verwenden Sie dieses Modell mit seinen 8 Quellzeilen weiter. Die Summe für Januar beträgt 70, die für Februar 100.</p>
-<p>Diese Erweiterung fügt zwei materialisierte Ergebnisse und einen Quartalsbericht hinzu.</p>
+<p>In Kapitel 12 der interaktiven Reise liest <code>Verkaufspositionen</code> <code>TABLE_SALES</code>, identifiziert einen Verkauf durch <code>VerkaufspositionID</code>, zeichnet den Monat in <code>dt_month</code> auf und berechnet Verkäufe als <code>SUM({Verkaufsbetrag})</code>. Januar-Gesamtsummen 70 und Februar-Gesamtsummen 100.</p>
+<p>Diese Erweiterung fügt zwei materialisierte Ergebnisse und einen vierteljährlichen Bericht hinzu:</p>
 <p><code>TABLE_SALES</code> (Verkaufsdetails) → <code>SALES_MONTHLY</code> (Monatsumsatz) → <code>SALES_QUARTERLY</code> (Quartalsumsatz) → <code>Quartalsumsatz</code> (Bericht)</p>
-<p>Bei der Abfragevorbereitung wird zuerst geprüft, welche Monate in der vorgelagerten Materialisierung benötigt werden. Anschließend wird das Quartal in der nachgelagerten Materialisierung aufgebaut. Für jede Partition, die neu aufgebaut werden muss, erfolgt ein eigener Commit.</p>
+<p>Schlagen Sie bei Bedarf in <a href="journey.de.html#capstone">Kapitel 12 des interaktiven Tutorials</a> nach und laden Sie die Originaldatei <a href="model.dml">model.dml</a> sowie das ursprüngliche <a href="lesson-files--setup-mssql.sql">Einrichtungsskript für SQL Server</a> herunter.</p>
 <h2 id="prepare-the-first-quarter">Das erste Quartal vorbereiten <a class="section-link" aria-label="Link zum Abschnitt" href="#prepare-the-first-quarter">#</a></h2>
 <ol>
-<li>Führen Sie das Setup-Skript der interaktiven Journey in einer leeren SQL-Server-Übungsdatenbank mit <code>sqlcmd</code> oder SQL Server Management Studio aus — <code>dmlc -q</code> ist eine reine Abfragefläche und führt niemals Ad-hoc-Schreibskripte aus. Wenn Sie diese Übung bereits durchgeführt haben, verwenden Sie weiterhin dieselbe Datenbank.</li>
-<li>Führen Sie die unten gezeigte Kalendererweiterung aus. Der Übungskalender aus dem Tutorial enthält nur Datum und Monat und endet im Februar 2025. Dieser Schritt ergänzt die Quartalsangaben und füllt den Kalender bis Ende Juni auf.</li>
-<li>Speichern Sie eine Kopie der Datei <code>model.dml</code> aus dem Tutorial als <code>quarterly_sales.dml</code>. Lassen Sie die vorhandene Zeile <code>dialect: mssql</code> stehen und fügen Sie die folgenden Definitionen für die Materialisierungen und den Bericht am Dateiende ein.</li>
-</ol>
-<p>Schlagen Sie bei Bedarf in <a href="journey.de.html#capstone">Kapitel 12 des interaktiven Tutorials</a> nach und laden Sie die Originaldatei <a href="model.dml">model.dml</a> sowie das ursprüngliche <a href="lesson-files--setup-mssql.sql">Einrichtungsskript für SQL Server</a> herunter.</p>
-<details>
-<summary>Kalendererweiterung für SQL Server anzeigen</summary>
-
-<pre><code class="language-sql">ALTER TABLE dbo.DML_CALENDAR ADD dt_quarter date NULL;
-GO
-UPDATE dbo.DML_CALENDAR
-SET dt_quarter = DATEFROMPARTS(YEAR(dt_date), 3 * (DATEPART(quarter, dt_date) - 1) + 1, 1);
-ALTER TABLE dbo.DML_CALENDAR ALTER COLUMN dt_quarter date NOT NULL;
-
-;WITH dates AS (
-    SELECT CAST('20250301' AS date) AS dt_date
-    UNION ALL
-    SELECT DATEADD(day, 1, dt_date) FROM dates WHERE dt_date &lt; '20250630'
-)
-INSERT dbo.DML_CALENDAR (dt_date, dt_month, dt_quarter)
-SELECT dt_date, DATEFROMPARTS(YEAR(dt_date), MONTH(dt_date), 1),
-       DATEFROMPARTS(YEAR(dt_date), 3 * (DATEPART(quarter, dt_date) - 1) + 1, 1)
-FROM dates
-OPTION (MAXRECURSION 0);
+<li><p>Konfigurieren Sie eine beschreibbare dmlc-Verbindung zur leeren Übungsdatenbank. Die Beispiele verwenden die Verbindungs-ID <code>default</code>; ersetzen Sie sie durch Ihre ID.</p>
+</li>
+<li><p>Stellen Sie die modellunabhängige Laufzeit einmal bereit:</p>
+<pre><code class="language-powershell">dmlc --init --connection=default
 </code></pre>
-</details>
-
+</li>
+<li><p>Führen Sie das <code>setup-mssql.sql</code> des interaktiven Tutorials in dieser Datenbank mit <code>sqlcmd</code> oder SQL Server Management Studio aus. Das Skript erstellt nur die Quelltabellen <code>TABLE_SALES</code> und <code>TABLE_REGION</code> sowie deren Zeilen. Wenn Sie diese Übung in dieser Datenbank bereits ausgeführt haben, verwenden Sie weiterhin dieselben Zeilen.</p>
+</li>
+<li><p>Speichern Sie eine Kopie der Datei <code>model.dml</code> aus dem Tutorial als <code>quarterly_sales.dml</code>. Lassen Sie die vorhandene Zeile <code>dialect: mssql</code> stehen und fügen Sie die folgenden Definitionen für die Materialisierungen und den Bericht am Dateiende ein.</p>
+</li>
+<li><p>Validieren Sie die deklarierten Quellschlüssel und registrieren Sie dann die Materialisierungsdefinitionen des Modells:</p>
+<pre><code class="language-powershell">dmlc --validate quarterly_sales.dml --query-name=quarterly_sales --connection=default --json
+dmlc --setup quarterly_sales.dml --connection=default
+</code></pre>
+</li>
+</ol>
 <details>
 <summary>Materialisierungs- und Berichtsdefinitionen anzeigen</summary>
 
@@ -66,117 +55,61 @@ Quartalsumsatz:
 </code></pre>
 </details>
 
-<pre><code class="language-powershell">$compiled = dmlc --compile --strict --json --artifacts=gen quarterly_sales.dml | ConvertFrom-Json
-$compiled.data.setupSql    # setup_sql
-$compiled.data.prepareSql  # prepare_sql
-$compiled.data.sql         # sql
+<p>Verwenden Sie in dieser Übung großgeschriebene, stabile Materialisierungsnamen. Um die generierte SQL zu prüfen, kompilieren Sie Artefakte in ein Überprüfungsverzeichnis:</p>
+<pre><code class="language-powershell">dmlc --compile --strict --json --artifacts=gen quarterly_sales.dml
 </code></pre>
-<p>Kompilieren Sie das erweiterte Modell und registrieren Sie die Materialisierungen und Abhängigkeiten dieses Modells mit dem generierten <code>setup_sql</code> (die Laufzeitumgebung muss bereits über <code>dmlc --init</code> installiert sein). Führen Sie dann <code>prepare_sql</code> von <code>Quartalsumsatz</code> auf einer Autocommit-Verbindung aus; es schließt die Vorbereitung und die eigentliche Bereitschaftsprüfung ab und gibt <code>data_ready=1</code> zurück, und Sie führen anschließend die Business-<code>sql</code> derselben Anfrage aus. Während des Wartens kann eine andere Verbindung den Status mit <code>prepare_status_sql</code> beobachten. Bei einem Fehler oder einer Wartezeitüberschreitung fragen Sie noch nicht ab; beseitigen Sie die Ursache und wiederholen Sie die reguläre Vorbereitung. Die SQL-Server-Sitzung erfordert <code>IMPLICIT_TRANSACTIONS OFF</code> und <code>@@TRANCOUNT = 0</code>. Die Geschäftsabfrage bleibt ein SELECT oder CTE.</p>
-<p>Für das erste Quartal liefert die Abfrage <strong>170</strong>. Für die Monate 1, 2 und 3 liegt jeweils ein Status für die Monatspartition vor. Die Partition für März war zu diesem Zeitpunkt leer. Das Beispiel schreibt die Namen der Materialisierungen vollständig in Großbuchstaben, um eine derzeitige Einschränkung bei der Registrierung verschachtelter Namen mit gemischter Groß- und Kleinschreibung auf SQL Server zu umgehen.</p>
-<h2 id="how-new-months-and-historical-corrections-are-handled">Wie neue Monate und Korrekturen an historischen Daten verarbeitet werden <a class="section-link" aria-label="Link zum Abschnitt" href="#how-new-months-and-historical-corrections-are-handled">#</a></h2>
-<p>Führen Sie die drei unten aufgeführten Datenänderungen der Reihe nach in der Übungsdatenbank aus. Führen Sie refresh nach dem Commit der Quelltransaktion aus. Beide Einfügevorgänge verwenden Regionen und Kunden aus dem Tutorial.</p>
+<p>Die Artefakte sind Überprüfungsnachweise. Bei Verwendung des dmlc-Ausführungspfads führt <code>--setup</code> die Registrierung durch, und der Abfrage-Runner bereitet die für eine Berichtsanforderung erforderlichen Partitionen vor.</p>
+<p>Führen Sie den Bericht für das erste Quartal aus:</p>
+<pre><code class="language-powershell">dmlc quarterly_sales.dml --query-name=quarterly_sales --connection=default --output=q1.json --overwrite
+</code></pre>
+<p>Die erste Ausführung bereitet die fehlenden monatlichen und vierteljährlichen Partitionen vor, die für die Anforderung benötigt werden, und gibt dann Q1 = <strong>170</strong> zurück. März hat noch keine Quellzeilen, daher ist sein Beitrag leer.</p>
+<h2 id="test-new-months-and-historical-corrections">Testen Sie neue Monate und historische Korrekturen <a class="section-link" aria-label="Link zum Abschnitt" href="#test-new-months-and-historical-corrections">#</a></h2>
+<p>Wenden Sie die drei kontrollierten Quelländerungen der Reihe nach an. Ein festgeschriebener Quellschreibvorgang ändert eine bereits vorbereitete Partition nicht von selbst: Eine erneute Berichtsausführung vor der Aktualisierung kann bewusst den alten Wert anzeigen. Nach jedem Schreibvorgang, der einen bereits vorbereiteten Bereich betrifft, aktualisieren Sie den betroffenen <code>SALES_MONTHLY</code>-Bereich und vergleichen den Bericht mit der Erwartung, bevor Sie fortfahren.</p>
 <table>
 <thead>
 <tr>
 <th>Änderung an der Datenquelle</th>
-<th>Vorgang</th>
-<th>Berichtsergebnis</th>
+<th>Erforderliche Aktion</th>
+<th>Erwartetes Berichtsergebnis</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Märzumsatz von 30 in <code>TABLE_SALES</code> einfügen. Q1 ist bereits veröffentlicht.</td>
-<td>refresh für März auf <code>SALES_MONTHLY</code> ausführen. Standardmäßig werden dieser Monat und das materialisierte Q1 aktualisiert.</td>
+<td>Fügen Sie Märzverkäufe von 30 in <code>TABLE_SALES</code> ein</td>
+<td>Aktualisieren Sie den März 2025 in <code>SALES_MONTHLY</code></td>
 <td>Q1 <strong>170 → 200</strong></td>
 </tr>
 <tr>
-<td>Aprilumsatz von 40 einfügen. Q2 und die zugehörigen Monatspartitionen sind noch nicht aufgebaut.</td>
-<td>Bewahren Sie das Kompilierungsergebnis für das erste Quartal auf. Setzen Sie in <code>quarterly_sales.dml</code> beide Datumsgrenzen von <code>dt_quarter</code> auf <code>2025-04-01</code> und führen Sie den obigen Kompilierungsbefehl erneut aus. Führen Sie <code>prepareSql</code> aus dem neuen Ergebnis aus. Sobald <code>data_ready=1</code> zurückgegeben wird, führen Sie <code>sql</code> aus demselben Ergebnis aus. Zum Prüfen der Februarkorrektur verwenden Sie das gespeicherte Ergebnis für das erste Quartal oder setzen beide Grenzen auf <code>2025-01-01</code> zurück und kompilieren erneut.</td>
+<td>Fügen Sie Aprilverkäufe von 40 ein, und ändern Sie dann beide <code>dt_quarter</code>-Filtergrenzen in <code>quarterly_sales.dml</code> auf <code>2025-04-01</code></td>
+<td>Führen Sie die neue Q2-Berichtsanforderung aus</td>
 <td>Q2 liefert erstmals <strong>40</strong>.</td>
 </tr>
 <tr>
 <td>Den Februarumsatz für <code>VerkaufspositionID = 2</code> von 20 auf 25 korrigieren.</td>
-<td>refresh für Februar auf <code>SALES_MONTHLY</code> ausführen. Standardmäßig werden dieser Monat und das betroffene Q1 aktualisiert.</td>
+<td>Aktualisieren Sie den Februar 2025 in <code>SALES_MONTHLY</code></td>
 <td>Q1 <strong>200 → 205</strong>, Q2 bleibt bei <strong>40</strong>.</td>
 </tr>
 </tbody></table>
-<p>Beim Nachvollziehen der Änderungen werden historische Partitionen aus 2025 verwendet. Nach dem Nachtragen der Märzdaten und der Februarkorrektur verwendet die reguläre Vorbereitung allein weiterhin die alten Ergebnisse. Bei der ersten Abfrage von Q2 kann die reguläre Vorbereitung die neuen Aprildaten aus der Quelle lesen, weil Q2 und seine vorgelagerten Partitionen erstmals aufgebaut werden. Falls bereits vorgelagerte Zwischenergebnisse vorliegen, auch für Monate, deren Partitionen beim Aufbau leer waren, melden Sie nach dem Commit die betroffenen Monate, damit keine Aktualisierung ausbleibt.</p>
-<details>
-<summary>SQL für die drei Schreibvorgänge und Änderungsmeldungen anzeigen</summary>
-
-<pre><code class="language-sql">-- 1. March backfill. After the source write commits, register the
---    refresh demand and attempt to call the runner.
-INSERT dbo.TABLE_SALES (id, region, customer, dt_month, status, amount)
+<p>Die write-Anweisungen sind:</p>
+<pre><code class="language-sql">INSERT dbo.TABLE_SALES (id, region, customer, dt_month, status, amount)
 VALUES (9, N'North', N'A', '20250301', N'completed', 30);
 
-EXEC dbo.DML_REFRESH_MAZ
-    @_materialize = N'SALES_MONTHLY',
-    @_range_start = '20250301',
-    @_range_end   = '20250331';
-
--- 2. April arrives for the first time. After the write commits,
---    prepare Q2 for the first time.
 INSERT dbo.TABLE_SALES (id, region, customer, dt_month, status, amount)
 VALUES (10, N'South', N'C', '20250401', N'completed', 40);
 
--- 3. Back to Q1. After the February correction commits, refresh
---    the month and the quarter.
 UPDATE dbo.TABLE_SALES SET amount = 25 WHERE id = 2;
-
-EXEC dbo.DML_REFRESH_MAZ
+</code></pre>
+<p>Aktualisieren Sie den betroffenen monatlichen Einstiegspunkt mit <code>sqlcmd</code> oder SQL Server Management Studio. Die Abhängigkeitsregistrierung markiert auch das abhängige Quartal für den Neuaufbau. Verwenden Sie den Bereich, der die festgeschriebene Quelländerung enthält:</p>
+<pre><code class="language-sql">EXEC dbo.DML_MAZ_REFRESH
     @_materialize = N'SALES_MONTHLY',
-    @_range_start = '20250201',
-    @_range_end   = '20250228';
+    @_range_start = '2025-03-01',
+    @_range_end = '2025-03-31',
+    @_invalidate_only = 0;
 </code></pre>
-<p>Prüfen Sie nach jedem Schritt das Ergebnis für den in der Tabelle angegebenen Berichtszeitraum, bevor Sie fortfahren. Wenn Ihr Ladeskript eine explizite Transaktion öffnet, schließen Sie diese zuerst mit einem Commit ab und rufen Sie dann refresh über eine Verbindung mit Autocommit auf.</p>
-</details>
-
-<p>Standardmäßig werden bei refresh zunächst der ausgewählte Monat und die betroffenen Quartale gemeinsam invalidiert und registriert. Danach ruft refresh den Runner auf. Solange der Runner beschäftigt ist, kann refresh "accepted" zurückgeben. Führen Sie vor dem Lesen des Berichts das prepare_sql der Abfrage aus. Es wartet und prüft, ob die Daten für diese Abfrage bereitstehen. Um den Neuaufbau aufzuschieben, bis eine Abfrage ihn benötigt, geben Sie @_invalidate_only=1 ausdrücklich an. Damit werden die Invalidierungen registriert und der Aufruf kehrt zurück. Es wird kein Runner gestartet und bereits ausstehende Arbeit bleibt erhalten.</p>
-<p>Um den gesamten Bericht zu prüfen, rufen Sie <code>DML_PREPARE_MAZ</code> für <code>SALES_QUARTERLY</code> mit dem Zeitraum Q1 und <code>@_force_update = 1</code> auf. Dadurch werden die für diese Anfrage benötigten Monate und das Quartal neu aufgebaut. Wenn Sie nur wissen, dass sich die Quelldaten eines Monats geändert haben, setzen Sie mit refresh bei <code>SALES_MONTHLY</code> an. Eine Aktualisierung nur auf Quartalsebene erkennt keine veralteten Monatscaches, deren Änderungen noch nicht gemeldet wurden.</p>
-<p>Für <code>@_match</code> ist exact die Standardeinstellung. Mit <code>like</code> und dem Muster <code>SALES~_%</code> werden Namen mit dem wörtlichen Präfix SALES_ ausgewählt. Das Muster <code>%</code> wählt in diesem Modus alle registrierten Mazes aus. Beide Datumsgrenzen sind eingeschlossen. Wenn beide Datumsangaben fehlen, verarbeitet refresh die vorhandenen Zeiträume und baut nicht den gesamten Kalender vorab auf. Bei einer Verschiebung in einen anderen Monat müssen der alte und der neue Monat abgedeckt sein.</p>
-<h2 id="continuing-after-an-interruption">Nach einer Unterbrechung fortfahren <a class="section-link" aria-label="Link zum Abschnitt" href="#continuing-after-an-interruption">#</a></h2>
-<p>Für jede Partition wird ein eigener Commit ausgeführt. Schlägt die Verarbeitung einer späteren Partition fehl, bleiben die abgeschlossenen Partitionen erhalten, und die Änderungen an der aktuellen Partition werden zurückgerollt. Ein regulärer prepare-Aufruf kann die bekannten Ziele und Bereiche vervollständigen. Ein erneuter prepare-Aufruf mit force_update=1 startet eine neue erzwungene Aktualisierung.</p>
-<p>Wird eine Standardaktualisierung unterbrochen, bleiben die registrierten ausstehenden Arbeiten in STATE gespeichert. Rufen Sie nach Behebung des Fehlers <code>DML_REFRESH_MAZ</code> ohne Parameter auf, oder aktivieren Sie den Runner durch einen späteren prepare- oder refresh-Aufruf. Ein erneuter Standardaktualisierungsaufruf oder ein erneuter Aufruf mit force_update=1 meldet den Aktualisierungsbedarf neu an und kann bereits abgeschlossene Partitionen erneut verarbeiten. Ein refresh-Aufruf ohne Parameter setzt nur ausstehende Arbeiten fort und invalidiert abgeschlossene Partitionen nicht erneut. Schließen Sie nach einem Abbruch oder einer Zeitüberschreitung die physische Verbindung, bevor Sie fortfahren. ROLLBACK allein gibt die Sitzungssperre des Runners nicht frei. Ist die Antwort auf einen Commit verloren gegangen, prüfen Sie zuerst erneut den Status.</p>
-<h2 id="common-problems">Häufige Probleme <a class="section-link" aria-label="Link zum Abschnitt" href="#common-problems">#</a></h2>
-<table>
-<thead>
-<tr>
-<th>Symptom</th>
-<th>Prüfung und Vorgehen</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Die Quelldaten wurden korrigiert, aber der Bericht zeigt weiterhin alte Werte</td>
-<td>Prüfen Sie, ob die Quelltransaktion per Commit abgeschlossen wurde, ob die Invalidierung alle Einstiegspunkte und Datumswerte abgedeckt hat und ob für den Bericht anschließend <code>prepare_sql</code> ausgeführt wurde. Wenn Sie nur das nachgelagerte Objekt benachrichtigt haben, prüfen Sie, ob auch das ihm vorgelagerte Objekt invalidiert werden musste.</td>
-</tr>
-<tr>
-<td>Prozedur, Ziel oder Parameter <code>@_match</code> wurde nicht gefunden</td>
-<td>Prüfen Sie, ob Sie mit der Zieldatenbank verbunden sind und ob das für das Modell generierte <code>setup_sql</code> bei der Bereitstellung ausgeführt wurde. Verwenden Sie für exakte Namensangaben die registrierten Maz-Namen. LIKE ist auch ohne Treffer erfolgreich, ändert dann aber nichts. Prüfen Sie vorher, welche Ziele dem Muster entsprechen.</td>
-</tr>
-<tr>
-<td>Autocommit wird verlangt</td>
-<td>Verwenden Sie eine Verbindung mit <code>autoCommit=true</code> und ohne explizite oder implizite Transaktion. Senden Sie Invalidierungsaufrufe erst nach dem Commit der Quellschreib-Transaktion.</td>
-</tr>
-<tr>
-<td>Die Invalidierung meldet fehlende, vertauschte oder nicht abgedeckte Datumswerte</td>
-<td>Geben Sie beide Datumswerte in der richtigen Reihenfolge an und prüfen Sie, ob <code>dbo.DML_CALENDAR</code> jeden Tag im Intervall abdeckt. Wenn ausdrücklich alle materialisierten Bereiche erfasst werden sollen, lassen Sie beide Datumswerte weg.</td>
-</tr>
-<tr>
-<td>Berechtigung für den Writer verweigert</td>
-<td>Lassen Sie von einem Datenbankadministrator prüfen, ob das aufrufende Konto die Invalidierungsprozedur und den Writer jedes betroffenen Maz ausführen darf. Vor der Invalidierung werden alle betroffenen Ziele geprüft. Aufrufe ohne die erforderlichen Berechtigungen werden abgewiesen.</td>
-</tr>
-<tr>
-<td>Zeitüberschreitung beim Warten auf eine Sperre oder Verbindungsabbruch während eines Aufrufs</td>
-<td>Schließen Sie nach einem clientseitigen Abbruch oder einer Zeitüberschreitung die betroffene physische Verbindung. Verwerfen Sie die Verbindung bei Verwendung eines Verbindungspools, damit die Sitzungssperre des Runners freigegeben wird. Rufen Sie nach Behebung des Fehlers <code>DML_REFRESH_MAZ</code> ohne Parameter auf, um die registrierten Arbeiten fortzusetzen. Wenn die Abfragevorbereitung fehlgeschlagen ist, führen Sie <code>prepare_sql</code> vollständig erneut aus. Führen Sie die Abfrage erst aus, wenn <code>data_ready=1</code> gilt.</td>
-</tr>
-</tbody></table>
-<p>Wenn Sie Leseberechtigung für die Statustabelle haben, können Sie die Partitionen wie folgt prüfen:</p>
-<pre><code class="language-sql">SELECT materialize, dim_dt, state, COALESCE(last_end_time, created_end_time) AS build_finished_at
-FROM dbo.DML_MATERIALIZE_STATE
-WHERE materialize IN (N'SALES_QUARTERLY', N'SALES_MONTHLY')
-ORDER BY materialize, dim_dt;
-</code></pre>
-<p><code>state = 0</code> steht für eine reguläre Invalidierung. <code>state = 3</code> bedeutet, dass die Partition ungültig ist und eine aktive Aktualisierung aussteht. <code>state = 1</code> bedeutet, dass ein vollständiges Ergebnis veröffentlicht wurde. Der Erstellungszeitpunkt gibt an, wann der Writer des Maz seine Arbeit abgeschlossen hat. Um festzustellen, ob eine bestimmte Korrektur enthalten ist, prüfen Sie auch die Invalidierungsbenachrichtigung und die anschließende Vorbereitung.</p>
-<p>Prüfen Sie das Endergebnis der Übung mit dieser Abfrage der Quelldaten. Q1 ist 205 und Q2 ist 40.</p>
+<p><code>@_invalidate_only = 0</code> aktualisiert und erstellt die betroffenen Partitionen neu. Verwenden Sie <code>1</code> nur, wenn die Bereitstellung Invalidierung und Neuberechnung bewusst trennt; eine spätere dmlc-Berichtsanforderung erstellt die benötigten invalidierten Partitionen neu. Verwenden Sie für die Februar-Korrektur <code>2025-02-01</code> bis <code>2025-02-28</code> als Bereich.</p>
+<p>Die Aprilanforderung ist anders: Dieses Quartal wurde zuvor nicht vorbereitet, daher bereitet die erste Q2-Berichtsanforderung es als Teil der Anforderung vor. Refresh ist für Änderungen an Partitionen vorgesehen, die bereits vorbereitet waren.</p>
+<p>Wenn Sie das erste Quartal erneut prüfen, setzen Sie beide Berichtsfiltergrenzen in derselben <code>quarterly_sales.dml</code>-Datei auf <code>2025-01-01</code> zurück und führen den Bericht erneut aus. Vorbereitung und Ausführung sind getrennte Vorgänge. Vergleichen Sie jedes Ergebnis bewusst, statt aus einem erfolgreichen Aufruf auf Aktualität zu schließen.</p>
+<h2 id="verify-the-final-result">Überprüfen Sie das Endergebnis <a class="section-link" aria-label="Link zum Abschnitt" href="#verify-the-final-result">#</a></h2>
+<p>Diese unabhängige Quellabfrage sollte Q1 = 205 und Q2 = 40 zurückgeben:</p>
 <pre><code class="language-sql">WITH source_rows AS (
     SELECT DATEFROMPARTS(YEAR(dt_month), 3 * (DATEPART(quarter, dt_month) - 1) + 1, 1) AS dt_quarter,
            amount
@@ -188,12 +121,5 @@ FROM source_rows
 GROUP BY dt_quarter
 ORDER BY dt_quarter;
 </code></pre>
-<p>Siehe <a href="maz-prepare-refresh.de.html">Konventionen für prepare und refresh</a>.</p>
-<h2 id="watch-global-runner-progress">Gesamtfortschritt des Runners überwachen <a class="section-link" aria-label="Link zum Abschnitt" href="#watch-global-runner-progress">#</a></h2>
-<p>Die gemeinsame Fortschrittsansicht gehört zur Laufzeitumgebung, die mit <code>dmlc --init</code> installiert wird; sobald sie vorhanden ist, fragen Sie sie ab:</p>
-<pre><code class="language-sql">SELECT pending_partitions, runner_running, estimated_seconds
-FROM dbo.DML_MAZ_PROGRESS;
-</code></pre>
-<p>Die Statistiken der Ansicht beziehen sich bei jeder Abfrage auf die letzten 60 Sekunden. Sie zeigen die derzeit ausstehenden Arbeiten, die Raten, mit denen unterschiedliche Partitionen abgeschlossen beziehungsweise hinzugefügt werden, und die geschätzte Dauer in Sekunden bis zum Abbau der ausstehenden Arbeiten. Eine Partition, die im selben Zeitfenster mehrfach abgeschlossen wird, zählt einmal. Stehen keine Arbeiten aus, beträgt der Schätzwert 0. Er ist NULL, wenn der Runner bei noch ausstehenden Arbeiten zum Stillstand gekommen ist oder den Rückstand nicht abbauen kann, weil mehr Arbeit hinzukommt als abgeschlossen wird. Konten für die Überwachung benötigen die Berechtigung SELECT für die Ansicht.</p>
-<p>Die Ansicht zeigt den Gesamtfortschritt. Daraus lässt sich die Bereitschaft dieses Berichts nicht ableiten. Verwenden Sie vor dem Lesen des Berichts das <code>prepare_sql</code> der Berichtsabfrage, um zu warten, bis die Daten bereit sind, und dies zu bestätigen. Die vollständigen Spaltenbeschreibungen, Angaben zu den Besitzern der Laufzeitobjekte und Schritte zur Wiederherstellung finden Sie in den <a href="maz-prepare-refresh.de.html#runner-progress">Konventionen für prepare und refresh</a>.</p>
+<p>Wenn der Bericht abweicht, bearbeiten Sie die generierten Tabellen nicht manuell. Überprüfen Sie die Quelländerung, den betroffenen Datumsbereich, den Aktualisierungsvorgang, die generierten SQL und die Datenbankberechtigungen erneut. Die Betriebscheckliste finden Sie unter <a href="maz-prepare-refresh.de.html">Vorbereiten und Aktualisieren auswählen</a>.</p>
 </main></body></html>

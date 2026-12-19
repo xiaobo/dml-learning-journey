@@ -1,7 +1,7 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YAML query declarations · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="This page owns type: query, columns, filters, materialization selection, and after:. The query consumes the same model measures as Model Query SQL."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="YAML query declarations · DML"><meta property="og:description" content="This page owns type: query, columns, filters, materialization selection, and after:. The query consumes the same model measures as Model Query SQL."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--query-yaml.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--query-yaml.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--query-yaml.zh.html">中文</a></header><main><h1 id="yaml-query-declarations">YAML query declarations</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#basic-structure">Basic structure</a></li><li><a href="#detail-vs-aggregation">Detail vs aggregation</a></li><li><a href="#auto-join-of-multi-dataset-measures">Auto-join of multi-dataset measures</a></li><li><a href="#column-references-in-dml-format">Column references in DML format</a></li><li><a href="#auto-aliasing-and-direct-reference">Auto-aliasing and direct reference</a></li><li><a href="#visibility-hidden"><code>visibility: hidden</code></a></li><li><a href="#query-dimension-format">Query dimension format</a></li><li><a href="#filter-placement-hierarchy">Filter placement hierarchy</a></li><li><a href="#pk-chaining"><code>pk</code> chaining</a></li><li><a href="#after-clause"><code>after:</code> clause</a></li><li><a href="#allows-all"><code>allows: ALL</code></a></li><li><a href="#yaml-syntax-pitfalls">YAML syntax pitfalls</a></li><li><a href="#yaml-查询速查">YAML 查询速查</a></li></ul></details>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YAML query declarations · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="This page owns type: query, columns, filters, materialization selection, and after:. The query consumes the same model measures as Model Query SQL."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="YAML query declarations · DML"><meta property="og:description" content="This page owns type: query, columns, filters, materialization selection, and after:. The query consumes the same model measures as Model Query SQL."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="reference--query-yaml.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--query-yaml.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="reference--query-yaml.zh.html">中文</a></header><main><h1 id="yaml-query-declarations">YAML query declarations</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#basic-structure">Basic structure</a></li><li><a href="#detail-vs-aggregation">Detail vs aggregation</a></li><li><a href="#auto-join-of-multi-dataset-measures">Auto-join of multi-dataset measures</a></li><li><a href="#column-references-in-dml-format">Column references in DML format</a></li><li><a href="#auto-aliasing-and-direct-reference">Auto-aliasing and direct reference</a></li><li><a href="#visibility-hidden"><code>visibility: hidden</code></a></li><li><a href="#query-dimension-format">Query dimension format</a></li><li><a href="#filter-placement-hierarchy">Filter placement hierarchy</a></li><li><a href="#pk-chaining"><code>pk</code> chaining</a></li><li><a href="#after-clause"><code>after:</code> clause</a></li><li><a href="#allows-all"><code>allows: ALL</code></a></li><li><a href="#yaml-syntax-pitfalls">YAML syntax pitfalls</a></li><li><a href="#yaml-query-quick-reference">YAML query quick reference</a></li></ul></details>
 <p>This page owns <code>type: query</code>, columns, filters, materialization selection, and <code>after:</code>. The query consumes the same model measures as <a href="reference--model-query-sql.html">Model Query SQL</a>.</p>
 <blockquote>
-<p><strong>Filename constraint:</strong> When compiling a <code>.dml</code> file with <code>dmlc -c</code>, the <code>type: query</code> block name must match the filename (without <code>.dml</code>). For example, a file named <code>my_report.dml</code> must contain <code>my_report: type: query</code>, not <code>some_other_name: type: query</code>. The compiler rejects mismatches with: <code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code>. A <code>.dml</code> file holds <strong>one</strong> <code>type: query</code> block: compile and execute reject multi-query files with <code>only one model query is allowed. found: [...]</code>. Note that <code>--lint</code> checks syntax and schema only and does <strong>not</strong> report this constraint (checked build 2026-11-29), so a lint-only CI gate can pass a file that compilation later rejects — compile in CI rather than lint-only.</p>
+<p><strong>Filename constraint:</strong> When compiling a <code>.dml</code> file with <code>dmlc -c</code>, the <code>type: query</code> block name must match the filename (without <code>.dml</code>). For example, a file named <code>my_report.dml</code> must contain <code>my_report: type: query</code>, not <code>some_other_name: type: query</code>. The compiler rejects mismatches with: <code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code>. A <code>.dml</code> file holds <strong>one</strong> <code>type: query</code> block: compile and execute reject multi-query files with <code>only one model query is allowed. found: [...]</code>. Compile each query in CI to catch filename and query-count errors.</p>
 </blockquote>
 <p><a id="41-basic-structure"></a></p>
 <h2 id="basic-structure">Basic structure <a class="section-link" aria-label="Link to section" href="#basic-structure">#</a></h2>
@@ -18,7 +18,7 @@
             formula: '{sales: yoy}'
 </code></pre>
 <p><code>columns:</code> is required. Its non-dimension keys name output columns; their values are formulas or direct measure references. An optional <code>dataset:</code> selects a driving dataset. Alone it is a detail query; together with <code>columns.dimension</code> it is <a href="explanation--aggregate-on-drive.html">aggregate-on-drive</a> (dataset grain must be same or finer than the query grain).</p>
-<p>Query filters have these forms. Each key names a filter that measure-reference modifiers can address.</p>
+<p>Query filters can be named or anonymous. Give a predicate a name when several measures reuse it.</p>
 <table>
 <thead>
 <tr>
@@ -35,18 +35,28 @@
 <td>Membership in the listed values</td>
 </tr>
 <tr>
+<td><code>&lt;column&gt;: {range: [lo, hi]}</code></td>
+<td>Inclusive range on the column</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;: {column: &lt;column&gt;, range: [lo, hi]}</code></td>
+<td>Named range on an explicit column</td>
+</tr>
+<tr>
 <td><code>&lt;name&gt;: {column: &lt;column&gt;, value: &lt;value&gt;}</code></td>
 <td>Named equality filter on an explicit column</td>
 </tr>
 <tr>
-<td><code>&lt;name&gt;: {column: &lt;column&gt;, range: [lo, hi]}</code></td>
-<td>Named inclusive range on an explicit column</td>
+<td><code>&lt;name&gt;: {formula: 'brand = 1 OR store = 3'}</code></td>
+<td>Named Boolean predicate</td>
 </tr>
 <tr>
-<td><code>&lt;name&gt;: {visibility: hidden, default: on}</code></td>
-<td>Hidden filter with its default enabled</td>
+<td><code>"brand = 1 OR store = 3":</code></td>
+<td>Anonymous predicate with an empty value</td>
 </tr>
 </tbody></table>
+<p>Choose one of <code>value</code>, <code>range</code> or <code>formula</code>. Only structured value and range filters take <code>column</code>. Options such as <code>visibility: hidden</code> and <code>default: off</code> modify a filter and need a condition.</p>
+<p>A named filter must have a different name from every column visible to this query. Column shorthand such as <code>brand: {value: 1}</code> uses the column directly. To remove just one condition with <a href="reference--modifiers.html"><code>-f</code></a>, give it a distinct name such as <code>selected_brand</code>.</p>
 <p>The <a href="#48-filter-placement-hierarchy">filter placement rules</a> define which stage receives each predicate.</p>
 <p><a id="42-detail-vs-aggregation"></a></p>
 <h2 id="detail-vs-aggregation">Detail vs aggregation <a class="section-link" aria-label="Link to section" href="#detail-vs-aggregation">#</a></h2>
@@ -98,7 +108,7 @@ merchant_duplicate_payments:
 <p>When an aggregate query references measures from <strong>different datasets</strong>, they compose through <strong>FULL OUTER JOIN</strong> semantics on the shared dimension fields: rows that exist in only one dataset still appear, with NULL for the other dataset&#39;s measures.</p>
 <p>The <strong>emitted</strong> join type follows the population contract the compiler can prove. The composition template starts from key-union / <code>FULL OUTER JOIN</code> semantics. A positive conjunctive filter such as <code>"{primary_measure} is not null":</code> can prune secondary-only rows when the measure is an unfilled driving-source measure whose non-null value cannot be manufactured on a missing row. If the compiler proves that shape, the key-union informational reminder is quiet and the emitted join can reduce toward <code>LEFT JOIN</code>; proven guards on both sides can reduce it toward <code>INNER JOIN</code>.</p>
 <p>Choose the guard deliberately. A dedicated presence measure such as an unfilled <code>COUNT(1)</code> preserves the primary population exactly. A business measure such as <code>SUM(amount)</code> is a stronger filter: it also removes real primary groups whose value is NULL. That stronger result is often intended, but it is not the same contract as exact presence. Fill, <code>coalesce</code>, time-shifted or grain-re-keyed values, windows, secondary-source measures, and cross-source compositions beyond plain NULL-propagating arithmetic do not prove driving population. A measure computed within one source qualifies whatever its formula, because the absent side of an outer join is NULL regardless of how the column was computed. The informational reminder remains when the compiler cannot prove the guard. The INFO reminder itself does not fail <code>--strict</code>. Keep population guards out of <code>after:</code> so they remain visible to lineage, review, and reuse.</p>
-<p>The formula-as-key shape is required: <code>"{expr}":</code> with an empty value. <code>name: {condition: …}</code> is schema-invalid.</p>
+<p>Use <code>"{present} is not null":</code> for an unfiltered presence measure. A filtered count can be zero, so test it with <code>&gt; 0</code> to keep only groups with qualifying rows. See <a href="how-to--design-measures.html#independent-aggregates">independent aggregates</a>.</p>
 <p><a id="44-column-references-in-dml-format"></a></p>
 <h2 id="column-references-in-dml-format">Column references in DML format <a class="section-link" aria-label="Link to section" href="#column-references-in-dml-format">#</a></h2>
 <table>
@@ -172,37 +182,32 @@ merchant_duplicate_payments:
 </ul>
 <p><a id="46-visibility-hidden"></a></p>
 <h2 id="visibility-hidden"><code>visibility: hidden</code> <a class="section-link" aria-label="Link to section" href="#visibility-hidden">#</a></h2>
-<p>Hides a column from the final query output while keeping it available in intermediate temp tables.</p>
+<p><code>visibility: hidden</code> marks a field as calculation-only. It is not part of the final output contract.</p>
 <table>
 <thead>
 <tr>
 <th>Aspect</th>
-<th>Behavior</th>
+<th>Rule</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Final SELECT</td>
-<td>Hidden columns are normally absent, but a hidden column referenced by a filter/HAVING may be carried into final output; inspect generated SQL before claiming exact output</td>
+<td>Final output</td>
+<td>Hidden fields should not be selected as output columns</td>
 </tr>
 <tr>
-<td>Intermediate temp tables</td>
-<td>Hidden columns <strong>remain</strong> available for JOIN conditions and <code>filters:</code></td>
+<td>Filters and relationships</td>
+<td>Hidden fields can still participate in filters and relationship logic</td>
 </tr>
 <tr>
-<td><code>filters:</code> referencing hidden dimension fields</td>
-<td>Compiles, but can strengthen optional joins and can force helper materialization; verify generated SQL</td>
+<td><code>after:</code> SQL</td>
+<td>Do not reference hidden fields by name; they are not output columns</td>
 </tr>
 <tr>
-<td><code>after:</code> SQL referencing hidden dimension fields by name</td>
-<td><strong>Breaks</strong> — <code>query columns refer to nonexistence source column</code></td>
-</tr>
-<tr>
-<td>PK chain</td>
-<td><strong>Intact</strong> — no PK warning fires from <code>visibility: hidden</code> alone</td>
+<td>Contracted reports</td>
+<td>Compile, inspect the selected columns, and validate the actual output shape</td>
 </tr>
 </tbody></table>
-<p><strong>Guidance:</strong> Remove <code>visibility: hidden</code> if <code>after:</code> references the dimension field by name. Keep it if <code>after:</code> only uses measure columns. For contracted outputs, compile and confirm that no hidden helper reaches the final result; extra columns are acceptable only when the output contract explicitly allows them.</p>
-<p><strong>YAML forms that work:</strong> <code>- dim: {visibility: hidden}</code> or a nested map whose keys sit <strong>under</strong> the dim entry. Sibling <code>visibility:</code> at the same indent as the dim key (under-indent) is a schema lint error — write the inline or nested form instead. Always inspect compiled SELECT when using <code>dmlc -c</code> alone (schema lint runs in the editor / <code>dmlc --lint</code>).</p>
+<p>Use <code>- dim: {visibility: hidden}</code> or the equivalent nested object form. Keep <code>visibility:</code> under the dimension entry; incorrect indentation is a schema error. Remove the marker when the field must be visible in the report.</p>
 <p><a id="47-query-dimension-format"></a></p>
 <h2 id="query-dimension-format">Query dimension format <a class="section-link" aria-label="Link to section" href="#query-dimension-format">#</a></h2>
 <pre><code class="language-yaml">columns:
@@ -259,7 +264,7 @@ columns:
 </tbody></table>
 <p>Moving a source <code>WHERE</code> condition into a measure gate changes row existence unless rejected-only groups are impossible or contractually equivalent to present groups with NULL measures. Prove this explicitly; when it is false or unknown, keep a row-removing representation.</p>
 <p><strong>Structured range semantics:</strong> <code>range: [start, end]</code> in query <code>filters:</code> includes both endpoints at the declared <code>dt_&lt;grain&gt;</code>. For 2025 daily data use <code>['2025-01-01', '2025-12-31']</code>; for monthly data use <code>['2025-01-01', '2025-12-01']</code>. A dialect may implement this with an exclusive physical bound such as <code>&lt; dateadd(day, 1, end)</code>, but the DML input end remains the last included value.</p>
-<p><strong>List vs range — a common footgun:</strong> A bare list value <code>dim: ['a', 'b']</code> compiles to <code>WHERE dim IN ('a', 'b')</code> (exact match of those two values), <strong>not</strong> an inclusive range. For date dimensions this is a silent data-loss trap: <code>dt_date: ['2024-01-01', '2025-12-31']</code> returns only rows on those two days, not the full 2-year span. Always use <code>range: [start, end]</code> when you mean an inclusive interval:</p>
+<p><strong>List vs range — a common footgun:</strong> A bare list value <code>dim: ['a', 'b']</code> compiles to <code>WHERE dim IN ('a', 'b')</code> (exact match of those two values), <strong>not</strong> an inclusive range. For date dimensions this is an easy-to-miss data-loss trap: <code>dt_date: ['2024-01-01', '2025-12-31']</code> returns only rows on those two days, not the full 2-year span. Always use <code>range: [start, end]</code> when you mean an inclusive interval:</p>
 <pre><code class="language-yaml"># Wrong — only 2 days of data
 filters:
     dt_date: ['2024-01-01', '2025-12-31']
@@ -315,7 +320,7 @@ columns:
     hq_org_id: pk({hq_id}).{Dim Customer}.org_id
     hq_emp_name: pk({hq_org_id}).{Dim Org}.emp_name
 </code></pre>
-<p>Same-file forward references are supported in the checked build, including column dependencies and <code>pk()</code> targets. Keep dependency-first order for readability. Includes have a separate visibility boundary; see <a href="reference--model-composition.html">model composition</a>.</p>
+<p>Same-file forward references are supported, including column dependencies and <code>pk()</code> targets. Keep dependency-first order for readability. Includes have a separate visibility boundary; see <a href="reference--model-composition.html">model composition</a>.</p>
 <p><a id="410-after-clause"></a></p>
 <h2 id="after-clause"><code>after:</code> clause <a class="section-link" aria-label="Link to section" href="#after-clause">#</a></h2>
 <p><code>after:</code> is optional. Without it, the compiler orders ascending by the
@@ -357,6 +362,6 @@ measure/expression order, or TOP/LIMIT differs from the default. Don&#39;t re-ag
 <li><strong><code>dataset:</code> on composite measures</strong>: Wrong — omit <code>dataset:</code> when formula references other measures</li>
 <li><strong>Mismatched dimension field names across datasets</strong>: Align to one name (e.g. <code>tag_id</code>) and map in <code>columns:</code></li>
 </ul>
-<h2 id="yaml-查询速查">YAML 查询速查 <a class="section-link" aria-label="Link to section" href="#yaml-查询速查">#</a></h2>
-<p>用 <code>type: query</code> 定义查询。用 <code>dimension:</code> 指定结果分组，用 <code>columns:</code> 指定输出。筛选条件的放置决定它作用于源行、单个指标还是聚合后的结果。跨数据集组合时，先确认关联键、NULL 键和仅在一侧出现的分组。用 <code>after:</code> 处理最终排序等查询操作。</p>
+<h2 id="yaml-query-quick-reference">YAML query quick reference <a class="section-link" aria-label="Link to section" href="#yaml-query-quick-reference">#</a></h2>
+<p>Use <code>type: query</code> to define a query, <code>dimension:</code> for result grouping, and <code>columns:</code> for output. Filter placement determines whether a predicate applies to source rows, one measure, or aggregated results. For cross-dataset composition, check relationship keys, NULL keys, and groups present on only one side. Use <code>after:</code> for final query operations such as ordering.</p>
 </main></body></html>

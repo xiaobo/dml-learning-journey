@@ -1,8 +1,9 @@
-<!doctype html><html lang="en"><head><meta name="msvalidate.01" content="AF5BC8B1F0D9971E543FA283653FAE8D"><meta name="google-site-verification" content="5xX4nqQeAK4KH9Df5Pa5MWVJwPkuKv9Cz7S8qXCJqx8"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML: shared metrics for reports</title><link rel="stylesheet" href="official.css?v=6a3ff6e4bb"><script src="legacy-routes.js?v=c11d9693ef"></script><meta name="description" content="Define net revenue or gross margin in DML and use it in monthly and regional reports. Inspect the generated SQL, or run it on the same data as an existing report and compare the results."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/index.zh.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/index.ja.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/index.de.html"><link rel="alternate" hreflang="x-default" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><meta property="og:type" content="website"><meta property="og:title" content="DML: shared metrics for reports"><meta property="og:description" content="Define net revenue or gross margin in DML and use it in monthly and regional reports. Inspect the generated SQL, or run it on the same data as an existing report and compare the results."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/index.en.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.en.html">DML</a><nav><a data-text="docs" href="docs.html">Docs</a><a href="learn.en.html">Learn</a></nav><div class="tools"><a href="search.html">Search docs</a><a lang="zh" hreflang="zh" href="index.zh.html">中文</a><a lang="de" hreflang="de" href="index.de.html">Deutsch</a><a lang="ja" hreflang="ja" href="index.ja.html">日本語</a></div></div></header><main id="main"><div class="wrap">
+<!doctype html><html lang="en"><head><meta name="msvalidate.01" content="AF5BC8B1F0D9971E543FA283653FAE8D"><meta name="google-site-verification" content="5xX4nqQeAK4KH9Df5Pa5MWVJwPkuKv9Cz7S8qXCJqx8"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DML: shared metrics for reports</title><link rel="stylesheet" href="official.css?v=24f975969e"><script src="legacy-routes.js?v=c11d9693ef"></script><meta name="description" content="DML is a metric model written in YAML. A report only names the metrics and the grouping it needs; dmlc compiles that into SQL you can review and runs it on the database you already have."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/index.zh.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/index.ja.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/index.de.html"><link rel="alternate" hreflang="x-default" href="https://xiaobo.github.io/dml-learning-journey/index.en.html"><meta property="og:type" content="website"><meta property="og:title" content="DML: shared metrics for reports"><meta property="og:description" content="DML is a metric model written in YAML. A report only names the metrics and the grouping it needs; dmlc compiles that into SQL you can review and runs it on the database you already have."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/index.en.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.en.html">DML</a><nav><a data-text="docs" href="docs.html">Docs</a><a href="learn.en.html">Learn</a></nav><div class="tools"><a href="search.html">Search docs</a><a lang="zh" hreflang="zh" href="index.zh.html">中文</a><a lang="de" hreflang="de" href="index.de.html">Deutsch</a><a lang="ja" hreflang="ja" href="index.ja.html">日本語</a></div></div></header><main id="main"><div class="wrap">
 <div class="hero" id="metric-theatre">
-<h1>Use the same formula across reports</h1>
-<p>Define net revenue or gross margin in DML and use it in monthly and regional reports. Inspect the generated SQL, or run it on the same data as an existing report and compare the results.</p>
-<div class="actions"><a href="docs.html" class="button">Read the docs</a><a href="learn.en.html" class="secondary">Learn with examples</a></div></div>
+<h1>Define each metric once.<br>Every report gets the same number.</h1>
+<p>DML is a metric model written in YAML. A report only names the metrics and the grouping it needs; dmlc compiles that into SQL you can review and runs it on the database you already have.</p>
+<div class="actions"><a href="#refunds" class="button">See an example</a><a href="docs.html" class="secondary">Read the docs</a></div>
+<p class="hero-note">Compiles to DuckDB, PostgreSQL, MySQL, SQL Server, SQLite and AnalyticDB MySQL.</p></div>
 <section id="refunds">
 <h2>What changes when you deduct refunds?</h2>
 <p>The monthly report groups orders by month. The regional report groups them by region. Both use net revenue. Change one line in the model and rerun the original queries.</p>
@@ -19,7 +20,7 @@
 <tr><td>Monthly</td><td>February</td><td>230</td><td>200</td></tr>
 <tr><td>Regional</td><td>East</td><td>250</td><td>210</td></tr>
 <tr><td>Regional</td><td>West</td><td>80</td><td>80</td></tr></tbody></table></div></div>
-<p>Both refunds were in the East: 10 in January and 30 in February. The West had no refunds, so its total stays at 80.</p>
+<p>Both refunds were in the East: 10 in January and 30 in February. The West had no refunds, so its total stays at 80. Neither query changed.</p>
 <details>
 <summary>View the model and both queries</summary>
 <pre><code>dialect: duckdb
@@ -43,10 +44,64 @@ previous_month_net_revenue:
 <h3>Monthly report</h3>
 <pre><code>SELECT dt_month, AGG(net_revenue) FROM MODEL GROUP BY dt_month ORDER BY dt_month</code></pre>
 <h3>Regional report</h3>
-<pre><code>SELECT region, AGG(net_revenue) FROM MODEL GROUP BY region ORDER BY region</code></pre><h3>Compare February with January</h3><p>Use dt_month to select February. With pp, the same measure returns January’s net revenue. After refunds, February is 200 and January is 90.</p><pre><code>SELECT AGG(net_revenue), AGG(previous_month_net_revenue) FROM MODEL WHERE dt_month='2025-02-01'</code></pre><a href="task-examples.zip" class="">Download the runnable examples</a><p>In the extracted project, open the net-revenue folder and run:</p><pre><code>dmlc -q --model=model.dml monthly.sql
-dmlc -q --model=model.dml regional.sql
-dmlc -q --model=after-refunds/model.dml monthly.sql
-dmlc -q --model=after-refunds/model.dml regional.sql
-dmlc -q --model=after-refunds/model.dml previous-month.sql</code></pre></details>
+<pre><code>SELECT region, AGG(net_revenue) FROM MODEL GROUP BY region ORDER BY region</code></pre><h3>Compare February with January</h3><p>Use dt_month to select February. With pp, the same measure returns January’s net revenue. After refunds, February is 200 and January is 90.</p><pre><code>SELECT AGG(net_revenue), AGG(previous_month_net_revenue) FROM MODEL WHERE dt_month='2025-02-01'</code></pre><a href="task-examples.zip" class="">Download the runnable examples</a><p>In the extracted project, open the net-revenue folder and run the commands below. The archive contains no compiler; ask your project administrator or product contact for dmlc and its SHA-256 checksum.</p><pre><code>dmlc -q --with-validation --model=model.dml monthly.sql
+dmlc -q --with-validation --model=model.dml regional.sql
+dmlc -q --with-validation --model=after-refunds/model.dml monthly.sql
+dmlc -q --with-validation --model=after-refunds/model.dml regional.sql
+dmlc -q --with-validation --model=after-refunds/model.dml previous-month.sql</code></pre></details>
+</section>
+<section id="fit">
+<h2>Is DML for you?</h2>
+<div class="fit">
+<div>
+<h3>Worth a try if you</h3>
+<ul>
+<li>Write the same metric (revenue, gross margin, repeat rate) in several reports and SQL scripts, and the numbers often disagree.</li>
+<li>Rewrite a subquery or window function for year-over-year, previous period, year-to-date or share every time the grouping changes.</li>
+<li>See totals grow after joining a lookup table and spend time checking for double counting.</li>
+<li>Need to explain to the business how a number was calculated, and show the SQL behind it.</li></ul></div>
+<div>
+<h3>Probably not needed if you</h3>
+<ul>
+<li>Have one or two simple reports on a single table. Plain SQL is easier.</li>
+<li>Need to place orders, approve requests or write data back to business systems. DML only reads and calculates.</li>
+<li>Only want metric documentation that never runs.</li></ul></div></div>
+</section>
+<section id="for-sql-users">
+<h2>Four things SQL report authors care about</h2>
+<div class="points">
+<div>
+<h3>Aggregate first, then join</h3>
+<p>Measures from different datasets are each aggregated to the query grouping, then combined on shared dimension fields. One-to-many joins do not repeat detail rows in a total. This relies on the declared dataset keys being unique, which dmlc can check against the database.</p>
+<p class="links"><a href="explanation--dimensions.html">Dimensions and grain</a><a href="duplicate-key.en.html">A sale counted twice</a></p></div>
+<div>
+<h3>Comparison periods live on the measure</h3>
+<pre><code>previous_net_revenue: '{net_revenue: pp}'</code></pre>
+<p>pp (previous period), ya (same period a year ago) and ytd (year to date) follow the query’s time grain: monthly queries get the previous month, quarterly queries the previous quarter. No SQL rewrite per grain.</p>
+<p class="links"><a href="reference--modifiers.html">Measure modifiers</a></p></div>
+<div>
+<h3>Ratios aggregate by definition, not by averaging</h3>
+<p>Gross margin is gross profit divided by net revenue. For a cumulative figure, numerator and denominator are summed before dividing: North is 40% in January and 20% in February, so the two months together are 25%, not the 30% average.</p>
+<p class="links"><a href="guide--cumulative-margin-en.html">Year-to-date gross margin</a><a href="reference--semantics.html">Evaluation semantics</a></p></div>
+<div>
+<h3>Readable SQL, comparable results</h3>
+<p>Every model query compiles to SQL for your target database, which you can review before running. When migrating, run the existing SQL and the DML query on the same data and compare row by row.</p>
+<p class="links"><a href="how-to--compile-and-validate.html#5-execute-and-compare-results">Compare on the same data</a></p></div></div>
+</section>
+<section id="start-here">
+<h2>Where to start</h2>
+<div class="routes">
+<div>
+<h3>New to DML</h3>
+<p>Watch the five-scene gross margin animation, then complete the twelve-chapter tutorial in your browser. Nothing to install.</p>
+<p class="links"><a href="learn.en.html">Learn DML</a><a href="journey.en.html">Interactive tutorial</a></p></div>
+<div>
+<h3>You already have SQL reports</h3>
+<p>Start with a definition dispute: the same six orders give a repeat purchase rate of 50% or 25%. Then pick a familiar metric and compare it with your SQL.</p>
+<p class="links"><a href="repeat-purchases.en.html">Repeat purchase case</a><a href="checked-exercise-en.html">Run and check a first report</a></p></div>
+<div>
+<h3>You want the language design</h3>
+<p>How dimensions decide what a row means, at which grain a measure is evaluated, and how a measure value becomes a grouping label.</p>
+<p class="links"><a href="explanation--core-concepts.html">Core concepts</a><a href="reference--semantics.html">Evaluation semantics</a><a href="explanation--measure-as-dimension.html">Measure-as-dimension</a></p></div></div>
 </section></div>
 <nav aria-label="Languages" class="language-links" style="display:flex;flex-wrap:wrap;gap:1em;margin:1.5em 0"><a lang="en" hreflang="en" href="index.en.html">English</a><a lang="zh" hreflang="zh" href="index.zh.html">中文</a><a lang="ja" hreflang="ja" href="index.ja.html">日本語</a><a lang="de" hreflang="de" href="index.de.html">Deutsch</a></nav></main></body></html>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>模型结构 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="本页介绍模型级字段、数据集、列宏和通用元数据。有关包含文件的可见性和名称解析，请参阅模型组合。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--model-structure.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--model-structure.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--model-structure.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--model-structure.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--model-structure.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="模型结构 · DML"><meta property="og:description" content="本页介绍模型级字段、数据集、列宏和通用元数据。有关包含文件的可见性和名称解析，请参阅模型组合。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--model-structure.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--model-structure.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--model-structure.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--model-structure.html">English</a></header><main><h1 id="model-structure">模型结构</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#model-level-fields">模型级字段</a></li><li><a href="#sql-dialect">SQL 方言</a></li><li><a href="#dataset-definition-type-dataset">数据集定义（<code>type: dataset</code>）</a></li><li><a href="#column-macros">列宏</a></li><li><a href="#common-metadata-fields">通用元数据字段</a></li><li><a href="#dialect-and-target-connection">方言与目标连接</a></li><li><a href="#column-metadata-is-not-a-sql-type-declaration">列元数据不是 SQL 类型声明</a></li><li><a href="#system-calendar">系统日历</a></li></ul></details>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>模型结构 · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="本页介绍模型级字段、数据集、列宏和通用元数据。有关包含文件的可见性和名称解析，请参阅模型组合。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--model-structure.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--model-structure.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--model-structure.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--model-structure.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--model-structure.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="模型结构 · DML"><meta property="og:description" content="本页介绍模型级字段、数据集、列宏和通用元数据。有关包含文件的可见性和名称解析，请参阅模型组合。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--model-structure.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--model-structure.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--model-structure.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--model-structure.html">English</a></header><main><h1 id="model-structure">模型结构</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#model-level-fields">模型级字段</a></li><li><a href="#sql-dialect">SQL 方言</a></li><li><a href="#dataset-definition-type-dataset">数据集定义（<code>type: dataset</code>）</a></li><li><a href="#column-macros">列宏</a></li><li><a href="#common-metadata-fields">通用元数据字段</a></li><li><a href="#dialect-and-target-connection">方言与目标连接</a></li><li><a href="#column-metadata-is-not-a-sql-type-declaration">列元数据不是 SQL 类型声明</a></li><li><a href="#system-calendar">系统日历</a></li></ul></details>
 <p>本页介绍模型级字段、数据集、列宏和通用元数据。有关包含文件的可见性和名称解析，请参阅<a href="reference--model-composition.zh.html">模型组合</a>。</p>
 <p><a id="51-model-level-fields"></a></p>
 <h2 id="model-level-fields">模型级字段 <a class="section-link" aria-label="本节链接" href="#model-level-fields">#</a></h2>
@@ -40,9 +40,9 @@
     formula: SUM({销售金额})
 </code></pre>
 <h3 id="sql-dialect">SQL 方言 <a class="section-link" aria-label="本节链接" href="#sql-dialect">#</a></h3>
-<p>经检查的编译器可识别 <code>adb_mysql</code>、<code>duckdb</code>、<code>mssql</code>、<code>mysql</code>、<code>postgres</code> 和 <code>sqlite</code>。如果被检查的模型未声明方言，当前编译器会拒绝该模型。请显式声明目标方言。配置 DuckDB 连接不会改变模型的目标方言。以 DuckDB 为目标时，请声明 <code>dialect: duckdb</code>。</p>
-<p>在这项检查中，BigQuery、Snowflake、Databricks 和 ClickHouse 均无法识别为目标。如果部署要求使用无法识别的引擎，必须先解决该要求，再在该部署中使用 dmlc。</p>
-<p>方言识别与执行验证覆盖范围是两回事。可运行的示例主要验证 DuckDB 的结果，概述中另行记录了面向 SQL Server 的编译情况。这些检查无法证明全部六种引擎的功能一致。请验证生成的 SQL，并在目标数据库上比较结果。生成的 SQL 可能需要多条语句、中间关系和日历对象。</p>
+<p>支持的 SQL 方言目标为 <code>adb_mysql</code>、<code>duckdb</code>、<code>mssql</code>、<code>mysql</code>、<code>postgres</code> 和 <code>sqlite</code>。明确声明目标；配置的 DuckDB 连接不会更改模型的目标方言。当定位DuckDB时声明<code>dialect: duckdb</code>。</p>
+<p>BigQuery、Snowflake、Databricks 和 ClickHouse 不是受支持的目标。在使用 dmlc 进行该部署之前，必须解决对另一个引擎的要求。</p>
+<p>方言识别与执行覆盖是分开的。验证生成的 SQL 并比较目标数据库上的结果。生成的SQL可能需要多个语句、中间关系和日历对象。</p>
 <p><a id="52-dataset-definition-type-dataset"></a></p>
 <h2 id="dataset-definition-type-dataset">数据集定义（<code>type: dataset</code>） <a class="section-link" aria-label="本节链接" href="#dataset-definition-type-dataset">#</a></h2>
 <pre><code class="language-yaml">&lt;name&gt;:
@@ -78,14 +78,14 @@
 <li>必须且只能指定 <code>table:</code> 和 <code>sql:</code> 中的一项（两者互斥）。</li>
 <li><strong><code>table:</code> 声明独占的表归属。</strong> <code>table: policy</code> 表示该物理表归数据集 <code>Policy</code> 所有。其他数据集不得在 <code>sql:</code> 中通过 <code>FROM</code> 或 <code>JOIN</code> 引用物理表名。请写成 <code>from {Policy}</code> 或 <code>join {Policy}</code>（编译器会替换为数据集的查询名称），也可以使用 <code>pk(...).{Policy}.Col</code> 查询属性并省去该连接。要共享表而不声明归属，请用 <code>sql: select * from &lt;table&gt;</code> 代替 <code>table:</code>。</li>
 <li><strong>事实表模式：</strong> 维度数据集（<code>Claim</code>、<code>Policy</code>）使用 <code>table:</code>。仅需要这些属性的事实数据集可以继续使用未声明归属的源表，通过 <code>pk()</code> 查询属性，无需在 <code>sql:</code> 中连接已有归属的表。</li>
-<li><strong>可见性：</strong> 经检查的构建版本支持在同一文件中向前引用后续定义的数据集、指标和列。被包含的文件必须通过自己的定义或包含项解析名称，不能依赖包含它的父文件。请参阅<a href="reference--model-composition.zh.html">模型组合</a>。</li>
+<li><strong>可见性：</strong>支持同一文件正向数据集/指标/列引用。包含的文件必须通过它们自己的定义/包含来解析，而不是通过它们的父文件。参见<a href="reference--model-composition.zh.html">模型组成</a>。</li>
 <li>直接编译文件时，请使用去掉扩展名的文件名作为查询名称（<code>report.dml</code> → <code>report</code>）。</li>
 <li><code>allows:</code> 用于指定哪些物化项可以使用（<code>ALL</code>、<code>NONE</code> 或显式指定的名称）。它不会覆盖指标的维度。</li>
 <li>示例所示的指标查询形式必须指定 <code>columns:</code>。</li>
 <li><code>dimensions[dt]</code> 的值为枚举值：<code>year</code>、<code>quarter</code>、<code>month</code>、<code>week</code>、<code>date</code>、<code>hour</code>。</li>
 <li><code>materialize:</code> 接受标量名称，也接受包含必填项 <code>name:</code> 和可选项 <code>parameters:</code> 的对象。两种写法在同一数据集内标识同一个物化项。</li>
 </ul>
-<p>数据集的 SQL 可以在计算指标前通过受支持的连接、集合合并和子查询来准备数据。<code>UNION ALL</code> 保留每行出现的次数。在各个输入中能唯一标识行的键，在合并后的结果中未必仍然唯一。请为合并后的关系定义行标识，不要假定某个分支原有的键仍然唯一。经检查的示例通过 <code>{DATASET}</code> 引用使用仅定义了列的源数据集。当前可执行程序可以验证这些派生关系，无需依赖不可用的中间表。请检查派生关系的完整键。键唯一时验证通过；键重复时，验证报告会通过 <code>data.issues[].kind: duplicate_key</code> 标明违规；补上缺失的键组成部分后，验证可重新通过。物理数据源缺失会产生 <code>EXECUTION_ERROR</code>，不会报告为键重复。验证不能替代对业务结果的检查。</p>
+<p>数据集SQL可以在指标求值之前准备支持的连接、并集和子查询。 <code>UNION ALL</code> 保留行多重性：单独标识每个输入的键可能无法标识组合的行。定义组合关系的标识，而不是假设分支的原始密钥保持唯一。验证预期连接上的完整派生密钥：唯一关系通过，重复密钥会生成带有 <code>data.issues[].kind: duplicate_key</code> 的违规验证报告，缺少物理源是执行错误，而不是重复密钥发现。验证并不能取代检查业务结果。</p>
 <p><strong>列定义形式</strong>：</p>
 <table>
 <thead>
@@ -137,7 +137,7 @@
 </tr>
 </tbody></table>
 <p>在计算列的公式中，不加花括号的名称会被视为原生 SQL 列。SELECT 中别名的顺序可能让这种写法看起来有效，但它<strong>不会</strong>展开计算列的定义。要在公式中复用该定义，请用花括号括住名称。</p>
-<p>先定义被依赖的对象是为了便于阅读。在经检查的版本中，使用 <code>pk()</code> 引用同一文件中稍后定义的目标可以成功编译。名称无法解析可能是因为缺少包含项、名称拼写有误，或违反了包含文件的可见性规则。请参阅<a href="reference--model-composition.zh.html">模型组合</a>。</p>
+<p>依赖优先排序是一种可读性约定。同一文件中的转发 <code>pk()</code> 目标可以解析；未解析的名称可能表示缺少包含、拼写错误或包含可见性违规。参见<a href="reference--model-composition.zh.html">模型组成</a>。</p>
 <p><a id="56-column-macros"></a></p>
 <h2 id="column-macros">列宏 <a class="section-link" aria-label="本节链接" href="#column-macros">#</a></h2>
 <p>列宏定义多个数据集共用的列：</p>
@@ -181,7 +181,7 @@
 <tr>
 <td><code>prerequisite</code></td>
 <td><code>string</code>（公式）</td>
-<td>限制可在哪些层级定义行或汇总值（适用于度量值、列、dt 宏和 fn 宏）</td>
+<td>限制可在哪些层级定义行或汇总值（适用于指标值、列、dt 宏和 fn 宏）</td>
 </tr>
 </tbody></table>
 <h2 id="dialect-and-target-connection">方言与目标连接 <a class="section-link" aria-label="本节链接" href="#dialect-and-target-connection">#</a></h2>
@@ -192,10 +192,10 @@
 <p>编译报告标量 <code>dialect</code>；离线编译不需要连接。在生成的模型 SQL 被校验、安装、准备或执行之前，运行时会检查所选数据库标识。不兼容的组合报 <code>MODEL_DIALECT_MISMATCH</code>；未知的数据库标识报 <code>CONNECTION_DIALECT_UNKNOWN</code>。两种情况下都不会发送生成的模型 SQL。设置正确的模型方言或选择兼容的连接。选择连接以及在 Model Query 注释中的 SQL 方言都不会重新定向模型。</p>
 <p>配置类型与识别出的连接子协议相互矛盾时会以 <code>CONNECTION_DIALECT_CONFLICT</code> 失败。无模型的原生 SQL 仍是透传。</p>
 <h2 id="column-metadata-is-not-a-sql-type-declaration">列元数据不是 SQL 类型声明 <a class="section-link" aria-label="本节链接" href="#column-metadata-is-not-a-sql-type-declaration">#</a></h2>
-<p>列属性必须符合 DML 架构。请将属性嵌套在目标列下。如果在 <code>columns:</code> 中将 <code>type: text</code> 写在与目标列同级的位置，就会定义另一个名为 <code>type</code> 的列。因此，即使模型通过验证，也无法据此判断目标列的类型。在已验证的构建版本中，写在列下的 <code>type: text</code> 和 <code>type: banana</code> 都会因属性不受支持而被拒绝。这属于元数据架构验证，无法证明系统会对表达式执行完整的静态类型检查。请在数据库中定义物理列的类型。需要转换类型时，请使用受支持的表达式或类型转换。顶层的 <code>type: dataset</code> 和 <code>type: measure</code> 用于标识 DML 对象的种类，并不声明 SQL 值的类型。</p>
+<p>列属性必须符合 DML 架构。属性必须嵌套在目标列之下：如果在 <code>columns:</code> 内放置与目标列同级的 <code>type: text</code>，实际会定义另一个名为 <code>type</code> 的列，因此即使模型被接受，也不能说明目标列的类型。不支持的列属性会作为元数据架构错误被拒绝；这并不是完整的静态表达式类型检查。请在数据库中定义物理列类型，并在需要转换时使用受支持的表达式或强制转换。顶级 <code>type: dataset</code> 和 <code>type: measure</code> 用于标识 DML 对象种类；它们并不声明 SQL 的值类型。</p>
 <h2 id="system-calendar">系统日历 <a class="section-link" aria-label="本节链接" href="#system-calendar">#</a></h2>
-<p>某些连接在首次实际校验或执行时就会初始化 <code>DML_CALENDAR</code>，即使查询没有时间修饰符。日历是滚动的 21 年窗口：从当前年前 10 年到后 11 年的日行（2026 年初始化即 2016–2036，约 7,671 行）。初始化账号需要在目标 schema 中创建并填充该表的权限，后续查询需要读权限。</p>
-<p>如果运行时账户无法创建表，请先让数据库管理员使用相同的 dmlc 构建版本、连接方言和架构初始化日历，再使用运行时账户执行验证。请确认日历覆盖报表期间和比较期间。</p>
-<p>编译产物引用 <code>DML_CALENDAR</code> 但从不包含其 DDL，仅靠编译不会完成预置。可用 <code>dmlc --init --connection=&lt;id&gt;</code> 显式预置，或用 <code>dmlc --init --artifacts=DIR --dialect=&lt;dialect&gt;</code> 产出幂等脚本交给特权账号执行；实际查询或校验在首次使用时也会初始化该表。离线的 <code>--compile</code> 运行不会建表，<code>--embed</code> 产物假定它已存在。</p>
-<p>报表期间与比较期间应保持在日历覆盖范围内。初始化范围之外的行不属于日历，行为未定义：请显式核对边界月份，而不是假设其为空或被填充。窗口随日历滑动——新年首次 dmlc 连接会自动扩展它，重跑旧的预置脚本会把窗口锚定在脚本自己的执行日期。如果报表需要超过 10 年前或 11 年后的期间，请在依赖部署之前先提出该需求。</p>
+<p>即使查询没有显式时间修饰符，某些实时验证或执行路径也需要 <code>DML_CALENDAR</code> 表。日历是一个有界滚动日期窗口。初始化帐户需要在目标架构中创建和填充表的权限。后续查询需要读取访问权限。</p>
+<p>如果运行时帐户无法创建表，请让数据库管理员在验证之前初始化目标架构中的日历。使用目标方言的配置脚本，然后验证日历是否涵盖报告和比较期间。</p>
+<p>编译的工件引用 <code>DML_CALENDAR</code> 但从不包含其 DDL，因此单独编译不会提供它。使用 <code>dmlc --init --connection=&lt;id&gt;</code> 显式配置，或使用 <code>dmlc --init --artifacts=DIR --dialect=&lt;dialect&gt;</code> 发出幂等脚本以供特权帐户运行。脱机 <code>--compile</code> 运行不会创建该表，并且 <code>--embed</code> 输出假定该表已存在。</p>
+<p>将报告期和比较期保持在初始覆盖范围内。该覆盖范围之外的行没有日历成员身份，因此那里的行为未定义。检查配置的行或脚本的实际范围；不要假设缺失的时段是空的或已填满。在受控部署中，显式配置日历而不是依赖自动维护。</p>
 </main></body></html>

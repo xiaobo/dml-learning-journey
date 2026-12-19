@@ -1,7 +1,7 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abfragedeklarationen in YAML · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Diese Seite beschreibt type: query, Spalten, Filter, die Auswahl der Materialisierung und after:. Die Abfrage verwendet dieselben Modellkennzahlen wie die Modellabfrage in SQL."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Abfragedeklarationen in YAML · DML"><meta property="og:description" content="Diese Seite beschreibt type: query, Spalten, Filter, die Auswahl der Materialisierung und after:. Die Abfrage verwendet dieselben Modellkennzahlen wie die Modellabfrage in SQL."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--query-yaml.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--query-yaml.html">English</a> <a lang="zh" hreflang="zh" href="reference--query-yaml.zh.html">中文</a></header><main><h1 id="yaml-query-declarations">Abfragedeklarationen in YAML</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#basic-structure">Grundstruktur</a></li><li><a href="#detail-vs-aggregation">Detail und Aggregation</a></li><li><a href="#auto-join-of-multi-dataset-measures">Automatische Joins für Kennzahlen aus mehreren Datasets</a></li><li><a href="#column-references-in-dml-format">Spaltenreferenzen im DML-Format</a></li><li><a href="#auto-aliasing-and-direct-reference">Automatische Aliaszuordnung und direkte Referenz</a></li><li><a href="#visibility-hidden"><code>visibility: hidden</code></a></li><li><a href="#query-dimension-format">Format für Abfragedimensionen</a></li><li><a href="#filter-placement-hierarchy">Ebenen für die Platzierung von Filtern</a></li><li><a href="#pk-chaining">Verkettung mit <code>pk</code></a></li><li><a href="#after-clause"><code>after:</code>-Klausel</a></li><li><a href="#allows-all"><code>allows: ALL</code></a></li><li><a href="#yaml-syntax-pitfalls">Häufige Fehler in der YAML-Syntax</a></li><li><a href="#yaml-查询速查">Kurzreferenz für YAML-Abfragen</a></li></ul></details>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abfragedeklarationen in YAML · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="Diese Seite beschreibt type: query, Spalten, Filter, die Auswahl der Materialisierung und after:. Die Abfrage verwendet dieselben Modellkennzahlen wie die Modellabfrage in SQL."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Abfragedeklarationen in YAML · DML"><meta property="og:description" content="Diese Seite beschreibt type: query, Spalten, Filter, die Auswahl der Materialisierung und after:. Die Abfrage verwendet dieselben Modellkennzahlen wie die Modellabfrage in SQL."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--query-yaml.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--query-yaml.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--query-yaml.html">English</a> <a lang="zh" hreflang="zh" href="reference--query-yaml.zh.html">中文</a></header><main><h1 id="yaml-query-declarations">Abfragedeklarationen in YAML</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#basic-structure">Grundstruktur</a></li><li><a href="#detail-vs-aggregation">Detail und Aggregation</a></li><li><a href="#auto-join-of-multi-dataset-measures">Automatische Joins für Kennzahlen aus mehreren Datasets</a></li><li><a href="#column-references-in-dml-format">Spaltenreferenzen im DML-Format</a></li><li><a href="#auto-aliasing-and-direct-reference">Automatische Aliaszuordnung und direkte Referenz</a></li><li><a href="#visibility-hidden"><code>visibility: hidden</code></a></li><li><a href="#query-dimension-format">Format für Abfragedimensionen</a></li><li><a href="#filter-placement-hierarchy">Ebenen für die Platzierung von Filtern</a></li><li><a href="#pk-chaining">Verkettung mit <code>pk</code></a></li><li><a href="#after-clause"><code>after:</code>-Klausel</a></li><li><a href="#allows-all"><code>allows: ALL</code></a></li><li><a href="#yaml-syntax-pitfalls">Häufige Fehler in der YAML-Syntax</a></li><li><a href="#yaml-query-quick-reference">YAML Kurzreferenz abfragen</a></li></ul></details>
 <p>Diese Seite beschreibt <code>type: query</code>, Spalten, Filter, die Auswahl der Materialisierung und <code>after:</code>. Die Abfrage verwendet dieselben Modellkennzahlen wie <a href="reference--model-query-sql.de.html">die Modellabfrage in SQL</a>.</p>
 <blockquote>
-<p><strong>Dateinamensbeschränkung:</strong> Beim Kompilieren einer <code>.dml</code>-Datei mit <code>dmlc -c</code> muss der <code>type: query</code>-Blockname dem Dateinamen (ohne <code>.dml</code>) entsprechen. Beispielsweise muss eine Datei namens <code>my_report.dml</code> <code>my_report: type: query</code> enthalten, nicht <code>some_other_name: type: query</code>. Der Compiler weist Abweichungen zurück mit: <code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code>. Eine <code>.dml</code>-Datei enthält <strong>nur einen</strong> <code>type: query</code>-Block: Compile und Execute weisen Mehrabfragedateien mit <code>only one model query is allowed. found: [...]</code> zurück. Beachten Sie, dass <code>--lint</code> nur Syntax und Schema prüft und diese Beschränkung <strong>nicht</strong> meldet (geprüfter Build 2026-11-29), sodass ein reines Lint-CI-Gate eine Datei passieren lassen kann, die die Kompilierung später zurückweist — kompilieren Sie in CI statt nur zu linten.</p>
+<p><strong>Dateinamensbeschränkung:</strong> Beim Kompilieren einer <code>.dml</code>-Datei mit <code>dmlc -c</code> muss der <code>type: query</code>-Blockname dem Dateinamen (ohne <code>.dml</code>) entsprechen. Beispielsweise muss eine Datei namens <code>my_report.dml</code> <code>my_report: type: query</code> enthalten, nicht <code>some_other_name: type: query</code>. Der Compiler weist Abweichungen zurück mit: <code>query name should be &lt;filename&gt; (the same as filename) instead of &lt;block_name&gt;</code>. Eine <code>.dml</code>-Datei enthält <strong>nur einen</strong> <code>type: query</code>-Block: Compile und Execute weisen Mehrabfragedateien mit <code>only one model query is allowed. found: [...]</code> zurück. Kompilieren Sie jede Abfrage in CI, um Fehler bei Dateinamen und Abfrageanzahl zu erkennen.</p>
 </blockquote>
 <p><a id="41-basic-structure"></a></p>
 <h2 id="basic-structure">Grundstruktur <a class="section-link" aria-label="Link zum Abschnitt" href="#basic-structure">#</a></h2>
@@ -17,8 +17,8 @@
         UmsatzZumVorjahr:
             formula: '{Umsatz: yoy}'
 </code></pre>
-<p><code>columns:</code> ist erforderlich. Seine Nicht-Dimensionsschlüssel benennen Ausgabespalten; ihre Werte sind Formeln oder direkte Measure-Referenzen. Ein optionales <code>dataset:</code> wählt einen treibenden Datensatz. Allein ist es eine Detailabfrage; zusammen mit <code>columns.dimension</code> ist es <a href="explanation--aggregate-on-drive.de.html">aggregate-on-drive</a> (die Datensatzgranularität muss gleich oder feiner als die Abfragegranularität sein).</p>
-<p>Abfragefilter haben die folgenden Formen. Jeder Schlüssel benennt einen Filter, den Modifikatoren in Kennzahlreferenzen ansprechen können.</p>
+<p><code>columns:</code> ist erforderlich. Seine Nicht-Dimensionsschlüssel benennen Ausgabespalten; ihre Werte sind Formeln oder direkte Kennzahlreferenzen. Ein optionales <code>dataset:</code> wählt einen treibenden Datensatz. Allein ist es eine Detailabfrage; zusammen mit <code>columns.dimension</code> ist es <a href="explanation--aggregate-on-drive.de.html">aggregate-on-drive</a> (die Dataset-Granularität muss gleich oder feiner als die Abfragegranularität sein).</p>
+<p>Abfragefilter können benannt oder anonym sein. Benennen Sie eine Bedingung, wenn mehrere Kennzahlen sie verwenden.</p>
 <table>
 <thead>
 <tr>
@@ -35,18 +35,28 @@
 <td>Prüfung, ob der Wert in der Liste enthalten ist</td>
 </tr>
 <tr>
+<td><code>&lt;column&gt;: {range: [lo, hi]}</code></td>
+<td>Spaltenbereich einschließlich beider Grenzen</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;: {column: &lt;column&gt;, range: [lo, hi]}</code></td>
+<td>Benannter Bereich für eine angegebene Spalte</td>
+</tr>
+<tr>
 <td><code>&lt;name&gt;: {column: &lt;column&gt;, Wert: &lt;Wert&gt;}</code></td>
 <td>Benannter Gleichheitsfilter für eine explizit angegebene Spalte</td>
 </tr>
 <tr>
-<td><code>&lt;name&gt;: {column: &lt;column&gt;, range: [lo, hi]}</code></td>
-<td>Benannter Bereichsfilter für eine explizit angegebene Spalte, einschließlich beider Grenzen</td>
+<td><code>&lt;name&gt;: {formula: 'Marke = 1 OR store = 3'}</code></td>
+<td>Benanntes boolesches Prädikat</td>
 </tr>
 <tr>
-<td><code>&lt;name&gt;: {visibility: hidden, default: on}</code></td>
-<td>Ausgeblendeter Filter mit aktiviertem Standardwert</td>
+<td><code>"Marke = 1 OR store = 3":</code></td>
+<td>Anonymes Prädikat mit leerem Wert</td>
 </tr>
 </tbody></table>
+<p>Wählen Sie genau eine der Optionen <code>Wert</code>, <code>range</code> oder <code>formula</code>. Nur strukturierte Wert- und Bereichsfilter erlauben <code>column</code>. Optionen wie <code>visibility: hidden</code> und <code>default: off</code> benötigen eine Filterbedingung.</p>
+<p>Ein Filtername muss sich von allen in der Abfrage sichtbaren Spaltennamen unterscheiden. Kurzformen wie <code>Marke: {Wert: 1}</code> verwenden direkt die Spalte. Um mit <a href="reference--modifiers.de.html"><code>-f</code></a> nur eine Bedingung zu entfernen, geben Sie ihr einen eigenen Namen wie <code>selected_brand</code>.</p>
 <p>Die <a href="#48-filter-placement-hierarchy">Regeln zur Filterplatzierung</a> legen fest, welcher Verarbeitungsstufe die einzelnen Prädikate zugeordnet werden.</p>
 <p><a id="42-detail-vs-aggregation"></a></p>
 <h2 id="detail-vs-aggregation">Detail und Aggregation <a class="section-link" aria-label="Link zum Abschnitt" href="#detail-vs-aggregation">#</a></h2>
@@ -61,17 +71,17 @@
 <tbody><tr>
 <td>Aggregation</td>
 <td>nur <code>columns.dimension</code> (kein <code>dataset:</code>)</td>
-<td>Measures erlaubt; jedes Measure bringt seine Grundgesamtheit mit</td>
+<td>Kennzahlen erlaubt; jede Kennzahl bringt ihre eigene Grundgesamtheit mit</td>
 </tr>
 <tr>
 <td>Detail</td>
 <td>nur <code>dataset: DATASET_NAME</code> (kein <code>columns.dimension</code>)</td>
-<td>Zeilenerhaltend; rohe Spalten (und Detail-Measure-Bindungen bei Verwendung)</td>
+<td>Zeilenerhaltend; rohe Spalten (sowie Detail-Kennzahlbindungen, falls verwendet)</td>
 </tr>
 <tr>
 <td>Aggregate-on-drive</td>
 <td><strong>sowohl</strong> <code>dataset:</code> als auch <code>columns.dimension</code></td>
-<td>Der Datensatz ist die treibende Zeilenmenge; muss gleich oder feiner als die Abfragegranularität sein; Measures rollen auf <code>columns.dimension</code> hoch</td>
+<td>Der Datensatz ist die treibende Zeilenmenge; seine Granularität muss gleich oder feiner als die Abfragegranularität sein; Kennzahlen werden auf <code>columns.dimension</code> hochaggregiert</td>
 </tr>
 </tbody></table>
 <pre><code class="language-yaml"># Detail query — one row per dataset identity
@@ -98,7 +108,7 @@ merchant_duplicate_payments:
 <p>Wenn eine Aggregatabfrage Kennzahlen aus <strong>verschiedenen Datasets</strong> referenziert, werden diese nach den Regeln eines <strong>FULL OUTER JOIN</strong> über die gemeinsamen Dimensionsfelder zusammengeführt. Zeilen, die nur in einem Dataset vorkommen, erscheinen ebenfalls. Die Kennzahlen des jeweils anderen Datasets haben den Wert NULL.</p>
 <p>Der <strong>ausgegebene</strong> Join-Typ folgt dem Zeilenmengenvertrag, den der Compiler beweisen kann. Die Kompositionsvorlage beginnt mit Schlüsselvereinigungs- / <code>FULL OUTER JOIN</code>-Semantik. Ein positiver konjunktiver Filter wie <code>"{primary_measure} is not null":</code> kann nur in der Sekundärquelle vorhandene Zeilen entfernen, wenn die Kennzahl eine nicht aufgefüllte Kennzahl der treibenden Quelle ist, deren Nicht-Null-Wert auf einer fehlenden Zeile nicht erzeugt werden kann. Wenn der Compiler diese Form beweist, bleibt der informative Hinweis zur Schlüsselvereinigung aus, und der ausgegebene Join kann in Richtung <code>LEFT JOIN</code> reduziert werden; bewiesene Schutzbedingungen auf beiden Seiten können ihn in Richtung <code>INNER JOIN</code> reduzieren.</p>
 <p>Wählen Sie die Schutzbedingung bewusst. Eine dedizierte Präsenzkennzahl wie ein nicht aufgefülltes <code>COUNT(1)</code> behält die primäre Zeilenmenge exakt bei. Eine fachliche Kennzahl wie <code>SUM(amount)</code> ist ein strengerer Filter: Sie entfernt auch reale Primärgruppen, deren Wert NULL ist. Dieses strengere Ergebnis ist häufig beabsichtigt, aber nicht derselbe Vertrag wie exakte Präsenz. Fill, <code>coalesce</code>, zeitverschobene oder auf eine andere Ebene umgeschlüsselte Werte, Fenster, Kennzahlen der Sekundärquelle und quellenübergreifende Kombinationen jenseits einfacher NULL-propagierender Arithmetik beweisen die treibende Zeilenmenge nicht. Eine innerhalb einer Quelle berechnete Kennzahl erfüllt die Bedingung unabhängig von ihrer Formel, weil die fehlende Seite eines Outer Joins NULL ist, wie die Spalte auch berechnet wurde. Der informative Hinweis bleibt bestehen, wenn der Compiler die Schutzbedingung nicht beweisen kann. Der INFO-Hinweis selbst lässt <code>--strict</code> nicht fehlschlagen. Halten Sie Schutzbedingungen für die Zeilenmenge aus <code>after:</code> heraus, damit sie für Herkunft, Prüfung und Wiederverwendung sichtbar bleiben.</p>
-<p>Der Ausdruck muss als Schlüssel angegeben werden: <code>"{expr}":</code> mit leerem Wert. <code>name: {condition: …}</code> entspricht nicht dem Schema.</p>
+<p>Für einen ungefilterten Existenznachweis verwenden Sie <code>"{present} is not null":</code>. Eine gefilterte Anzahl kann null sein. Prüfen Sie sie mit <code>&gt; 0</code>, damit nur Gruppen mit passenden Zeilen bleiben. Siehe <a href="how-to--design-measures.de.html#independent-aggregates">unabhängige Aggregationen</a>.</p>
 <p><a id="44-column-references-in-dml-format"></a></p>
 <h2 id="column-references-in-dml-format">Spaltenreferenzen im DML-Format <a class="section-link" aria-label="Link zum Abschnitt" href="#column-references-in-dml-format">#</a></h2>
 <table>
@@ -172,37 +182,32 @@ merchant_duplicate_payments:
 </ul>
 <p><a id="46-visibility-hidden"></a></p>
 <h2 id="visibility-hidden"><code>visibility: hidden</code> <a class="section-link" aria-label="Link zum Abschnitt" href="#visibility-hidden">#</a></h2>
-<p>Blendet eine Spalte in der endgültigen Abfrageausgabe aus. In temporären Zwischentabellen bleibt sie verfügbar.</p>
+<p><code>visibility: hidden</code> markiert ein Feld als reines Berechnungsfeld. Es ist nicht Teil des endgültigen Leistungsvertrags.</p>
 <table>
 <thead>
 <tr>
 <th>Aspekt</th>
-<th>Verhalten</th>
+<th>Regel</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Abschließendes SELECT</td>
-<td>Ausgeblendete Spalten fehlen normalerweise in der Ausgabe. Wenn ein Filter oder eine HAVING-Klausel eine ausgeblendete Spalte referenziert, kann sie in die endgültige Ausgabe übernommen werden. Prüfen Sie das generierte SQL, bevor Sie angeben, welche Spalten die Ausgabe genau enthält.</td>
+<td>Endgültige Ausgabe</td>
+<td>Ausgeblendete Felder sollten nicht als Ausgabespalten ausgewählt werden</td>
 </tr>
 <tr>
-<td>Temporäre Zwischentabellen</td>
-<td>Ausgeblendete Spalten <strong>bleiben</strong> für JOIN-Bedingungen und <code>filters:</code> verfügbar</td>
+<td>Filter und Beziehungen</td>
+<td>Ausgeblendete Felder können weiterhin an Filtern und Beziehungslogik beteiligt sein</td>
 </tr>
 <tr>
-<td><code>filters:</code> mit Referenzen auf ausgeblendete Dimensionsfelder</td>
-<td>Die Kompilierung gelingt, kann aber zu restriktiveren Join-Typen bei optionalen Joins führen und die Materialisierung von Hilfsergebnissen erzwingen. Prüfen Sie das generierte SQL.</td>
+<td><code>after:</code> SQL</td>
+<td>Verweisen Sie nicht namentlich auf ausgeblendete Felder. Sie sind keine Ausgabespalten</td>
 </tr>
 <tr>
-<td>SQL unter <code>after:</code> mit namentlichen Referenzen auf ausgeblendete Dimensionsfelder</td>
-<td><strong>Schlägt fehl</strong> — <code>query columns refer to nonexistence source column</code></td>
-</tr>
-<tr>
-<td>PK-Kette</td>
-<td><strong>Bleibt intakt</strong> — <code>visibility: hidden</code> allein löst keine PK-Warnung aus</td>
+<td>Vertragsberichte</td>
+<td>Kompilieren Sie, überprüfen Sie die ausgewählten Spalten und validieren Sie die tatsächliche Ausgabeform</td>
 </tr>
 </tbody></table>
-<p><strong>Hinweis:</strong> Entfernen Sie <code>visibility: hidden</code>, wenn <code>after:</code> das Dimensionsfeld namentlich referenziert. Behalten Sie die Einstellung bei, wenn <code>after:</code> ausschließlich Kennzahlenspalten verwendet. Kompilieren Sie bei Ausgaben mit einem Ausgabevertrag die Abfrage und prüfen Sie, dass keine ausgeblendete Hilfsspalte im Endergebnis erscheint. Zusätzliche Spalten sind nur zulässig, wenn der Ausgabevertrag sie ausdrücklich erlaubt.</p>
-<p><strong>Gültige YAML-Schreibweisen:</strong> <code>- dim: {visibility: hidden}</code> oder eine verschachtelte Map, deren Schlüssel <strong>unter</strong> dem dim-Eintrag stehen. Steht <code>visibility:</code> auf derselben Einrückungsebene wie der dim-Schlüssel, meldet die Schemaprüfung einen Fehler wegen zu geringer Einrückung. Verwenden Sie die Inline-Form oder die verschachtelte Form. Prüfen Sie bei alleiniger Verwendung von <code>dmlc -c</code> immer das kompilierte SELECT (die Schemaprüfung läuft im Editor oder mit <code>dmlc --lint</code>).</p>
+<p>Verwenden Sie <code>- dim: {visibility: hidden}</code> oder die entsprechende verschachtelte Objektform. Behalten Sie <code>visibility:</code> unter dem Dimensionseintrag; Eine falsche Einrückung ist ein Schemafehler. Entfernen Sie die Markierung, wenn das Feld im Bericht sichtbar sein muss.</p>
 <p><a id="47-query-dimension-format"></a></p>
 <h2 id="query-dimension-format">Format für Abfragedimensionen <a class="section-link" aria-label="Link zum Abschnitt" href="#query-dimension-format">#</a></h2>
 <pre><code class="language-yaml">columns:
@@ -259,7 +264,7 @@ columns:
 </tbody></table>
 <p>Wenn Sie eine <code>WHERE</code>-Bedingung auf Quelldaten als Auswahlbedingung für die Eingabe einer Kennzahl formulieren, ändert sich, welche Ergebniszeilen vorhanden sind. Ausgenommen sind Fälle, in denen Gruppen, die ausschließlich ausgeschlossene Zeilen enthalten, unmöglich sind oder laut Vertrag mit vorhandenen Gruppen mit NULL-Kennzahlwerten gleichwertig sind. Weisen Sie ausdrücklich nach, dass diese Ausnahme greift. Wenn sie nicht greift oder unklar ist, ob sie greift, behalten Sie eine Formulierung bei, die Zeilen entfernt.</p>
 <p><strong>Semantik strukturierter Bereiche:</strong> <code>range: [start, end]</code> in <code>filters:</code> der Abfrage schließt auf der mit <code>dt_&lt;grain&gt;</code> deklarierten Ebene beide Grenzwerte ein. Verwenden Sie für Tagesdaten aus 2025 den Bereich <code>['2025-01-01', '2025-12-31']</code> und für Monatsdaten den Bereich <code>['2025-01-01', '2025-12-01']</code>. Ein SQL-Dialekt kann den Bereich mit einer exklusiven physischen Obergrenze wie <code>&lt; dateadd(day, 1, end)</code> umsetzen. Der als Ende eingegebene DML-Wert bleibt der letzte eingeschlossene Wert.</p>
-<p><strong>Liste oder Bereich – ein häufiger Fehler:</strong> Ein einfacher Listenwert <code>dim: ['a', 'b']</code> wird zu <code>WHERE dim IN ('a', 'b')</code> kompiliert (exakte Übereinstimmung mit einem der beiden Werte), <strong>nicht</strong> zu einem Bereich mit eingeschlossenen Grenzwerten. Bei Datumsdimensionen kann das unbemerkt Daten auslassen. <code>dt_date: ['2024-01-01', '2025-12-31']</code> liefert nur Zeilen für diese beiden Tage und deckt nicht den gesamten Zeitraum von 2 Jahren ab. Verwenden Sie für Intervalle mit eingeschlossenen Grenzwerten immer <code>range: [start, end]</code>:</p>
+<p><strong>Liste vs. Bereich – eine übliche Fußwaffe:</strong> Ein bloßer Listenwert <code>dim: ['a', 'b']</code> wird zu <code>WHERE dim IN ('a', 'b')</code> kompiliert (exakte Übereinstimmung dieser beiden Werte), <strong>nicht</strong> zu einem inklusiven Bereich. Bei Datumsdimensionen ist dies eine leicht zu übersehende Datenverlustfalle: <code>dt_date: ['2024-01-01', '2025-12-31']</code> gibt nur Zeilen an diesen beiden Tagen zurück, nicht die gesamte 2-Jahresspanne. Verwenden Sie immer <code>range: [start, end]</code>, wenn Sie ein inklusives Intervall meinen:</p>
 <pre><code class="language-yaml"># Wrong — only 2 days of data
 filters:
     dt_date: ['2024-01-01', '2025-12-31']
@@ -315,7 +320,7 @@ columns:
     ZentralenOrganisation: pk({ZentralenID}).{Kundenverzeichnis}.Organisationsnummer
     KontaktnameZentrale: pk({ZentralenOrganisation}).{Organisationsverzeichnis}.Mitarbeitername
 </code></pre>
-<p>Im geprüften Build werden Vorwärtsreferenzen innerhalb derselben Datei unterstützt, auch für Spaltenabhängigkeiten und <code>pk()</code>-Ziele. Führen Sie Abhängigkeiten zur besseren Lesbarkeit zuerst auf. Für eingebundene Dateien gelten eigene Sichtbarkeitsgrenzen. Siehe <a href="reference--model-composition.de.html">Modellkomposition</a>.</p>
+<p>Es werden Vorwärtsverweise auf dieselbe Datei unterstützt, einschließlich Spaltenabhängigkeiten und <code>pk()</code>-Zielen. Behalten Sie zur besseren Lesbarkeit die Reihenfolge der Abhängigkeiten bei. Includes haben eine separate Sichtbarkeitsgrenze; siehe <a href="reference--model-composition.de.html">Modellzusammensetzung</a>.</p>
 <p><a id="410-after-clause"></a></p>
 <h2 id="after-clause"><code>after:</code>-Klausel <a class="section-link" aria-label="Link zum Abschnitt" href="#after-clause">#</a></h2>
 <p><code>after:</code> ist optional. Ohne diese Klausel sortiert der Compiler aufsteigend nach den <strong>sichtbaren Ausgabespalten</strong>, die er den Dimensionsfeldern der Abfrage zuordnet. Dabei folgt er der aufgelösten Reihenfolge der Dimensionsfelder. Bei einem ausgeblendeten Dimensionsfeld kann für die Sortierung daher der Alias einer sichtbaren Abfragespalte anstelle des in der Definition angegebenen Feldnamens verwendet werden. Wenn in der Ausgabe keine Dimension wirksam ist, ist keine Zeilenreihenfolge garantiert. Fehlt die Sortierangabe für NULL, gilt der Standard des Zieldialekts.</p>
@@ -349,6 +354,6 @@ columns:
 <li><strong><code>dataset:</code> bei zusammengesetzten Kennzahlen</strong>: Falsch. Lassen Sie <code>dataset:</code> weg, wenn die Formel auf andere Kennzahlen verweist.</li>
 <li><strong>Unterschiedliche Namen für ein Dimensionsfeld in verschiedenen Datensätzen</strong>: Verwenden Sie einen einheitlichen Namen (z. B. <code>tag_id</code>) und hinterlegen Sie die Zuordnung unter <code>columns:</code>.</li>
 </ul>
-<h2 id="yaml-查询速查">Kurzreferenz für YAML-Abfragen <a class="section-link" aria-label="Link zum Abschnitt" href="#yaml-查询速查">#</a></h2>
-<p>Definieren Sie die Abfrage mit <code>type: query</code>. Geben Sie mit <code>dimension:</code> die Gruppierung des Ergebnisses und mit <code>columns:</code> die Ausgabe an. Wo eine Filterbedingung steht, bestimmt, ob sie auf Quellzeilen, eine einzelne Kennzahl oder das aggregierte Ergebnis angewendet wird. Prüfen Sie beim Kombinieren von Datensätzen zuerst die Verknüpfungsschlüssel, Schlüssel mit dem Wert NULL und Gruppen, die nur auf einer Seite vorkommen. Verwenden Sie <code>after:</code> für Abfrageoperationen wie die abschließende Sortierung.</p>
+<h2 id="yaml-query-quick-reference">YAML Kurzreferenz abfragen <a class="section-link" aria-label="Link zum Abschnitt" href="#yaml-query-quick-reference">#</a></h2>
+<p>Verwenden Sie <code>type: query</code>, um eine Abfrage zu definieren, <code>dimension:</code> für die Ergebnisgruppierung und <code>columns:</code> für die Ausgabe. Die Filterplatzierung bestimmt, ob ein Prädikat auf Quellzeilen, eine Kennzahl oder aggregierte Ergebnisse angewendet wird. Überprüfen Sie für die datensatzübergreifende Zusammensetzung Beziehungsschlüssel, NULL Schlüssel und Gruppen, die nur auf einer Seite vorhanden sind. Verwenden Sie <code>after:</code> für abschließende Abfragevorgänge wie die Bestellung.</p>
 </main></body></html>

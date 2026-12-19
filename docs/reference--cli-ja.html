@@ -1,5 +1,5 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>コマンドラインリファレンス · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="dmlc [options] [&lt;file&gt;] — モードフラグを付けない場合、&lt;file&gt; または stdin のクエリを実行します（-q/--query は省略可能）。値は --option=VALUE の形式で指定します。省略時は以下のデフォルトが適用されます。dmlc --help は主要なサブセットを、dmlc --advanced-help は本ページに載せていない内部向けモードを含む全フラグを表示します"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--cli.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="コマンドラインリファレンス · DML"><meta property="og:description" content="dmlc [options] [&lt;file&gt;] — モードフラグを付けない場合、&lt;file&gt; または stdin のクエリを実行します（-q/--query は省略可能）。値は --option=VALUE の形式で指定します。省略時は以下のデフォルトが適用されます。dmlc --help は主要なサブセットを、dmlc --advanced-help は本ページに載せていない内部向けモードを含む全フラグを表示します"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--cli-de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--cli.html">English</a> <a lang="zh" hreflang="zh" href="reference--cli-zh.html">中文</a></header><main><h1 id="コマンドラインリファレンス">コマンドラインリファレンス</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#モードいずれか-1-つ">モード（いずれか 1 つ）</a></li><li><a href="#共通オプション">共通オプション</a></li><li><a href="#結果オプション">結果オプション</a></li><li><a href="#コンパイルオプション">コンパイルオプション</a></li><li><a href="#クエリオプション">クエリオプション</a></li><li><a href="#to-dml-オプション">To-DML オプション</a></li><li><a href="#prettify-オプション">Prettify オプション</a></li><li><a href="#explain-change-オプション">Explain-change オプション</a></li><li><a href="#出力拡張子">出力拡張子</a></li><li><a href="#終了コードとレポート">終了コードとレポート</a></li><li><a href="#環境変数">環境変数</a></li><li><a href="#注意">注意</a></li></ul></details>
-<p><code>dmlc [options] [&lt;file&gt;]</code> — モードフラグを付けない場合、<code>&lt;file&gt;</code> または stdin のクエリを実行します（<code>-q</code>/<code>--query</code> は省略可能）。値は <code>--option=VALUE</code> の形式で指定します。省略時は以下のデフォルトが適用されます。<code>dmlc --help</code> は主要なサブセットを、<code>dmlc --advanced-help</code> は本ページに載せていない内部向けモードを含む全フラグを表示します。</p>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>コマンドラインリファレンス · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="dmlc [options] [&lt;file&gt;] — モードフラグを付けない場合、&lt;file&gt; または stdin のクエリを実行します（-q/--query は省略可能）。値は --option=VALUE の形式で指定します。省略時は以下のデフォルトが適用されます。dmlc --help は主要なサブセットを、dmlc --advanced-help は本ページに載せていない高度なモードを含む全フラグを表示します。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--cli.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-zh.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><meta property="og:type" content="website"><meta property="og:title" content="コマンドラインリファレンス · DML"><meta property="og:description" content="dmlc [options] [&lt;file&gt;] — モードフラグを付けない場合、&lt;file&gt; または stdin のクエリを実行します（-q/--query は省略可能）。値は --option=VALUE の形式で指定します。省略時は以下のデフォルトが適用されます。dmlc --help は主要なサブセットを、dmlc --advanced-help は本ページに載せていない高度なモードを含む全フラグを表示します。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--cli-ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="reference--cli-de.html">Deutsch</a> <a lang="en" hreflang="en" href="reference--cli.html">English</a> <a lang="zh" hreflang="zh" href="reference--cli-zh.html">中文</a></header><main><h1 id="コマンドラインリファレンス">コマンドラインリファレンス</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#モードいずれか-1-つ">モード（いずれか 1 つ）</a></li><li><a href="#共通オプション">共通オプション</a></li><li><a href="#結果オプション">結果オプション</a></li><li><a href="#コンパイルオプション">コンパイルオプション</a></li><li><a href="#クエリオプション">クエリオプション</a></li><li><a href="#to-dml-オプション">To-DML オプション</a></li><li><a href="#prettify-オプション">Prettify オプション</a></li><li><a href="#explain-change-オプション">Explain-change オプション</a></li><li><a href="#出力拡張子">出力拡張子</a></li><li><a href="#終了コードとレポート">終了コードとレポート</a></li><li><a href="#環境変数">環境変数</a></li><li><a href="#注意">注意</a></li></ul></details>
+<p><code>dmlc [options] [&lt;file&gt;]</code> — モードフラグを付けない場合、<code>&lt;file&gt;</code> または stdin のクエリを実行します（<code>-q</code>/<code>--query</code> は省略可能）。値は <code>--option=VALUE</code> の形式で指定します。省略時は以下のデフォルトが適用されます。<code>dmlc --help</code> は主要なサブセットを、<code>dmlc --advanced-help</code> は本ページに載せていない高度なモードを含む全フラグを表示します。</p>
 <h2 id="モードいずれか-1-つ">モード（いずれか 1 つ） <a class="section-link" aria-label="この節へのリンク" href="#モードいずれか-1-つ">#</a></h2>
 <table>
 <thead>
@@ -10,7 +10,7 @@
 </thead>
 <tbody><tr>
 <td><code>-q</code>, <code>--query</code></td>
-<td><code>&lt;file&gt;</code> または stdin のクエリを実行（デフォルトモード）。クエリ専用の面：アドホックな書き込み SQL はすべての接続で拒否されます（<code>READ_ONLY_VIOLATION</code>）。必要に応じてマテリアライズプロシージャを自動インストール・更新します。</td>
+<td><code>&lt;file&gt;</code> または stdin のクエリを実行（デフォルトモード）。クエリ専用の面：アドホックな書き込み SQL はすべての接続で拒否されます（<code>READ_ONLY_VIOLATION</code>）。クエリに必要な管理対象ランタイムオブジェクトには、書き込み可能な接続での書き込み権限が必要な場合があります。</td>
 </tr>
 <tr>
 <td><code>-c</code>, <code>--compile</code></td>
@@ -19,10 +19,6 @@
 <tr>
 <td><code>--validate</code></td>
 <td>クエリやモデルを実行せずに検証します（宣言キーとデータベース受容性のレポート）。</td>
-</tr>
-<tr>
-<td><code>--lint</code></td>
-<td>DML/Model クエリファイルの構文をチェックします。</td>
 </tr>
 <tr>
 <td><code>-t</code>, <code>--to-dml</code></td>
@@ -38,7 +34,7 @@
 </tr>
 <tr>
 <td><code>--init</code></td>
-<td>モデル非依存のランタイム（カレンダー + マテリアライズカタログ/プロシージャ）を接続先にインストール、または <code>--artifacts</code> でスクリプトを出力します。</td>
+<td>モデル非依存のランタイムオブジェクトを接続先にインストール、または <code>--artifacts</code> でスクリプトを出力します。</td>
 </tr>
 <tr>
 <td><code>-s</code>, <code>--setup</code></td>
@@ -130,7 +126,7 @@
 </thead>
 <tbody><tr>
 <td><code>--artifacts=DIR</code></td>
-<td>メイン SQL、setup/prepare SQL、デバッグファイルを <code>DIR</code> に保存します。</td>
+<td>メイン SQL と補助的なコンパイル成果物を <code>DIR</code> に保存します。</td>
 </tr>
 <tr>
 <td><code>--embed</code></td>
@@ -142,7 +138,11 @@
 </tr>
 <tr>
 <td><code>--normalize-names=true|false</code></td>
-<td><code>false</code> で SQL 識別子の表記を維持します（デフォルト <code>true</code>）。</td>
+<td><code>false</code> で SQL 識別子の表記を維持します（デフォルト <code>true</code>）。 <code>--compile</code> との併用は通常の SQL に限ります。</td>
+</tr>
+<tr>
+<td><code>--query-name=NAME</code></td>
+<td>複数のクエリを含む <code>.dml</code> ファイルから 1 件を選択します。</td>
 </tr>
 </tbody></table>
 <h2 id="クエリオプション">クエリオプション <a class="section-link" aria-label="この節へのリンク" href="#クエリオプション">#</a></h2>
@@ -200,7 +200,7 @@
 </tr>
 <tr>
 <td><code>--materialize[=NAME]</code></td>
-<td>各データセットにマテリアライズを追加。<code>NAME</code> を省略すると自動で <code>MAZ_</code> 名が付きます。</td>
+<td>各データセットにマテリアライズを追加。<code>NAME</code> を省略すると自動名が付きます。</td>
 </tr>
 </tbody></table>
 <h2 id="prettify-オプション">Prettify オプション <a class="section-link" aria-label="この節へのリンク" href="#prettify-オプション">#</a></h2>
@@ -231,7 +231,7 @@
 </thead>
 <tbody><tr>
 <td><code>--measure=NAME</code></td>
-<td>モデル内の対象メジャー名。</td>
+<td>モデル内の対象指標名。</td>
 </tr>
 <tr>
 <td><code>--dim_dt=FIELD</code></td>
@@ -247,7 +247,7 @@
 </tr>
 <tr>
 <td><code>--formula=FORMULA</code></td>
-<td>構造要因分解のためのメジャー分解式（例: <code>{店舗数} * {sales_per_store}</code>）。</td>
+<td>構造要因分解のための指標分解式（例: <code>{店舗数} * {sales_per_store}</code>）。</td>
 </tr>
 <tr>
 <td><code>--dimensions=LIST</code></td>
@@ -311,7 +311,7 @@
 <td><code>.json</code>、<code>.csv</code></td>
 </tr>
 <tr>
-<td>lint、setup、list-columns</td>
+<td>setup、list-columns</td>
 <td><code>.json</code>、<code>.txt</code></td>
 </tr>
 </tbody></table>

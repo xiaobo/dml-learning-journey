@@ -1,31 +1,39 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Materialization: from declaration to confirmed results · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Check three things: correct results, query hits the materialization, and results stay correct after updates. Adding a declaration or seeing shorter SQL does not prove the optimization is done."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow-en.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Materialization: from declaration to confirmed results · DML"><meta property="og:description" content="Check three things: correct results, query hits the materialization, and results stay correct after updates. Adding a declaration or seeing shorter SQL does not prove the optimization is done."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/materialization-workflow-en.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="materialization-workflow.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="materialization-workflow.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="materialization-workflow.html">中文</a></header><main><h1 id="materialization-from-declaration-to-confirmed-results">Materialization: from declaration to confirmed results</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#1-save-the-un-optimized-result">1. Save the un-optimized result</a></li><li><a href="#2-declare-and-install">2. Declare and install</a></li><li><a href="#3-confirm-hits-and-compare-results">3. Confirm hits and compare results</a></li><li><a href="#4-update-and-invalidate">4. Update and invalidate</a></li><li><a href="#5-keep-the-evidence">5. Keep the evidence</a></li></ul></details>
-<p><strong>Check three things: correct results, query hits the materialization, and results stay correct after updates.</strong> Adding a declaration or seeing shorter SQL does not prove the optimization is done.</p>
-<p>Prerequisites: you have the compiler and a target connection, and the un-materialized query has been verified. This is an operating procedure, not a compatibility claim verified on every database.</p>
-<h2 id="1-save-the-un-optimized-result">1. Save the un-optimized result <a class="section-link" aria-label="Link to section" href="#1-save-the-un-optimized-result">#</a></h2>
-<p>Fix the data and filters, and save the original result, the generated SQL, and the full key set. Choose additive measures such as sales amount, cost, and transaction count; a margin must be recalculated, never accumulated as a ratio. <a href="how-to--design-materializations.html">Grain design</a> explains how to keep the fields later queries need.</p>
-<h2 id="2-declare-and-install">2. Declare and install <a class="section-link" aria-label="Link to section" href="#2-declare-and-install">#</a></h2>
-<p>Pick the grain, measures, and allowed materializations following the <a href="reference--materialization.html">declaration reference</a>. Check the current version&#39;s help, then run in an isolated practice database:</p>
-<pre><code class="language-powershell">dmlc --advanced-help
-dmlc --init --connection=default             # runtime (calendar + Maz catalog/shared procedures), once per database
-dmlc --setup model.dml --connection=default   # this model's materialize definitions (target tables, writers, dependencies)
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Materialization: from declaration to confirmed results · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="Check three things: correct results, the query reads the intended materialization, and results stay correct after updates. Adding a declaration or seeing shorter SQL does not prove the optimization is complete."><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow-en.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/materialization-workflow.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Materialization: from declaration to confirmed results · DML"><meta property="og:description" content="Check three things: correct results, the query reads the intended materialization, and results stay correct after updates. Adding a declaration or seeing shorter SQL does not prove the optimization is complete."><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/materialization-workflow-en.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="materialization-workflow.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="materialization-workflow.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="materialization-workflow.html">中文</a></header><main><h1 id="materialization-from-declaration-to-confirmed-results">Materialization: from declaration to confirmed results</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#choose-a-small-exercise">Choose a small exercise</a></li><li><a href="#1-save-the-unoptimized-result">1. Save the unoptimized result</a></li><li><a href="#2-declare-and-install">2. Declare and install</a></li><li><a href="#3-confirm-use-and-compare-results">3. Confirm use and compare results</a></li><li><a href="#4-test-a-controlled-update">4. Test a controlled update</a></li><li><a href="#5-keep-the-audit-record">5. Keep the audit record</a></li></ul></details>
+<p><strong>Check three things: correct results, the query reads the intended materialization, and results stay correct after updates.</strong> Adding a declaration or seeing shorter SQL does not prove the optimization is complete.</p>
+<p>Prerequisites: you have dmlc, a target connection, and a validated un-materialized query. Materialization support and operational SQL depend on the selected dialect, so rehearse the whole procedure in an isolated database first.</p>
+<p><a id="choose-an-exercise-for-your-database"></a></p>
+<h2 id="choose-a-small-exercise">Choose a small exercise <a class="section-link" aria-label="Link to section" href="#choose-a-small-exercise">#</a></h2>
+<p>Start with one dataset exposing a date field and one additive measure. Specify a closed date range in the query and allow the test materialization explicitly. Grouping daily results by month still exercises daily storage.</p>
+<pre><code class="language-yaml">DAILY_SALES:
+  type: materialize
+  parameters: {dt_date: range}
+  dimension: [dt_date]
+  measures: [sales]
 </code></pre>
-<p><code>init</code> installs the model-independent runtime; <code>setup</code> registers only this model&#39;s materialize definitions — both are write operations, so check the complete diagnostics. Setup requires the runtime to be present and fails fast with a &quot;run dmlc --init first&quot; hint otherwise; to provision offline with a privileged account, emit idempotent scripts via <code>dmlc --init --artifacts=DIR --dialect=&lt;dialect&gt;</code>. On a fresh database, regular queries install the runtime before the materialization on demand; actual behavior depends on the current version and connection.</p>
-<h2 id="3-confirm-hits-and-compare-results">3. Confirm hits and compare results <a class="section-link" aria-label="Link to section" href="#3-confirm-hits-and-compare-results">#</a></h2>
+<p>Use uppercase, stable materialization names in practice deployments. Confirm support for parameters, date ranges, and cascaded grains on your own connection before relying on them.</p>
+<h2 id="1-save-the-unoptimized-result">1. Save the unoptimized result <a class="section-link" aria-label="Link to section" href="#1-save-the-unoptimized-result">#</a></h2>
+<p>Fix the data and filters, and save the original result, generated SQL, and complete key set. Choose additive measures such as sales amount, cost, and transaction count; a margin must be recalculated, never accumulated as a ratio. <a href="how-to--design-materializations.html">Grain design</a> explains how to keep the fields later queries need.</p>
+<h2 id="2-declare-and-install">2. Declare and install <a class="section-link" aria-label="Link to section" href="#2-declare-and-install">#</a></h2>
+<p>Pick the grain, measures, and allowed materializations following the <a href="reference--materialization.html">declaration reference</a>. Check the current executable&#39;s help, then run in an isolated practice database:</p>
+<pre><code class="language-powershell">dmlc --advanced-help
+dmlc --init --connection=default
+dmlc --setup model.dml --connection=default
+</code></pre>
+<p><code>init</code> prepares model-independent runtime objects; <code>setup</code> registers this model&#39;s materialization definitions. Both are write operations. Review complete diagnostics and, where needed, emit scripts with <code>--artifacts</code> for audit. Prefer the dmlc commands for the standard path; if a privileged account executes emitted scripts manually, rehearse the exact database client and session settings first.</p>
+<h2 id="3-confirm-use-and-compare-results">3. Confirm use and compare results <a class="section-link" aria-label="Link to section" href="#3-confirm-use-and-compare-results">#</a></h2>
 <pre><code class="language-powershell">dmlc --validate query.sql --model=model.dml --connection=default --json
 dmlc query.sql --model=model.dml --connection=default --output=optimized.json --overwrite
 </code></pre>
-<p>Check whether the generated SQL or execution plan reads the expected summary object. Compare against the un-optimized result key by key and column by column; independently check duplicate rows, missing groups, NULLs, and unformatted ratios. Vary dimensions and filters and check again — do not assume every question hits the same summary.</p>
-<h2 id="4-update-and-invalidate">4. Update and invalidate <a class="section-link" aria-label="Link to section" href="#4-update-and-invalidate">#</a></h2>
-<p>Add a known record to the practice database, calculate first which results should change, then run the query. Check that the cache is refreshed and the output changes. If diagnostics ask for a new setup, run setup for the same model and connection, then retest. Do not hand-edit generated tables to hide problems.</p>
-<p>SQL Server separates query preparation from change refreshes, and a synchronized singleton runner performs the builds. Execute the generated <code>prepare_sql</code>; it centralizes preparation, waiting, and the actual readiness check, and returns <code>data_ready=1</code> normally before you run the business <code>sql</code>. Stop the query on error or wait timeout, remove the cause, and retry.</p>
-<p>Use DML_MAZ_PROGRESS to see pending work, runner state, and the estimated time to drain; consult other statistics columns as needed. The global progress view does not replace the per-query readiness check. Run the generated <code>setup_sql</code> at deployment time. For parameters, invalidate-only, and recovery steps see <a href="maz-prepare-refresh-en.html">prepare and refresh conventions</a>; for a full exercise see <a href="maz-sqlserver-en.html">monthly and quarterly summaries</a>.</p>
-<p>Record source changes, refresh actions, the objects hit, and the new results. Without this step you cannot claim &quot;updates in real time&quot;. Verify each connection&#39;s refresh mechanism and permission requirements separately.</p>
-<h2 id="5-keep-the-evidence">5. Keep the evidence <a class="section-link" aria-label="Link to section" href="#5-keep-the-evidence">#</a></h2>
+<p>Check whether the generated SQL or execution plan reads the expected summary object. Compare against the unoptimized result key by key and column by column; independently check duplicate rows, missing groups, NULLs, and ratios. Vary dimensions and filters and check again — do not assume every question uses the same summary.</p>
+<h2 id="4-test-a-controlled-update">4. Test a controlled update <a class="section-link" aria-label="Link to section" href="#4-test-a-controlled-update">#</a></h2>
+<p>Add a known record to the practice database and calculate first which results should change. Use the preparation or refresh operation supplied for your dialect and deployment; review generated operational SQL before execution. Then run the report again and compare the new rows with the expected change.</p>
+<p>If diagnostics ask for a new setup, run setup for the same model and connection, then retest. Do not hand-edit generated tables to hide mismatches. Record source changes, refresh actions, objects read, and new results before claiming that updates propagate correctly.</p>
+<h2 id="5-keep-the-audit-record">5. Keep the audit record <a class="section-link" aria-label="Link to section" href="#5-keep-the-audit-record">#</a></h2>
 <table>
 <thead>
 <tr>
 <th>Check</th>
-<th>Evidence</th>
+<th>What to retain</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -33,7 +41,7 @@ dmlc query.sql --model=model.dml --connection=default --output=optimized.json --
 <td>Results before and after optimization, and the differences</td>
 </tr>
 <tr>
-<td>Hits</td>
+<td>Use</td>
 <td>The actual object in the SQL or execution plan</td>
 </tr>
 <tr>
@@ -42,8 +50,8 @@ dmlc query.sql --model=model.dml --connection=default --output=optimized.json --
 </tr>
 <tr>
 <td>Effect</td>
-<td>Plans on the same data and definitions; state cache state and repetition count when quoting timings</td>
+<td>Plans on the same data and definitions; cache state and repetition count when quoting timings</td>
 </tr>
 </tbody></table>
-<p>This page adds the operating procedure only and makes no new materialization claims. Declaration examples are not database compatibility reports.</p>
+<p>This page is an operating procedure. Declaration examples are not database compatibility reports.</p>
 </main></body></html>

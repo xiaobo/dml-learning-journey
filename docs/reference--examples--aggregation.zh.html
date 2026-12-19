@@ -1,8 +1,8 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>细粒度聚合示例 · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="这些模式先在中间粒度上计算指标，再聚合或筛选所得值。各代码片段均注明了所需的额外模型依赖项。指标修饰符定义了修饰符参数的语法。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="细粒度聚合示例 · DML"><meta property="og:description" content="这些模式先在中间粒度上计算指标，再聚合或筛选所得值。各代码片段均注明了所需的额外模型依赖项。指标修饰符定义了修饰符参数的语法。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--examples--aggregation.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--examples--aggregation.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--examples--aggregation.html">English</a></header><main><h1 id="fine-grain-aggregation-examples">细粒度聚合示例</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#multi-level-aggregation-with-d">使用 <code>+d</code> 进行多级聚合</a></li><li><a href="#fine-grain-filter-then-d-roll-up">先在细粒度上筛选，再用 <code>+d</code> 汇总</a></li><li><a href="#count-gate-on-a-finer-drive">更细驱动行集上的计数门槛</a></li></ul></details>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>细粒度聚合示例 · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="这些模式先在中间粒度上计算指标，再聚合或筛选所得值。各代码片段均注明了所需的额外模型依赖项。指标修饰符定义了修饰符参数的语法。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.zh.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="细粒度聚合示例 · DML"><meta property="og:description" content="这些模式先在中间粒度上计算指标，再聚合或筛选所得值。各代码片段均注明了所需的额外模型依赖项。指标修饰符定义了修饰符参数的语法。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--examples--aggregation.zh.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="reference--examples--aggregation.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="reference--examples--aggregation.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--examples--aggregation.html">English</a></header><main><h1 id="fine-grain-aggregation-examples">细粒度聚合示例</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#multi-level-aggregation-with-d">使用 <code>+d</code> 进行多级聚合</a></li><li><a href="#fine-grain-filter-then-d-roll-up">先在细粒度上筛选，再用 <code>+d</code> 汇总</a></li><li><a href="#count-gate-on-a-finer-drive">更细驱动行集上的计数门槛</a></li></ul></details>
 <p>这些模式先在中间粒度上计算指标，再聚合或筛选所得值。各代码片段均注明了所需的额外模型依赖项。<a href="reference--modifiers.zh.html">指标修饰符</a>定义了修饰符参数的语法。</p>
 <p><a id="26-multi-level-aggregation-with-d"></a></p>
 <h2 id="multi-level-aggregation-with-d">使用 <code>+d</code> 进行多级聚合 <a class="section-link" aria-label="本节链接" href="#multi-level-aggregation-with-d">#</a></h2>
-<p><code>+d</code> 支持<strong>两阶段聚合</strong>：先在中间粒度上定义指标，再汇总到查询粒度。编译器会生成 CTE（<code>WITH ... AS (SELECT ... GROUP BY ...) SELECT ...</code>）。</p>
+<p><code>+d</code> 启用<strong>两步聚合</strong>：求值中间粒度的指标，然后将其汇总到查询粒度。</p>
 <p><strong>模式</strong>：限定维度的指标 → 汇总指标 → 查询</p>
 <pre><code class="language-yaml"># Step 1: require customer_id during evaluation
 客户销售额:
@@ -108,11 +108,11 @@ report:
 </thead>
 <tbody><tr>
 <td>在 <code>columns.dimension</code> 中只指定 <code>商品</code>，并使用 <code>filters: "销售笔数 &gt; 3"</code> 查询</td>
-<td><code>销售笔数</code> 脱离了其定义粒度。编译或合并时，条件可能被错误地改写为产品级的 <code>HAVING COUNT(1) &gt; 3</code>。</td>
+<td>谓词没有说明应该求值 <code>销售笔数</code> 的细粒度</td>
 </tr>
 <tr>
 <td><code>filters: "{销售笔数: {+d: 地区}} &gt; 3"</code></td>
-<td>有时可以编译，但这种写法颠倒了理解查询的逻辑，把下钻到细粒度的操作藏在了报表筛选条件里。</td>
+<td>将向下钻取粒度隐藏在报表过滤器内；更喜欢指定的指标或明确的细粒度阶段</td>
 </tr>
 <tr>
 <td><code>SUM({合计: {+d: 地区, +f: '{销售笔数} &gt; 3'}})</code></td>
@@ -120,10 +120,10 @@ report:
 </tr>
 </tbody></table>
 <p>如果希望按 SQL 的步骤逐步编写，可以采用以下备选方案：保留细粒度查询（<code>dimension: [商品, 地区]</code>、<code>filters: "销售笔数 &gt; 3"</code>），再在展示层的 <code>after:</code> 中重新聚合。整理和维护模型时，优先采用上文的指标写法。</p>
-<p>另请参阅<a href="how-to--design-measures.zh.html">指标设计</a>和常见陷阱 <a href="reference--troubleshooting--grain-and-joins.zh.html#p69">P69</a>。</p>
+<p>另请参阅<a href="how-to--design-measures.zh.html">指标设计</a>。</p>
 <p><strong><code>+d</code> 的限制</strong>：</p>
 <ul>
-<li>仅靠 <code>+d</code> 无法为同一个维度引入两个独立的别名。要构建完整的 N×N 共现矩阵，可以改用带 <code>sql:</code> 的数据集。按客户对已声明的数据源执行自连接，选取去重后的 <code>(客户, brand_from, brand_to)</code> 组合，将这组字段整体声明为键，再按两个品牌字段分组统计客户数。经检查，包含两个品牌的测试数据可通过编译和验证，并返回 A–A: 2、A–B: 1、B–A: 1、B–B: 1。这种写法要求显式定义表示品牌配对的关系，<code>+d</code> 不会自动完成这一转换。</li>
+<li>单独的<code>+d</code>不会引入两个相同维度的独立别名。完整的 N×N 共现矩阵可以改为使用数据集 <code>sql:</code>：按客户自连接声明的源，选择不同的 <code>(客户, brand_from, brand_to)</code>，声明完整的键，然后对按两个品牌字段分组的客户进行计数。根据您自己的数据验证配对关系和结果。这需要明确的配对关系；它不是自动 <code>+d</code> 转换。</li>
 </ul>
 <p>当 <code>+d</code> 出现在<strong>查询的维度绑定</strong>（<code>columns.dimension: - name: '{m: {+d: K}}'</code>）中时，这是<strong>将指标用作维度</strong>，并非上述汇总模式。参见<a href="explanation--measure-as-dimension.zh.html">将指标用作维度</a>。</p>
 <p><a id="count-gate-on-a-finer-drive"></a></p>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Auswertungssemantik von DML · DML</title><link rel="stylesheet" href="docs.css?v=3f0f820ffd"><meta name="description" content="Diese Seite definiert den Auswertungskontext, die Kompatibilität von Granularitätsebenen und die Kompositionsregeln. Die Deklarationssyntax finden Sie unter Modellstruktur, Kennzahlen, Abfragen und Materialisie"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Auswertungssemantik von DML · DML"><meta property="og:description" content="Diese Seite definiert den Auswertungskontext, die Kompatibilität von Granularitätsebenen und die Kompositionsregeln. Die Deklarationssyntax finden Sie unter Modellstruktur, Kennzahlen, Abfragen und Materialisie"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--semantics.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--semantics.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--semantics.html">English</a> <a lang="zh" hreflang="zh" href="reference--semantics.zh.html">中文</a></header><main><h1 id="dml-evaluation-semantics">Auswertungssemantik von DML</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#scope-and-position">Geltungsbereich und Einordnung</a></li><li><a href="#what-this-spec-covers">Was diese Spezifikation abdeckt</a></li><li><a href="#what-this-spec-does-not-cover">Was diese Spezifikation nicht abdeckt</a></li><li><a href="#three-layer-architecture">Dreischichtige Architektur</a></li><li><a href="#core-building-blocks">Grundbausteine</a></li><li><a href="#design-principles">Entwurfsprinzipien</a></li><li><a href="#evaluation-context-model">Modell des Auswertungskontexts</a></li><li><a href="#definition">Definition</a></li><li><a href="#canonical-grain-roles">Standardbegriffe für Granularität und Kennzahlkontext</a></li><li><a href="#context-transition">Änderung des Auswertungskontexts</a></li><li><a href="#dim_dt--the-time-dimension"><code>dim_dt</code> – die Zeitdimension</a></li><li><a href="#standard-time-dimension-fields">Standardfelder der Zeitdimension</a></li><li><a href="#calendar-dataset">Kalender-Dataset</a></li><li><a href="#filter-context-and-pushdown">Filterkontext und Filter-Pushdown</a></li><li><a href="#grain-system">Granularitätsregeln</a></li><li><a href="#three-grain-types">Drei Arten von Granularität</a></li><li><a href="#grain-compatibility-rule">Regel zur Kompatibilität der Granularität</a></li><li><a href="#multi-level-aggregation-via-d">Mehrstufige Aggregation mit <code>+d</code></a></li><li><a href="#cross-dataset-auto-join">Automatische Joins über Datensätze hinweg</a></li><li><a href="#grain-safety-enforcement-existing-compiler-behavior">Prüfung der Granularität (bestehendes Compilerverhalten)</a></li><li><a href="#time-grain-rules">Regeln für die zeitliche Granularität</a></li><li><a href="#measure-as-dimension">Kennzahl als Dimension</a></li><li><a href="#modifier-schema-constraints">Schemaeinschränkungen für Modifikatoren</a></li><li><a href="#modifier-composition">Kombinieren von Modifikatoren</a></li></ul></details>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Auswertungssemantik von DML · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="Diese Seite definiert den Auswertungskontext, die Kompatibilität von Granularitätsebenen und die Kompositionsregeln. Die Deklarationssyntax finden Sie unter Modellstruktur, Kennzahlen, Abfragen und Materialisie"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.de.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/reference--semantics.zh.html"><meta property="og:type" content="website"><meta property="og:title" content="Auswertungssemantik von DML · DML"><meta property="og:description" content="Diese Seite definiert den Auswertungskontext, die Kompatibilität von Granularitätsebenen und die Kompositionsregeln. Die Deklarationssyntax finden Sie unter Modellstruktur, Kennzahlen, Abfragen und Materialisie"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/reference--semantics.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="reference--semantics.ja.html">日本語</a> <a lang="en" hreflang="en" href="reference--semantics.html">English</a> <a lang="zh" hreflang="zh" href="reference--semantics.zh.html">中文</a></header><main><h1 id="dml-evaluation-semantics">Auswertungssemantik von DML</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#scope-and-position">Geltungsbereich und Einordnung</a></li><li><a href="#what-this-spec-covers">Was diese Spezifikation abdeckt</a></li><li><a href="#what-this-spec-does-not-cover">Was diese Spezifikation nicht abdeckt</a></li><li><a href="#three-layer-architecture">Dreischichtige Architektur</a></li><li><a href="#core-building-blocks">Grundbausteine</a></li><li><a href="#design-principles">Entwurfsprinzipien</a></li><li><a href="#evaluation-context-model">Modell des Auswertungskontexts</a></li><li><a href="#definition">Definition</a></li><li><a href="#canonical-grain-roles">Standardbegriffe für Granularität und Kennzahlkontext</a></li><li><a href="#context-transition">Änderung des Auswertungskontexts</a></li><li><a href="#dim_dt--the-time-dimension"><code>dim_dt</code> – die Zeitdimension</a></li><li><a href="#standard-time-dimension-fields">Standardfelder der Zeitdimension</a></li><li><a href="#calendar-dataset">Kalender-Dataset</a></li><li><a href="#filter-context-and-pushdown">Filterkontext und Filter-Pushdown</a></li><li><a href="#grain-system">Granularitätsregeln</a></li><li><a href="#three-grain-types">Drei Arten von Granularität</a></li><li><a href="#grain-compatibility-rule">Regel zur Kompatibilität der Granularität</a></li><li><a href="#multi-level-aggregation-via-d">Mehrstufige Aggregation mit <code>+d</code></a></li><li><a href="#cross-dataset-auto-join">Automatische Joins über Datensätze hinweg</a></li><li><a href="#grain-safety-rules">Sicherheitsregeln für Getreide</a></li><li><a href="#time-grain-rules">Regeln für die zeitliche Granularität</a></li><li><a href="#measure-as-dimension">Kennzahl als Dimension</a></li><li><a href="#modifier-schema-constraints">Schemaeinschränkungen für Modifikatoren</a></li><li><a href="#modifier-composition">Kombinieren von Modifikatoren</a></li></ul></details>
 <p>Diese Seite definiert den Auswertungskontext, die Kompatibilität von Granularitätsebenen und die Kompositionsregeln. Die Deklarationssyntax finden Sie unter <a href="reference--model-structure.de.html">Modellstruktur</a>, <a href="reference--measures.de.html">Kennzahlen</a>, <a href="reference--query-yaml.de.html">Abfragen</a> und <a href="reference--materialization.de.html">Materialisierung</a>.</p>
 <p><a id="1--scope-and-position"></a></p>
 <h2 id="scope-and-position">Geltungsbereich und Einordnung <a class="section-link" aria-label="Link zum Abschnitt" href="#scope-and-position">#</a></h2>
@@ -152,9 +152,9 @@
 <td><code>condition</code> zu den Filtern hinzufügen</td>
 </tr>
 <tr>
-<td><code>-f: dim</code></td>
+<td><code>-f: name</code></td>
 <td>Keine Änderung</td>
-<td>Filter entfernen, die <code>dim</code> referenzieren</td>
+<td>Entfernt einen benannten Filter oder ganze Filter auf einer Spalte. Siehe <a href="reference--modifiers.de.html">Filtermodifikatoren</a>.</td>
 </tr>
 <tr>
 <td>dt-Makro (z. B. <code>ya</code>, <code>pp</code>, <code>ytd</code>)</td>
@@ -178,7 +178,7 @@
 <li><code>{dim_dt.periods_per_year}</code> – Perioden pro Jahr: 52 bei Wochen, 12 bei Monaten, 4 bei Quartalen</li>
 <li><code>{dim_dt.datepart}</code> – Zeichenfolge für den Datumsbestandteil in SQL</li>
 </ul>
-<p><strong>Entwurfsziel</strong>: Verwenden Sie in Maßformeln <code>dim_dt</code> anstelle der konkreten Felder <code>dt_date</code>, <code>dt_month</code> oder <code>dt_quarter</code>. So lässt sich ein Maß ohne Änderung der Formel auf jeder Zeitebene auswerten.</p>
+<p><strong>Entwurfsziel</strong>: Verwenden Sie in Kennzahlformeln <code>dim_dt</code> anstelle der konkreten Felder <code>dt_date</code>, <code>dt_month</code> oder <code>dt_quarter</code>, damit eine Kennzahl ohne Umschreiben auf jeder Zeitgranularität funktioniert.</p>
 <p><strong>Umstellung der Periode</strong>: Mit <code>dim_dt as quarter</code> arbeitet <code>pp</code> auf Quartalsebene, auch wenn die Abfrage nach Jahr und Quartal gruppiert:</p>
 <pre><code class="language-sql">SELECT dt_year, dt_quarter,
        AGG({Umsatz: {dim_dt as quarter: pp}}) as Vorquartalsumsatz
@@ -265,8 +265,8 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>Berichtsspezifische Datenausschnitte (Kanal, Marke, Datumsbereich)</td>
 </tr>
 <tr>
-<td>Maßformel</td>
-<td>Maß in <code>.dml</code></td>
+<td>Kennzahlformel</td>
+<td><code>.dml</code>-Kennzahl</td>
 <td>Kennzahlspezifische Kriterien dafür, welche Zeilen in die Berechnung eingehen, wenn ausgeschlossene Zeilen in den Ergebnisgruppen verbleiben dürfen</td>
 </tr>
 <tr>
@@ -275,9 +275,9 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>Dauerhafte Einschränkungen der Quelldatenmenge, die sich mit dem derzeitigen deklarativen DML nicht ausdrücken lassen</td>
 </tr>
 </tbody></table>
-<p>Ein <code>WHERE</code> auf den Quelldaten und eine Bedingung im Maß, die NULL liefert, sind im Allgemeinen nicht austauschbar. Im ersten Fall verschwinden Gruppen, die ausschließlich ausgeschlossene Zeilen enthalten. Im zweiten Fall können solche Gruppen bestehen bleiben. Prüfen Sie vor einem Wechsel zwischen diesen Ebenen, welche Gruppen bestehen bleiben, wie sich die Änderung auf andere Kennzahlen derselben Abfrage, auf die Deduplizierung, auf Joins und Fensterfunktionen sowie auf die Semantik von NULL auswirkt.</p>
-<p><strong>Pushdown-Regel</strong>: Die unter <code>filters:</code> angegebenen Abfragefilter werden vor der Aggregation an die <code>WHERE</code>-Klausel des Datasets weitergegeben. Erstellt <code>-d</code> eine temporäre Tabelle mit gröberer Granularität, wird der Filter weiterhin angewendet. Dadurch können die Nenner von Verhältniskennzahlen kleiner werden. Mit <code>-df</code> verhindern Sie den Filter-Pushdown für ein bestimmtes Dimensionsfeld.</p>
-<p><strong>Verfolgung von Abhängigkeiten</strong>: Der Compiler verfolgt die Ableitungskette einer Spalte. Ein Filter auf <code>Filialname</code> (<code>pk({Filialnummer}).MDM_STORE(Filialnummer).Filialname</code>) wird nicht weitergegeben, wenn für <code>Filialnummer</code> die Option <code>-df</code> gesetzt ist, da die Spalte ausschließlich aus <code>Filialnummer</code> abgeleitet ist.</p>
+<p>Ein <code>WHERE</code> auf den Quellzeilen und ein Kennzahl-Gate, das NULL erzeugt, sind im Allgemeinen nicht austauschbar: Gruppen, die nur aus abgelehnten Zeilen bestehen, verschwinden im ersten Fall und können im zweiten Fall erhalten bleiben. Prüfen Sie Gruppenexistenz, benachbarte Kennzahlen, Distinct-/Join-/Fensterverhalten und die Semantik von NULL, bevor Sie zwischen diesen Ebenen wechseln.</p>
+<p><strong>Pushdown-Regel</strong>: Abfragefilter <code>filters:</code> werden vor der Aggregation in das <code>WHERE</code> des Datasets übernommen. Wenn <code>-d</code> auf einer gröberen Granularität ausgewertet wird, gelten Filter auf der entfernten Dimension weiterhin für die zugrunde liegenden Zeilen — dadurch kann ein Verhältnisnenner kleiner werden. Verwenden Sie <code>-df</code>, wenn sowohl die Gruppierung als auch der Filter auf dieser Dimension entfernt werden sollen.</p>
+<p><strong>Abhängigkeitsregel</strong>: Ein Filter auf einer abgeleiteten Spalte ist an die Felder gebunden, aus denen sie abgeleitet wird. Ein Filter auf <code>Filialname</code> (<code>pk({Filialnummer}).MDM_STORE(Filialnummer).Filialname</code>) wird blockiert, wenn <code>Filialnummer</code> mit <code>-df</code> entfernt wird, weil <code>Filialname</code> ausschließlich von <code>Filialnummer</code> abgeleitet ist.</p>
 <hr>
 <p><a id="3--grain-system"></a></p>
 <h2 id="grain-system">Granularitätsregeln <a class="section-link" aria-label="Link zum Abschnitt" href="#grain-system">#</a></h2>
@@ -298,9 +298,9 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>Eine Zeile der zugrunde liegenden Tabelle steht für eine Wertekombination der Felder dieser Dimension</td>
 </tr>
 <tr>
-<td><strong>Granularität des Maßes</strong></td>
+<td><strong>Granularität der Kennzahl</strong></td>
 <td>Formel + Modifikatoren + optionale Einschränkung über <code>dimensions:</code></td>
-<td>Die Ebene, auf der die Formel des Maßes gültig ist</td>
+<td>Die Ebene, auf der die Formel der Kennzahl gültig ist</td>
 </tr>
 <tr>
 <td><strong>Granularität der Abfrage</strong></td>
@@ -310,19 +310,19 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 </tbody></table>
 <p><a id="32-grain-compatibility-rule"></a></p>
 <h3 id="grain-compatibility-rule">Regel zur Kompatibilität der Granularität <a class="section-link" aria-label="Link zum Abschnitt" href="#grain-compatibility-rule">#</a></h3>
-<p><strong>Die Granularität der Abfrage muss mit der Granularität jedes Maßes kompatibel sein.</strong></p>
-<p>Für ein atomares Maß ohne Einschränkung über <code>dimensions:</code> gilt:</p>
+<p><strong>Die Granularität der Abfrage muss mit der Granularität jeder Kennzahl kompatibel sein.</strong></p>
+<p>Für eine atomare Kennzahl ohne <code>dimensions:</code>-Beschränkung gilt:</p>
 <ul>
-<li>Das Maß lässt sich für jede kompatible Dimension auswerten, die aus den Dimensionsfeldern seines Datasets besteht.</li>
+<li>Die Kennzahl kann in jeder kompatiblen Dimension ausgewertet werden, die aus den Dimensionsfeldern ihres Datasets gebildet wird.</li>
 <li>Der Compiler wählt die Aggregation anhand der deklarierten Granularität und des angeforderten Kontexts. Auf der deklarierten Granularität, die jede Zeile eindeutig bestimmt, kann er die Rohwerte direkt projizieren.</li>
 </ul>
-<p>Für ein atomares Maß mit der Einschränkung <code>dimensions: [[dims]]</code> gilt:</p>
+<p>Für eine atomare Kennzahl mit <code>dimensions: [[dims]]</code>-Beschränkung gilt:</p>
 <ul>
-<li>Das Maß kann <strong>nur</strong> auf der angegebenen Ebene ausgewertet werden.</li>
-<li>Andere Formeln, die dieses Maß verwenden, müssen mit <code>{measure: {+d: dim}}</code> ausdrücklich auf diese Ebene wechseln.</li>
+<li>Die Kennzahl kann <strong>nur</strong> auf der angegebenen Granularität ausgewertet werden.</li>
+<li>Andere Formeln, die diese Kennzahl verwenden, müssen mit <code>{measure: {+d: dim}}</code> explizit auf diese Granularität herunterbrechen.</li>
 <li>Der Compiler weist inkompatible Granularitäten mit der Meldung <code>cannot set dimension [...] since only [...] are allowed</code> zurück.</li>
 </ul>
-<p>Bei einem Dataset oder einer Materialisierung enthält <code>dimension:</code> genau eine Dimension. Bei einem Maß enthält <code>dimensions:</code> die alternativ zulässigen Dimensionen. Jede innere Liste steht für eine Dimension. Diese Angabe schränkt die zulässigen Dimensionen ein. Sie deklariert weder die Identität des Datasets noch die Gruppierung der Abfrage. Die Regeln dazu finden Sie unter <a href="explanation--dimensions.de.html">Dimensionsrollen</a>.</p>
+<p>Bei einem Dataset oder einer Materialisierung enthält <code>dimension:</code> genau eine Dimension. Bei einer Kennzahl enthält <code>dimensions:</code> alternative zulässige Dimensionen — jede innere Liste ist eine Dimension. Letztere Angabe ist eine Beschränkung, keine Deklaration der Dataset-Identität oder Abfragegruppierung. Der Vertrag zu Dimensionsrollen steht unter <a href="explanation--dimensions.de.html">Dimensionsrollen</a>.</p>
 <p>Für eine zusammengesetzte Kennzahl gilt:</p>
 <ul>
 <li>Die Granularität ergibt sich aus der Vereinigung der Dimensionsfelder der referenzierten Kennzahlen, nachdem die Modifikatoren aufgelöst wurden.</li>
@@ -351,7 +351,7 @@ FROM MODEL GROUP BY dt_year, dt_quarter
 <td>Kennzahl als Dimension (<a href="#37-measure-as-dimension">Kennzahl als Dimension</a>): Das Ergebnis ist ein Gruppierungsschlüssel, keine gewöhnliche Spalte mit einer aggregierten Kennzahl.</td>
 </tr>
 </tbody></table>
-<p>Die äußere Aggregationsfunktion (<code>SUM</code>, <code>AVG</code>, <code>MAX</code> usw.) <strong>legt der Autor fest</strong>. Der Compiler ergänzt sie nicht selbst. Bei einer äußeren Aggregation erzeugt der Compiler in der Regel eine CTE (<code>WITH ... AS (SELECT ... GROUP BY ...) SELECT ...</code>).</p>
+<p>Die äußere Aggregationsfunktion (<code>SUM</code>, <code>AVG</code>, <code>MAX</code> usw.) wird <strong>vom Autor ausgewählt</strong>. Der Compiler erfindet es nicht. Bei einem äußeren Aggregat erfolgt die Auswertung in zwei logischen Phasen: zunächst auf der feineren Ebene und dann auf der Ebene der Abfrage.</p>
 <p><strong>Muster</strong>: atomare Kennzahl → mit <code>+d</code> in einer zusammengesetzten Kennzahl, die die äußere Aggregation vorgibt, auf eine feinere Granularität wechseln → Abfrage auf beliebiger Granularität</p>
 <pre><code class="language-yaml"># Atomic measure (dataset grain: dt_date × store_id × prod_id)
 Verkaufsmenge:
@@ -379,8 +379,8 @@ UmsatzJeKaufenderFiliale:
     formula: |-
         divide({Umsatz}, {KaufendeFilialen})
 </code></pre>
-<pre><code class="language-sql">-- Query at Marke × quarter grain — the +d inside each measure
--- generates intermediate CTEs at Artikelnummer / Filialnummer grain, then rolls up.
+<pre><code class="language-sql">-- Query at Marke × quarter grain — each +d reference is evaluated
+-- at Produkt or store grain and then rolled up.
 SELECT dt_quarter, Marke,
        AGG(Umsatz),
        AGG(VertriebeneArtikel),
@@ -392,13 +392,13 @@ GROUP BY dt_quarter, Marke
 <p>Steht <code>+d</code> in der Bindung einer <strong>Abfragedimension</strong> statt in einer Kennzahlenformel mit expliziter äußerer Aggregation, handelt es sich um eine <strong>Kennzahl als Dimension</strong> (<a href="#37-measure-as-dimension">Kennzahl als Dimension</a>) und nicht um das oben beschriebene zweistufige Muster.</p>
 <p><a id="34-cross-dataset-auto-join"></a></p>
 <h3 id="cross-dataset-auto-join">Automatische Joins über Datensätze hinweg <a class="section-link" aria-label="Link zum Abschnitt" href="#cross-dataset-auto-join">#</a></h3>
-<p>Unabhängige Kennzahlendatensätze werden normalerweise getrennt aggregiert. Anschließend werden alle ihre Gruppierungsschlüssel vereinigt (<em>Schlüsselvereinigung</em>). Der <strong>NULL-sichere Gleichheitsvergleich</strong> berücksichtigt den vollständigen Schlüssel. Dadurch passen Schlüssel mit NULL an denselben Positionen zusammen, wenn auch die übrigen Dimensionen übereinstimmen. Auch bei ausdrücklich zeilenerhaltenden Verknüpfungen über <code>LEFT JOIN</code> und <code>nullpk</code> kommt ein NULL-sicherer Gleichheitsvergleich zum Einsatz. Explizite SQL-Prädikate behalten ihre definierte Semantik. Ein Beispiel finden Sie unter <a href="reference--join-null-equality.de.html">Gleichheitsvergleich mit NULL in Joins</a>.</p>
-<p><strong>Zeilenmenge und ausgegebener Join-Typ.</strong> Der Compiler kann <code>FULL OUTER JOIN</code> verwenden oder mit <code>UNION</code> eine eigene Schlüsselmenge bilden und Kennzahlen mit <code>LEFT JOIN</code> anhängen. Beide Formen verwenden NULL-sichere Schlüsselausrichtung. Die Zeilenmenge der Schlüsselvereinigung ist ein zulässiger Standard, kein Fehler. Ein Compiler-Hinweis zur Schlüsselvereinigung ist informativ; <code>--strict</code> schlägt nicht allein deshalb fehl, weil dieser INFO erscheint.</p>
-<p>Ein positiver konjunktiver <code>IS NOT NULL</code>-Filter kann die Zeilenmenge einschränken, wenn er beweist, dass eine Quelle die Gruppe erzeugt hat. Verwenden Sie eine dedizierte nicht aufgefüllte Präsenzkennzahl wie <code>COUNT(1)</code>, wenn die exakte primäre Zeilenmenge erforderlich ist: Jede reale Primärgruppe bleibt erhalten, einschließlich einer Gruppe, deren fachliche Kennzahl NULL ist. Eine nicht aufgefüllte fachliche Kennzahl, die auf der treibenden Quelle berechnet wird, kann ebenfalls eine gültige <strong>strengere</strong> Schutzbedingung sein: Ihr Nicht-Null-Wert kann nicht auftreten, wenn diese Quelle fehlt, aber reale Gruppen, deren Geschäftswert NULL ist, werden ebenfalls herausgefiltert. Wenn der Compiler eine der beiden Schutzbedingungen beweist, bleibt der informative Hinweis aus. Bei nativen Full Joins kann ein bewiesener Schutz den ausgegebenen Join außerdem in Richtung <code>LEFT JOIN</code> reduzieren; bewiesene Schutzbedingungen auf beiden Seiten können ihn in Richtung <code>INNER JOIN</code> reduzieren. Prüfen Sie das endgültige Ergebnis im ausgegebenen SQL.</p>
+<p>Unabhängige Kennzahldatensätze werden normalerweise getrennt aggregiert und anschließend über alle Gruppierungsschlüssel kombiniert (<em>Schlüsselvereinigung</em>). Der <strong>NULL-sichere Gleichheitsvergleich</strong> berücksichtigt den vollständigen Schlüssel; dadurch werden gleiche NULL-Positionen zusammengeführt, wenn auch die übrigen Dimensionen übereinstimmen. Bestimmte zeilenerhaltende Lookups verwenden ebenfalls NULL-sichere Gleichheit. Explizite SQL-Prädikate behalten ihre ursprüngliche Semantik. Ein Beispiel zeigt <a href="reference--join-null-equality.de.html">Join-NULL-Gleichheit</a>.</p>
+<p><strong>Grundgesamtheit.</strong> Unabhängige Kennzahlpopulationen werden nach Schlüsselvereinigung kombiniert, es sei denn, eine modellierte treibende Grundgesamtheit oder ein expliziter Filter schränkt sie ein. Die Schlüsselvereinigung ist ein gültiger Standardwert und kein Fehler. Untersuchen Sie die generierte SQL, um zu überprüfen, wie eine bestimmte Abfrage diese logische Grundgesamtheit implementiert.</p>
+<p>Ein positiver konjunktiver <code>IS NOT NULL</code>-Filter kann die Zeilenmenge einschränken, wenn er nachweist, dass eine Quelle die Gruppe erzeugt hat. Verwenden Sie eine dedizierte, nicht aufgefüllte Präsenzkennzahl wie <code>COUNT(1)</code>, wenn die exakte primäre Zeilenmenge erforderlich ist: Jede echte Primärgruppe bleibt erhalten, auch eine Gruppe, deren Geschäftskennzahl NULL ist. Eine nicht aufgefüllte Geschäftskennzahl auf der treibenden Quelle kann ebenfalls ein zulässiger <strong>stärkerer</strong> Schutz sein: Wenn diese Quelle fehlt, kann kein Nicht-NULL-Wert entstehen; zugleich werden aber auch echte Gruppen mit dem Geschäftswert NULL herausgefiltert.</p>
 <p>Fill, <code>coalesce</code>, zeitverschobene oder auf eine andere Ebene umgeschlüsselte Werte, Fenster, Kennzahlen der Sekundärquelle und quellenübergreifende Kombinationen jenseits einfacher NULL-propagierender Arithmetik begründen keine Zugehörigkeit zur gewählten Quellzeilenmenge. Sie können Werte ändern oder Zeilen entfernen, aber der Compiler kann sie nicht als Beweis verwenden, dass die treibende Quelle die Gruppe erzeugt hat. Die Form einer innerhalb einer Quelle berechneten Kennzahl spielt keine Rolle — einschließlich Division, bedingter Ausdrücke und Umwandlungen — weil die fehlende Seite eines Outer Joins für den gesamten Zweig NULL ist, wie die Spalte auch berechnet wurde. Für einen vollständigen Kalender oder eine vollständige Entitätenliste verwenden Sie ein begrenztes Raster als Quelle der Zeilenmenge; das Auffüllen fehlender Zeilen ändert nur Werte in Zeilen, die bereits vorhanden sind.</p>
 <p>Prüfen Sie getrennt, ob gemeinsam verwendete Schlüssel dieselbe Bedeutung haben, ob vollständige Schlüssel eindeutig sind, wie Gruppierungsschlüssel, die NULL enthalten, abgeglichen werden und wie Zeilen ohne Gegenstück sowie die Auffüllung fehlender Zeilen behandelt werden. Eine getrennte Voraggregation behebt weder doppelte Nachschlageschlüssel noch fehlerhafte Zuordnungsregeln. Durch die Prüfung des erzeugten SQL lässt sich die Abfragestruktur feststellen. Die Validierung in der Datenbank und der Ergebnisvergleich erfordern eigene Prüfungen.</p>
-<p><a id="35-grain-safety-enforcement-existing-compiler-behavior"></a></p>
-<h3 id="grain-safety-enforcement-existing-compiler-behavior">Prüfung der Granularität (bestehendes Compilerverhalten) <a class="section-link" aria-label="Link zum Abschnitt" href="#grain-safety-enforcement-existing-compiler-behavior">#</a></h3>
+<p><a id="35-grain-safety-rules"></a></p>
+<h3 id="grain-safety-rules">Sicherheitsregeln für Getreide <a class="section-link" aria-label="Link zum Abschnitt" href="#grain-safety-rules">#</a></h3>
 <p>Der Compiler prüft die Granularität beim Kompilieren:</p>
 <ol>
 <li><p><strong>Verstoß gegen die Dimensionsbeschränkung einer Kennzahl</strong>: Wird eine Kennzahl mit der zulässigen Dimension <code>dimensions: [[Kundennummer]]</code> auf einer Abfragedimension referenziert, die auch <code>dt_date</code> enthält, lehnt der Compiler die Abfrage mit folgender Meldung ab:</p>
@@ -412,14 +412,14 @@ GROUP BY dt_quarter, Marke
 </li>
 <li><p><strong>Inkompatible Granularitäten über Datensätze hinweg</strong>: Wenn zwei Kennzahlen aus verschiedenen Datensätzen nicht genügend gemeinsame Dimensionen für die Granularität der Abfrage haben, meldet der Compiler einen Fehler.</p>
 </li>
-<li><p><strong>Regeln für Kennzahlen als Dimensionen</strong>: Siehe <a href="#37-measure-as-dimension">Kennzahl als Dimension</a> und die Einschränkungen in den Versionshinweisen. Der Compiler lehnt Abfragen mit fehlenden Entitätsschlüsseln ab. Die statischen Prüfungen erkennen jedoch nicht jede ungültige Übersetzung in die Zielform.</p>
+<li><p><strong>Kennzahl-als-Dimension-Regeln</strong>: siehe <a href="#37-measure-as-dimension">Kennzahl-als-Dimension</a>. Deklarieren Sie vollständige Entitätsschlüssel und validieren Sie die genaue Abfrage und die Ergebnisse.</p>
 </li>
 </ol>
 <p><strong>Aussagekraft der Kompilierung:</strong> Eine erfolgreiche Kompilierung allein belegt weder, dass das erzeugte SQL gültig ist, noch, dass die berechneten Werte stimmen. Prüfen Sie die Klassifizierungs- und Aggregationsstufen, validieren Sie die Schlüssel in den tatsächlichen Daten und vergleichen Sie die Ergebnisse separat.</p>
 <p><a id="36-time-grain-rules"></a></p>
 <h3 id="time-grain-rules">Regeln für die zeitliche Granularität <a class="section-link" aria-label="Link zum Abschnitt" href="#time-grain-rules">#</a></h3>
 <ul>
-<li>Geben Sie für eine eindeutige Berichtsdefinition möglichst eine einzige zeitliche Granularität explizit an. Im geprüften Build kann <code>dt_year, dt_month</code> gemeinsam verwendet werden. Daraus lässt sich nicht ableiten, dass jede Kombination mehrerer Zeitmodifikatoren funktioniert.</li>
+<li>Bevorzugen Sie eine explizite Zeitangabe für einen klaren Berichtsvertrag. Wenn mehrere Zeitfelder erforderlich sind, geben Sie für jede Kennzahl den beabsichtigten Zeitkontext an und überprüfen Sie die Grenzzeiträume.</li>
 <li>Verwenden Sie für Zeitfelder mit gröberer Granularität den Beginn des jeweiligen Zeitraums als Wert. Ein Gleichheitsvergleich wählt einen Zeitraum aus. Die strukturierte Angabe <code>range: [start, end]</code> schließt auf dieser Ebene beide Grenzen ein.</li>
 <li>Die Reihenfolge der Prädikate in WHERE ist eine Schreibkonvention und keine Einschränkung der Grammatik.</li>
 <li>Verwenden Sie die tatsächlichen Voraussetzungen des Makros und den aufgelösten Wert für <code>dim_dt</code>. Ein Zeitfilter kann den Kontext auch ohne sichtbares Zeitfeld zur Gruppierung bereitstellen.</li>
@@ -427,7 +427,7 @@ GROUP BY dt_quarter, Marke
 <p><a id="37-measure-as-dimension"></a></p>
 <h3 id="measure-as-dimension">Kennzahl als Dimension <a class="section-link" aria-label="Link zum Abschnitt" href="#measure-as-dimension">#</a></h3>
 <p>Ein Feld vom Typ <strong>Kennzahl als Dimension</strong> gehört zur <strong>Abfragedimension</strong>. Sein Wert stammt aus der Auswertung einer Kennzahl oder eines skalaren Ausdrucks über eine solche Kennzahl, nicht aus einer physischen Spalte des Datensatzes. Das Feld behält seine Rolle als Abfragedimension (<a href="explanation--dimensions.de.html">Dimensionsrollen</a>) und bestimmt damit die <strong>Granularität des Abfrageergebnisses</strong> mit. Es legt die Identität des Datensatzes nicht fest.</p>
-<p>Erläuterung zu <a href="explanation--measure-as-dimension.de.html">Kennzahlen als Dimensionen</a>. Dieser Abschnitt beschreibt die vorgesehenen Regeln für die Verarbeitung in mehreren Durchläufen. Die <a href="explanation--measure-as-dimension.de.html">Erläuterung</a> nennt die geprüften Formen und die zu überprüfenden Klassifizierungsphasen. Der Compiler modelliert diese Abfragespalten getrennt von physischen Dimensionsspalten und gewöhnlichen Ausgabekennzahlen und verwendet dabei die reguläre Kennzahlberechnung.</p>
+<p>Erläuterung: <a href="explanation--measure-as-dimension.de.html">Kennzahl als Dimension</a>. In diesem Abschnitt wird der beabsichtigte Multi-Pass-Vertrag angegeben. Die <a href="explanation--measure-as-dimension.de.html">explanation</a> beschreibt die zu prüfenden Klassifizierungsstufen. Der Compiler modelliert diese Abfragespalten getrennt von physischen Dimensionsspalten und gewöhnlichen Ausgabekennzahlen und verwendet dabei das normale Kennzahlberechnungsverhalten wieder.</p>
 <p><a id="371-syntax-on-columnsdimension"></a></p>
 <h4 id="syntax-on-columnsdimension">Syntax in <code>columns.dimension</code></h4>
 <p>Schreibweisen und Grenzen der Unterstützung (Abfrage im DML-Format):</p>
@@ -465,10 +465,10 @@ GROUP BY dt_quarter, Marke
 <td>Formel der Abfragedimension, die die Auswertungsdimension mit <code>dimension:</code> ersetzt bzw. <code>rank</code> verwendet. Sie verwendet nicht das Muster zur Verknüpfung in mehreren Durchläufen mit <code>+d</code>.</td>
 </tr>
 </tbody></table>
-<p>Verwenden Sie zum Schreiben und Validieren dieser Bindungen vorzugsweise <code>type: query</code>. Die Angabe SQL im Kopf generierter Test-Fixtures belegt nicht, dass der entsprechende Roundtrip zwischen Model Query und SQL unterstützt wird.</p>
+<p>Bevorzugen Sie <code>type: query</code> zum Erstellen und Validieren dieser Bindungen.</p>
 <p><a id="372-evaluation-semantics-multi-pass"></a></p>
 <h4 id="evaluation-semantics-multi-pass">Auswertungssemantik bei mehreren Durchläufen</h4>
-<p>Sei <code>M</code> der Ausdruck für die Kennzahl als Dimension, <code>K</code> die Menge der darin explizit angegebenen <code>+d</code>-Felder und <code>Q</code> die Menge der gewöhnlichen Felder der Abfragedimension. Die Granularität für Auswertung und Verknüpfung ist <code>G = Q ∪ K</code>. Aus Kennzahlen abgeleitete Labels sind davon ausgeschlossen. Interne Aggregationsphasen definieren <code>K</code> nicht neu.</p>
+<p>Seien <code>M</code> der Ausdruck für eine Kennzahl als Dimension, <code>K</code> die explizit angegebenen <code>+d</code>-Felder und <code>Q</code> die übrigen Abfragedimensionsfelder. Die Auswertungs- und Bindungsgranularität ist <code>G = Q ∪ K</code>, ohne aus Kennzahlen abgeleitete Labels. Zwischenstufen der Aggregation definieren <code>K</code> nicht neu.</p>
 <ol>
 <li><strong>Auswertung auf feiner Granularität.</strong> Werten Sie jede als Dimension verwendete Kennzahl auf Ebene <code>G</code> aus. Werten Sie auch gewöhnliche Ausgabekennzahlen auf Ebene <code>G</code> aus. Behalten Sie dabei die Zustände oder Teilkennzahlen bei, die für die spätere Aggregation auf gröberer Ebene erforderlich sind.</li>
 <li><strong>Über den vollständigen Klassifizierungsschlüssel <code>G</code> verknüpfen.</strong> Die Klassifizierungsrelation muss pro vollständigem Schlüssel genau einen skalaren Wert enthalten. Wenn sie getrennt von den Kennzahlen vorliegt, die sie verwenden, muss sie vor der Gruppierung dieser Kennzahlen nach dem Klassifizierungswert verknüpft werden. Bei der Klassifizierung nach Filiale und Monat muss der Join sowohl die Filiale als auch den Monat einbeziehen. <code>+d: Filialnummer</code> allein reicht nicht aus. Für eine Verknüpfung auf gröberer Ebene muss der vollständige Schlüssel in der verarbeitenden Relation verfügbar oder nachweislich daraus ableitbar sein. Eine Verknüpfung auf feinerer Ebene erfordert einen expliziten Drilldown und eine anschließende Aggregation auf gröberer Ebene. Die Semantik für NULL-Schlüssel und für die Menge der von der Abfrage erfassten Datensätze muss erhalten bleiben.</li>
@@ -484,18 +484,18 @@ GROUP BY dt_quarter, Marke
 <h4 id="d-compatibility">Kompatibilität von <code>+d</code></h4>
 <p>Geben Sie Entitätsschlüssel sowohl für die Klassifizierung als auch für die beteiligten Drilldown-Referenzen auf derselben Ebene explizit an. Die Kompatibilität richtet sich nach den aufgelösten Auswertungsdimensionen und ihrem Geltungsbereich und hängt nicht allein davon ab, wie die Argumente von <code>+d</code> geschrieben sind.</p>
 <p><strong>Gemeinsames <code>+d</code>.</strong> Jede als Dimension verwendete Kennzahl erfordert einen expliziten vollständigen Schlüssel. Mehrere unabhängige Labels sind nur zulässig, wenn ihre Schlüssel dieselben Felder enthalten. Die Reihenfolge der Felder in der Schlüsseldeklaration spielt dabei keine Rolle.</p>
-<p><strong>Referenzen ohne Schlüsselangabe.</strong> Leiten Sie die Entitätsgranularität nicht aus anderen Kennzahlen auf derselben Ebene ab. Geben Sie einen Entitätsschlüssel explizit mit <code>+d</code> oder <code>dimension:</code> an. Eine Kennzahlbindung ohne Schlüssel wird abgelehnt. Beide Formen lassen sich für die geprüfte Klassifizierung nach Kundenanzahl kompilieren. Das ist kein Nachweis für alle Klassifizierungsformen. Das Hinzufügen oder Entfernen einer Ausgabekennzahl darf die Zuordnung zu den Klassen nicht ändern.</p>
+<p><strong>Bloße Referenzen.</strong> Leiten Sie die Entitätsgranularität nicht aus benachbarten Kennzahlen ab. Verwenden Sie einen expliziten <code>+d</code>- oder <code>dimension:</code>-Entitätsschlüssel; eine bloße Kennzahlbindung wird abgelehnt. Das Hinzufügen oder Entfernen einer Ausgabekennzahl darf die Klassifizierungsmitgliedschaft nicht ändern.</p>
 <p><strong>Unterschiedliche Schlüssel.</strong> Unabhängige Labels mit unterschiedlichen Schlüsseln werden abgelehnt. Ein Label darf nicht von einem anderen Label derselben Abfrage abhängen. Die allgemeine Verknüpfung verschiedener Entitätsgranularitäten erfordert eine separat modellierte Relation.</p>
 <p><a id="374-constraints"></a></p>
 <h4 id="constraints">Einschränkungen</h4>
 <ol>
-<li><p>Die Klassifizierung erfordert explizite Entitätsschlüssel (vorzugsweise <code>+d</code>, auch <code>dimension:</code> wird erkannt). Die Kompatibilität mehrerer Labels und die sichere Aggregation auf gröberer Ebene sind Anforderungen der Spezifikation und keine pauschalen Garantien für eine veröffentlichte Version. Validieren Sie die konkrete Abfrage.</p>
+<li><p>Für die Klassifizierung sind explizite Entitätsschlüssel erforderlich (<code>+d</code> bevorzugt; <code>dimension:</code> wird ebenfalls erkannt). Validieren Sie die genauen Abfrage-, Klassifizierungsmitgliedschafts- und Rollup-Ergebnisse.</p>
 </li>
-<li><p>Kombinationen von Zeitraummodifikatoren sind nicht allgemein verifiziert. test_82d testet eine Klassifizierung mit einem gleitenden Jahreszeitraum über <code>mat</code>. Das belegt nicht die Korrektheit von <code>yoy</code> oder <code>pop</code>. Verwenden Sie nur Kombinationen, bei denen die Zeitbereiche für Klassifizierung und Bericht explizit angegeben sind und die Ergebnisse überprüft wurden.</p>
+<li><p>Verwenden Sie Perioden-Modifikator-Kombinationen nur mit expliziter Klassifizierung und Berichtszeitraum und überprüfen Sie die Ergebnisse anhand unabhängiger Erwartungen.</p>
 </li>
 <li><p>Skalare Transformationen können direkt angegeben oder benannt werden. Sie müssen pro vollständigem Klassifizierungsschlüssel genau einen eindeutig bestimmten Wert liefern.</p>
 </li>
-<li><p>Die Positivlisten unter <code>dimensions:</code> für Kennzahlen und die Regeln zur sicheren Granularität (<a href="#35-grain-safety-enforcement-existing-compiler-behavior">Sicherheit der Granularität</a>) gelten für jeden Kennzahlverweis im Ausdruck, der eine Kennzahl als Dimension verwendet, jeweils auf der Granularität, auf der der Verweis tatsächlich ausgewertet wird.</p>
+<li><p>Die Positivlisten unter <code>dimensions:</code> für Kennzahlen und die Regeln zur sicheren Granularität (<a href="#35-grain-safety-rules">Sicherheit der Granularität</a>) gelten für jeden Kennzahlverweis im Ausdruck, der eine Kennzahl als Dimension verwendet, jeweils auf der Granularität, auf der der Verweis tatsächlich ausgewertet wird.</p>
 </li>
 <li><p>Der automatische Join über mehrere Datensätze hinweg (<a href="#34-cross-dataset-auto-join">Kombination mehrerer Datensätze</a>) aggregiert die Kennzahlen jedes Datensatzes weiterhin auf eine gemeinsame Abfragegranularität. Ein Feld, das eine Kennzahl als Dimension verwendet, gehört nach dem Anfügen und der Aggregation auf eine gröbere Ebene zu dieser Abfragegranularität.</p>
 </li>
@@ -537,10 +537,10 @@ report:
 </ul>
 <p><a id="45-modifier-composition"></a></p>
 <h2 id="modifier-composition">Kombinieren von Modifikatoren <a class="section-link" aria-label="Link zum Abschnitt" href="#modifier-composition">#</a></h2>
-<p>Behalten Sie die angegebene Reihenfolge der Modifikatoren bei. Mehrere Makros können Zwischenkennzahlen erzeugen. Bei Funktionen mit mehreren Auswertungspfaden können Zeitmakros stattdessen an jeden Zweig weitergegeben werden. Siehe <a href="reference--modifiers.de.html#25-modifier-stacking">Semantik aufeinanderfolgender Modifikatoren</a> und die dort beschriebenen Release-Prüfungen.</p>
+<p>Behalten Sie die Reihenfolge der erstellten Modifikatoren bei. Mehrere Makros können Zwischenmaßnahmen erstellen; Zeitmakros für Mehrpfadfunktionen können sich stattdessen möglicherweise in jeden Zweig ausbreiten. Siehe <a href="reference--modifiers.de.html#25-modifier-stacking">Stacking-Semantik</a>.</p>
 <p>Verwenden Sie pro Modifikator genau einen YAML-Schlüssel. Schreiben Sie <code>{+f: {a: 1, b: 2}}</code> und vermeiden Sie wiederholte <code>+f</code>-Schlüssel. <code>-df</code> entfernt sowohl Dimensionen als auch Filter.</p>
 <p><strong>Modifikatorkonflikte bei derselben Dimension</strong></p>
-<p>Der Sprachvertrag verlangt einen Kompilierfehler, wenn sich die Feldmenge von <code>+d</code> mit der Feldmenge von <code>-d</code> oder <code>-df</code> innerhalb eines Modifikatorobjekts überschneidet. Der Compiler erzwingt diese Anforderung seit dem Fix vom 2026-11-15 (verifiziert auf den Builds 2026-11-20, 2026-11-23 und 2026-11-29); die Diagnose nennt die Referenz, das Modifikatorpaar und die überschneidenden Felder. <strong>Nicht</strong> algebraisch zu barem <code>{m}</code> kürzen und <code>{+d: x, -df: x}</code> <strong>nicht</strong> stillschweigend in <code>{-f: x}</code> umschreiben (wenn die Ausgabegranularität bereits <code>x</code> enthält, unterscheiden sich <code>-df</code> und <code>-f</code>).</p>
+<p>Der Feldsatz von <code>+d</code> darf sich innerhalb eines Modifikatorobjekts nicht mit dem Feldsatz von <code>-d</code> oder <code>-df</code> überschneiden. Ein solches Modifikatorobjekt ist unzulässig, weil es keine eindeutige Lesart hat. <strong>Kürzen</strong> Sie es nicht algebraisch zu einem unveränderten <code>{m}</code> und <strong>behandeln</strong> Sie <code>{+d: x, -df: x}</code> nicht als äquivalent zu <code>{-f: x}</code> (wenn die Ausgabegranularität <code>x</code> bereits enthält, unterscheiden sich <code>-df</code> und <code>-f</code>).</p>
 <table>
 <thead>
 <tr>
@@ -550,7 +550,7 @@ report:
 </thead>
 <tbody><tr>
 <td><code>{销量: {+d: 门店, -d: 门店}}</code></td>
-<td>Das Hinzufügen und Entfernen desselben Feldes lässt keine eindeutige implizite Auslegung zu. Eine Vereinfachung zu <code>{销量}</code> verdeckt Tippfehler und weicht von <code>AVG({销量: {+d: 门店}})</code> ab, das jede Filiale gleich gewichtet.</td>
+<td>Dasselbe Feld hinzufügen und entfernen – kein eindeutiger Messwert; Beim Stornieren auf <code>{销量}</code> werden Tippfehler ausgeblendet und Abweichungen von <code>AVG({销量: {+d: 门店}})</code> (gleiches Gewicht pro Geschäft)</td>
 </tr>
 <tr>
 <td><code>{销量: {+d: 门店, -df: 门店}}</code></td>
@@ -558,5 +558,5 @@ report:
 </tr>
 </tbody></table>
 <p>Für eine eindeutige Auslegung müssen Autoren eine der folgenden Formen schreiben: <code>{销量}</code> / <code>SUM({销量: {+d: 门店}})</code> / <code>{销量: {-d:…\|-df:…\|-f:…}}</code>.<br><strong>Unterschiedliche</strong> Dimensionen dürfen weiterhin gemeinsam vorkommen, zum Beispiel in <code>SUM({销量: {+d: 门店, -d: 品牌}})</code>.</p>
-<p>Builds seit 2026-11-15 weisen die geprüften Konflikte gleicher Dimensionsfelder mit <code>conflicting dimension modifiers +d and -d/-df for [fields]</code> zurück, statt Regionalsummen zu wiederholen (verifiziert auf den Builds 2026-11-20, 2026-11-23 und 2026-11-29). Autoren, die auf die Diagnose stoßen, sollten eine der obigen Formen wählen.</p>
+<p>Autoren, die auf diese Diagnose stoßen, sollten eine der oben genannten Formen auswählen.</p>
 </main></body></html>
