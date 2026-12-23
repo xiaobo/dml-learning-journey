@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wiring Maz refresh into a load pipeline · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="Materialize freshness is a manual contract: preparation cannot detect unreported source changes. A load pipeline that writes to a registered source table must report the change through refresh, or reports keep "><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl-en.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Wiring Maz refresh into a load pipeline · DML"><meta property="og:description" content="Materialize freshness is a manual contract: preparation cannot detect unreported source changes. A load pipeline that writes to a registered source table must report the change through refresh, or reports keep "><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl-en.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.en.html">DML</a><a href="docs.html">Docs</a><a href="learn.en.html">Learn</a><a href="search.html">Search docs</a><a lang="de" hreflang="de" href="maz-refresh-etl.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="maz-refresh-etl.ja.html">日本語</a> <a lang="zh" hreflang="zh" href="maz-refresh-etl.html">中文</a></header><main><h1 id="wiring-maz-refresh-into-a-load-pipeline">Wiring Maz refresh into a load pipeline</h1><details class="page-toc"><summary>On this page</summary><ul><li><a href="#where-refresh-belongs">Where refresh belongs</a></li><li><a href="#report-what-you-loaded-not-what-depends-on-it">Report what you loaded, not what depends on it</a></li><li><a href="#rebuild-now-or-later">Rebuild now or later</a></li><li><a href="#invocation-by-dialect">Invocation by dialect</a></li><li><a href="#sql-server--in-database-procedure">SQL Server — in-database procedure</a></li><li><a href="#postgresql--in-database-procedure">PostgreSQL — in-database procedure</a></li><li><a href="#duckdb-sqlite-mysql--java-api">DuckDB, SQLite, MySQL — Java API</a></li><li><a href="#failure-retry-and-idempotency">Failure, retry, and idempotency</a></li><li><a href="#pipeline-examples">Pipeline examples</a></li><li><a href="#verify-before-declaring-it-correct">Verify before declaring it correct</a></li></ul></details>
+<p>Materialize freshness is a manual contract: preparation cannot detect unreported source changes. A load pipeline that writes to a registered source table must report the change through refresh, or reports keep reading previously valid — now stale — results without any warning. Read <a href="maz-prepare-refresh-en.html">choosing prepare and refresh</a> first; this page is the operational integration pattern for that contract.</p>
+<h2 id="where-refresh-belongs">Where refresh belongs <a class="section-link" aria-label="Link to section" href="#where-refresh-belongs">#</a></h2>
+<p>Run refresh <strong>after the load transaction commits</strong> and <strong>before dependent reports are consumed</strong>. One refresh call per batch window is enough — it is partition-oriented, not row-level change capture, so one call covering the affected closed range invalidates every partition that overlaps it, no matter how many rows the batch wrote.</p>
+<p>Never place refresh inside the load transaction itself: the SQL Server procedure refuses to run inside any open transaction, and refresh always runs in its own admission transaction — a correctly wired pipeline can only report writes that are already committed.</p>
+<h2 id="report-what-you-loaded-not-what-depends-on-it">Report what you loaded, not what depends on it <a class="section-link" aria-label="Link to section" href="#report-what-you-loaded-not-what-depends-on-it">#</a></h2>
+<p>Prefer <strong>source-based refresh</strong>: name the source schema and table the pipeline just loaded, plus the affected date range. The dependency registration cascades the invalidation to every materialize that reads the table — directly or through nested materializes — so the pipeline does not need to know the downstream graph. Use <strong>target-based refresh</strong> only when the pipeline intentionally owns one specific materialized entry point.</p>
+<p>Choose the range that contains the committed writes. When the impact is uncertain, choose a wider closed range and verify the result — refresh re-computation is partition-granular, and a wider range costs recomputation but never correctness. Omitting both dates means all registered partitions of the target; use that form deliberately, not as a default.</p>
+<h2 id="rebuild-now-or-later">Rebuild now or later <a class="section-link" aria-label="Link to section" href="#rebuild-now-or-later">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Behavior</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>rebuild (<code>@_invalidate_only = 0</code> / <code>false</code>)</td>
+<td>Invalidates and recomputes the affected partitions in the same admission</td>
+<td>Downstream results should be current immediately after the load</td>
+</tr>
+<tr>
+<td>invalidate-only (<code>@_invalidate_only = 1</code> / <code>true</code>)</td>
+<td>Only marks partitions invalidated</td>
+<td>Recomputation should be deferred; the next dmlc report request rebuilds the invalidated partitions it needs before returning results</td>
+</tr>
+</tbody></table>
+<h2 id="invocation-by-dialect">Invocation by dialect <a class="section-link" aria-label="Link to section" href="#invocation-by-dialect">#</a></h2>
+<h3 id="sql-server--in-database-procedure">SQL Server — in-database procedure <a class="section-link" aria-label="Link to section" href="#sql-server--in-database-procedure">#</a></h3>
+<p>The runtime installs <code>dbo.DML_MAZ_REFRESH</code>, callable from any SQL client or ETL tool. The procedure <strong>requires auto-commit</strong>: it throws when invoked inside an active or implicit transaction, so in scripted pipelines place it after the committing statement, never inside the load transaction. It returns a small result set (<code>matched_targets</code>, <code>invalidate_only</code>, <code>accepted</code>, <code>runner_busy</code>) followed by the affected partition states — capture the first rowset in pipeline logs; a <code>runner_busy</code> of <code>1</code> means a concurrent runner holds the publication queue and the rebuild portion is still in flight. An unregistered source or target name fails the call with an error instead of silently matching nothing.</p>
+<pre><code class="language-sql">EXEC dbo.DML_MAZ_REFRESH
+    @_source = N&#39;dbo.TABLE_SALES&#39;,
+    @_range_start = &#39;2025-03-01&#39;,
+    @_range_end = &#39;2025-03-31&#39;,
+    @_invalidate_only = 0;
+
+EXEC dbo.DML_MAZ_REFRESH
+    @_materialize = N&#39;SALES_MONTHLY&#39;,
+    @_range_start = &#39;2025-03-01&#39;,
+    @_range_end = &#39;2025-03-31&#39;,
+    @_invalidate_only = 0;
+</code></pre>
+<h3 id="postgresql--in-database-procedure">PostgreSQL — in-database procedure <a class="section-link" aria-label="Link to section" href="#postgresql--in-database-procedure">#</a></h3>
+<p>The runtime installs the generic runner procedure <code>main.dml_maz_run</code>. The procedure refuses sessions whose effective search path is not exactly <code>public</code> or that carry temporary objects — ETL accounts with a personal schema or a custom search_path must run the call from a clean session (for example a dedicated psql connection with the default search path). Refresh passes an action, a JSON payload, and the invalidate-only flag in the fifth position:</p>
+<pre><code class="language-sql">call main.dml_maz_run(&#39;source&#39;,
+    &#39;{&quot;source&quot;:&quot;table_sales&quot;,&quot;schema&quot;:&quot;public&quot;,&quot;first_day&quot;:&quot;2025-03-01&quot;,&quot;last_day&quot;:&quot;2025-03-31&quot;,&quot;parameters&quot;:{}}&#39;::jsonb,
+    null, null, false, null);
+
+call main.dml_maz_run(&#39;target&#39;,
+    &#39;{&quot;target&quot;:&quot;SALES_MONTHLY&quot;,&quot;first_day&quot;:&quot;2025-03-01&quot;,&quot;last_day&quot;:&quot;2025-03-31&quot;,&quot;match&quot;:&quot;exact&quot;,&quot;parameters&quot;:{}}&#39;::jsonb,
+    null, null, false, null);
+</code></pre>
+<p>The call returns one <code>boolean</code> inout column — <code>t</code> (true) means the admission completed, including the rebuild when not invalidate-only. Payload keys: <code>source</code> + <code>schema</code> or <code>target</code>; <code>first_day</code> / <code>last_day</code> (omit both for all registered partitions); <code>match</code> (<code>exact</code> or <code>like</code>); <code>parameters</code> (typed values when the materialize requires whole-table bindings). The procedure validates the call: an unregistered source or an unknown target fails immediately with a naming error instead of silently refreshing nothing.</p>
+<h3 id="duckdb-sqlite-mysql--java-api">DuckDB, SQLite, MySQL — Java API <a class="section-link" aria-label="Link to section" href="#duckdb-sqlite-mysql--java-api">#</a></h3>
+<p>File dialects and MySQL have no in-database procedures; refresh runs in the driver. Call <code>MazRunner</code> from the shaded <code>dmlc_jdbc-&lt;version&gt;.jar</code> against a raw driver connection — a short jshell script keeps this compile-free in a pipeline — save the snippet as <code>refresh.jsh</code> and run it after the load step: <code>jshell --class-path dmlc_jdbc-&lt;version&gt;.jar;&lt;mysql-connector-jar-if-mysql&gt; refresh.jsh</code> on Windows — the class-path separator is <code>;</code> on Windows and <code>:</code> on Linux/macOS:</p>
+<pre><code class="language-java">import java.sql.*;
+import java.time.LocalDate;
+import com.datoai.ml.maz.MazRunner;
+
+var conn = DriverManager.getConnection(&quot;jdbc:mysql://host:3306/mart&quot;, &quot;etl&quot;, &quot;****&quot;);
+boolean done = MazRunner.refreshSource(conn, null, &quot;table_sales&quot;,
+    LocalDate.parse(&quot;2025-03-01&quot;), LocalDate.parse(&quot;2025-03-31&quot;), false);
+if (!done) throw new IllegalStateException(&quot;Maz runner busy — retry&quot;);
+conn.close();
+/exit
+</code></pre>
+<p><code>MazRunner.refreshSource(connection, schema, table, first, last, invalidateOnly)</code> reports the loaded source table; <code>MazRunner.refresh(connection, target, first, last, invalidateOnly)</code> refreshes one materialized target. For <code>schema</code>, pass <code>null</code> to use the connection&#39;s current schema — the correct choice for DuckDB, SQLite, and PostgreSQL unless the table lives outside the default schema; on MySQL the schema is the database name, and <code>null</code> resolves to the database the connection URL selects. The same API also works against SQL Server and PostgreSQL connections for JVM-based pipelines that prefer one integration shape across dialects.</p>
+<h2 id="failure-retry-and-idempotency">Failure, retry, and idempotency <a class="section-link" aria-label="Link to section" href="#failure-retry-and-idempotency">#</a></h2>
+<ul>
+<li>Each refresh runs in <strong>one atomic admission transaction</strong>: it either registers and performs the work completely or leaves the catalog unchanged. A failed or interrupted refresh is always safe to retry — rerunning the same call after resolving the cause is the documented recovery path.</li>
+<li>The Java API returns <code>false</code> when another runner owns the publication queue at that moment. Treat <code>false</code> as <em>busy</em>, not as failure: retry with a short backoff. Serialize refresh calls inside the pipeline so overlap stays rare.</li>
+<li>Repeating a refresh that already completed is correct but not free: it re-requests recomputation of the affected range. Do not poll refresh in a loop as a synchronization mechanism.</li>
+<li>A refresh reported for a range the source write did not actually cover leaves stale partitions in use. The contract is enforced by nothing — the audit comparison below is what catches it.</li>
+</ul>
+<h2 id="pipeline-examples">Pipeline examples <a class="section-link" aria-label="Link to section" href="#pipeline-examples">#</a></h2>
+<p><strong>Bare SQL script</strong> — append the refresh call to the load script after the committing statement (SQL Server shape shown; use the PostgreSQL call form on that dialect):</p>
+<pre><code class="language-sql">INSERT dbo.TABLE_SALES ...;
+COMMIT;
+EXEC dbo.DML_MAZ_REFRESH @_source = N&#39;dbo.TABLE_SALES&#39;,
+    @_range_start = @batch_start, @_range_end = @batch_end, @_invalidate_only = 0;
+</code></pre>
+<p><strong>Airflow</strong> — one task after the load task, using the database hook of the deployment; failure of the refresh task must block downstream report consumption tasks:</p>
+<pre><code class="language-python">refresh = SQLExecuteQueryOperator(
+    task_id=&quot;maz_refresh&quot;,
+    conn_id=&quot;mart_mssql&quot;,
+    sql=&quot;&quot;&quot;
+        EXEC dbo.DML_MAZ_REFRESH @_source = N&#39;dbo.TABLE_SALES&#39;,
+            @_range_start = &#39;{{ ds }}&#39;, @_range_end = &#39;{{ ds }}&#39;,
+            @_invalidate_only = 0;
+    &quot;&quot;&quot;,
+    retries=3,
+    retry_delay=timedelta(minutes=2),
+)
+load_task &gt;&gt; refresh &gt;&gt; report_tasks
+</code></pre>
+<p><strong>dbt</strong> — a post-hook or an <code>on-run-end</code> operation that calls the procedure for the model&#39;s source range; keep the refresh inside the same DAG step as the load so a dbt retry re-runs both.</p>
+<h2 id="verify-before-declaring-it-correct">Verify before declaring it correct <a class="section-link" aria-label="Link to section" href="#verify-before-declaring-it-correct">#</a></h2>
+<p>Refresh proves nothing by completing — prove it by reading. After the first integration of each pipeline, compare the affected report against an independent source query over the same committed snapshot, and keep the comparison as an audit record. The query JSON of a dmlc report carries materialization freshness metadata; check it in staging when wiring a new pipeline, but do not treat metadata inspection as a substitute for the business-value comparison.</p>
+</main></body></html>

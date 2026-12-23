@@ -11,7 +11,7 @@
 <p>Schlagen Sie bei Bedarf in <a href="journey.de.html#capstone">Kapitel 12 des interaktiven Tutorials</a> nach und laden Sie die Originaldatei <a href="model.dml">model.dml</a> sowie das ursprüngliche <a href="lesson-files--setup-mssql.sql">Einrichtungsskript für SQL Server</a> herunter.</p>
 <h2 id="prepare-the-first-quarter">Das erste Quartal vorbereiten <a class="section-link" aria-label="Link zum Abschnitt" href="#prepare-the-first-quarter">#</a></h2>
 <ol>
-<li><p>Konfigurieren Sie eine beschreibbare dmlc-Verbindung zur leeren Übungsdatenbank. Die Beispiele verwenden die Verbindungs-ID <code>default</code>; ersetzen Sie sie durch Ihre ID.</p>
+<li><p>Konfigurieren Sie eine dmlc-Verbindung mit <code>managedObjects: true</code> zur leeren Übungsdatenbank. Die Beispiele verwenden die Verbindung ID <code>default</code>; ersetzen Sie sie durch Ihre ID.</p>
 </li>
 <li><p>Stellen Sie die modellunabhängige Laufzeit einmal bereit:</p>
 <pre><code class="language-powershell">dmlc --init --connection=default

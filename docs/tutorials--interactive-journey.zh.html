@@ -41,7 +41,7 @@
 <p>要通过数据库连接检查键，请展开第 10 章中的<strong>用 dmlc 检出重复键</strong>。将其中用于查找经理的查询保存为 <code>lookup.sql</code>，与下载的模型放在同一目录。只有查询能够通过其依赖关系到达 <code>地区名录</code>，验证才会检查该维度。将 <code>default</code> 替换为包含示例表的连接，然后运行以下命令：</p>
 <pre><code class="language-powershell">dmlc.exe --validate lookup.sql --model=model.dml --connection=default --json
 </code></pre>
-<p>如果该连接的 <code>TABLE_REGION</code> 包含两个北条目，则预期 <code>VALIDATION_ERROR</code> 包含 <code>地区名录</code>。更正数据集维度声明或源数据，然后重新运行验证。浏览器切换仅更改此页面的发明数据。验证读取连接的数据，检查达到的数据集维度，并检查数据库是否接受主查询而不执行其结果行。</p>
+<p>如果该连接的 <code>TABLE_REGION</code> 同时包含两条 North 记录，则应看到针对 <code>地区名录</code> 的 <code>VALIDATION_ERROR</code>。请修正数据集的维度声明或源数据，然后重新校验。浏览器中的开关只会更改本页虚构的示例数据。校验会读取连接中的数据，检查查询到达的数据集维度，并检查数据库能否接受主查询，而不执行其结果行。跳过这一步就对真实数据出数，即 <a href="reference--troubleshooting--tooling.zh.html#p34">P34 在需要可靠结果时跳过验证</a>。</p>
 <h2 id="11-make-missing-value-behavior-explicit">11. 明确如何处理缺失值 <a class="section-link" aria-label="本节链接" href="#11-make-missing-value-behavior-explicit">#</a></h2>
 <p>在第 11 章中，从<strong>保留 NULL</strong>切换到<strong>用字面量 0 填补</strong>。1 月的结果分组保持不变。只有上一期间的值从 NULL 变为 0。</p>
 <p>查看补全后的指标公式，检查 1 月的结果有何变化。备用值会在使用该指标的地方提供一个值。它不会生成新的日历行，也不会决定历史数据缺失在业务上意味着什么。</p>
@@ -89,7 +89,7 @@
 <pre><code class="language-powershell">dmlc.exe --init --connection=default
 dmlc.exe --query query.sql --model=model.dml --connection=default --with-validation --json
 </code></pre>
-<p>将 <code>default</code> 替换为您的练习连接 ID。在依赖返回的行之前验证连接并比较它们。</p>
+<p>将 <code>default</code> 替换为您的练习连接 ID。在依赖返回的行之前验证连接并比较它们。不带 <code>--with-validation</code> 执行会跳过数据集键与数据库检查——参见 <a href="reference--troubleshooting--tooling.zh.html#p34">P34 在需要可靠结果时跳过验证</a>。</p>
 <p>有关连接和验证命令，请参阅<a href="how-to--compile-and-validate-zh.html">编译并验证查询</a>。完成此入门项目后，可查阅<a href="reference--README.zh.html">语言参考</a>，进一步了解窗口、分类器、物化和模型组合。</p>
 <p>对于在相同样本数据上运行的独立 DuckDB，请使用 <a href="checked-exercise.html"> 自检销售练习 </a>。</p>
 <p>物化支持取决于目标方言。从<a href="materialization-workflow.html#choose-an-exercise-for-your-database">日常小练习</a>开始，然后在您自己的连接上验证生成的运维 SQL。</p>

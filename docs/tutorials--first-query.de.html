@@ -34,13 +34,14 @@ DurchschnittsumsatzJeVerkauf:
   formula: 'DIVIDE(1.0 * {Umsatz}, {Verkaufsanzahl})'
 </code></pre>
 <p><code>Verkaufspositionen</code> definiert pro <code>VerkaufspositionID</code> genau eine Quellzeile. <code>Umsatz</code> und <code>Verkaufsanzahl</code> aggregieren diese Zeilen. <code>DurchschnittsumsatzJeVerkauf</code> teilt das erste Ergebnis durch das zweite.</p>
+<p><code>1.0 *</code> hält die Division im Dezimalbereich. Auf Dialekten mit abgeschnittener ganzzahliger Division, etwa SQL Server, liefert <code>DIVIDE</code> über zwei ganzzahlige Kennzahlen ganze Zahlen — siehe <a href="reference--troubleshooting--models.de.html#p72">P72. Ganzzahlige Kennzahlen werden bei Division abgeschnitten</a>.</p>
 <h2 id="write-the-query">Abfrage schreiben <a class="section-link" aria-label="Link zum Abschnitt" href="#write-the-query">#</a></h2>
 <p>Speichern Sie den folgenden Inhalt als <code>query.sql</code> im selben Verzeichnis wie <code>model.dml</code>.</p>
 <pre><code class="language-sql">SELECT Region, AGG(Umsatz), AGG(DurchschnittsumsatzJeVerkauf)
 FROM MODEL
 GROUP BY Region
 </code></pre>
-<p>Der Name nach <code>FROM</code> muss auch bei Angabe von <code>--model</code> dem Modelldateinamen ohne Erweiterung entsprechen. Verwenden Sie <code>FROM MODEL</code> für <code>model.dml</code> und <code>FROM Umsatz</code> für <code>sales.dml</code>. Jede Ergebniszeile steht für eine Region.</p>
+<p>Der Name nach <code>FROM</code> muss auch bei Angabe von <code>--model</code> dem Modelldateinamen ohne Erweiterung entsprechen. Verwenden Sie <code>FROM MODEL</code> für <code>model.dml</code> und <code>FROM Umsatz</code> für <code>sales.dml</code>. Jede Ergebniszeile steht für eine Region. Bei unterschiedlichen Namen weist der Compiler die Abfrage zurück — <a href="reference--troubleshooting--tooling.de.html#p53b">P53b. <code>FROM</code>-Name ≠ <code>--model=</code>-Dateiname</a> listet alle Möglichkeiten zum Abgleich auf.</p>
 <h2 id="compile-the-query">Abfrage kompilieren <a class="section-link" aria-label="Link zum Abschnitt" href="#compile-the-query">#</a></h2>
 <p>Kompilieren Sie die Abfrage nun im strikten Modus.</p>
 <pre><code class="language-powershell">&amp; $dmlc --compile --strict query.sql --model=model.dml --json --artifacts=gen

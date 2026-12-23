@@ -153,8 +153,8 @@
 <ul>
 <li><strong>Category</strong>: EXECUTION</li>
 <li><strong>Code</strong>: READ_ONLY_VIOLATION</li>
-<li><strong>Common Causes</strong>: <code>dmlc -q</code> was asked to execute ad-hoc write SQL (DDL/DML, session <code>SET</code>, multi-statement scripts), or a managed write (<code>--init</code>, <code>--setup</code>, query-time prepare/refresh) was attempted on a connection with <code>readOnly: true</code></li>
-<li><strong>Suggested Fixes</strong>: <code>dmlc -q</code> is a query-only surface — no flag authorizes ad-hoc writes; run user DDL/DML with your own database client. For managed objects (calendar, materializations), set <code>readOnly: false</code> on the connection and use <code>dmlc --init</code>/<code>dmlc -s</code>, or let the query path maintain them automatically. Compile artifacts are audit material, not input for <code>-q</code>.</li>
+<li><strong>Common Causes</strong>: <code>dmlc -q</code> was asked to execute ad-hoc write SQL (DDL/DML, session <code>SET</code>, multi-statement scripts), or a managed write (<code>--init</code>, <code>--setup</code>, query-time prepare/refresh) was attempted on a connection without <code>managedObjects: true</code></li>
+<li><strong>Suggested Fixes</strong>: <code>dmlc -q</code> is a query-only surface — no flag authorizes ad-hoc writes; run user DDL/DML with your own database client. For managed objects (calendar, materializations), set <code>managedObjects: true</code> on the connection and use <code>dmlc --init</code>/<code>dmlc -s</code>, or let the query path maintain them automatically. Compile artifacts are audit material, not input for <code>-q</code>.</li>
 <li><strong>Example</strong>: <code>dmlc -q is a query-only surface: ad-hoc write SQL is never executed on any connection.</code></li>
 </ul>
 <h4 id="timeout_error">TIMEOUT_ERROR</h4>

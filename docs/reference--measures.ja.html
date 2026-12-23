@@ -260,6 +260,23 @@ q2f:   { dataset: secondary, formula: 'isnull(SUM({q2}), 0)' }
 q2fp1: { formula: '{q2f} + 1' }
 deep:  { formula: '{q2fp1} * 3' }
 </code></pre>
+<p><strong>算術は欠損データのセマンティクスを選びます。それは構文の細部ではありません。</strong><code>A=10</code> かつ <code>B=NULL</code> のとき、<code>A - B</code> は <code>NULL</code>（未知）、<code>A - coalesce(B, 0)</code> は <code>10</code>（欠損した被減数だけがゼロ扱い）、<code>coalesce(A - B, 0)</code> は <code>0</code>（差全体がゼロに寄せられます）。<code>NULL</code> が正しい未知の結果である場合は式をそのままにしてください。欠損がゼロを意味する側だけを埋めるか、欠損した結果そのものをゼロ表示する必要があるなら結果全体を包んでください。両側を盲目的に埋めないでください：両側が欠損のとき、<code>coalesce(A, 0) - coalesce(B, 0)</code> は <code>0</code> を報告しますが、どちらの値にも証拠はありませんでした。共有メジャーの最外側で埋め直すのは、そのメジャーのすべての用途が欠損行をゼロとして扱うべきときだけにしてください。</p>
+<p><strong>前期分の埋め順序が、欠損期間がゼロか未知かを決めます。</strong>まず欠損月の業務的な意味を決めてください：実際のゼロなのか、証拠の欠損（<code>NULL</code>）なのか。証拠の欠損が重要な場合は、シフトの前に生メジャーを埋めないでください：</p>
+<pre><code class="language-yaml"># Wrong when "no fact rows in the prior month" must remain NULL:
+order_net_sales_filled:
+  formula: 'coalesce(SUM({純額}), 0)'
+prior_month_filled:
+  formula: '{order_net_sales_filled: pp}' # missing prior month -&gt; 0
+
+# Preserve missingness first; fill only the final display value if desired:
+order_net_sales_raw:
+  formula: 'SUM({純額})'
+prior_month_raw:
+  formula: '{order_net_sales_raw: pp}' # missing prior month -&gt; NULL
+prior_month_display_zero:
+  formula: 'coalesce({order_net_sales_raw: pp}, 0)' # missing prior month -&gt; 0 by choice
+</code></pre>
+<p>たとえば現在月が 2025-04 で 2025-03 のファクトがないとき、<code>prior_month_raw</code> は <code>NULL</code> です。両方の埋め済み変種は <code>0</code> を報告し、その状態を本当のゼロ値の月と区別できません。同じ業務フィルタの下でソース行が存在するかという問いなら、埋めた金額ではなく <code>COUNT(1)</code> のような未埋めの正確な存在メジャーを使ってください。</p>
 <p><strong>有効化には当たらない</strong>（行が存在しない場合、値は依然として null になることがあります）：</p>
 <table>
 <thead>

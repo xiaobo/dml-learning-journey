@@ -35,13 +35,14 @@ Set-Location first-query
   formula: 'DIVIDE(1.0 * {销售额}, {销售笔数})'
 </code></pre>
 <p><code>销售明细</code> 声明每个 <code>销售明细编号</code> 对应一条源数据行。<code>销售额</code> 和 <code>销售笔数</code> 对这些行进行聚合。<code>每笔平均销售额</code> 将前者的聚合结果除以后者的聚合结果。</p>
+<p><code>1.0 *</code> 让除法保持小数。在整数除法会截断的方言（如 SQL Server）上，<code>DIVIDE</code> 对两个整数度量相除只会返回整数——参见 <a href="reference--troubleshooting--models.zh.html#p72">P72 整数度量相除会被截断</a>。</p>
 <h2 id="write-the-query">编写查询 <a class="section-link" aria-label="本节链接" href="#write-the-query">#</a></h2>
 <p>将以下内容保存为 <code>query.sql</code>，并将该文件放在 <code>model.dml</code> 所在的目录中。</p>
 <pre><code class="language-sql">SELECT 地区, AGG(销售额), AGG(每笔平均销售额)
 FROM MODEL
 GROUP BY 地区
 </code></pre>
-<p>即使指定了 <code>--model</code>，<code>FROM</code> 后的名称也要与去掉扩展名的模型文件名一致。<code>model.dml</code> 对应 <code>FROM MODEL</code>，<code>sales.dml</code> 对应 <code>FROM 销售额</code>。结果中的每一行代表一个地区。</p>
+<p>即使指定了 <code>--model</code>，<code>FROM</code> 后的名称也要与去掉扩展名的模型文件名一致。<code>model.dml</code> 对应 <code>FROM MODEL</code>，<code>sales.dml</code> 对应 <code>FROM 销售额</code>。结果中的每一行代表一个地区。名称不一致时编译器会拒绝查询——<a href="reference--troubleshooting--tooling.zh.html#p53b">P53b. <code>FROM</code> 名称 ≠ <code>--model=</code> 文件名</a> 列出了全部对齐方式。</p>
 <h2 id="compile-the-query">编译查询 <a class="section-link" aria-label="本节链接" href="#compile-the-query">#</a></h2>
 <p>接下来，在严格模式下编译查询。</p>
 <pre><code class="language-powershell">&amp; $dmlc --compile --strict query.sql --model=model.dml --json --artifacts=gen

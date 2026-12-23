@@ -79,6 +79,16 @@
 <td>Wenn <code>{col}</code> direkt in der Fensterdefinition einer Kennzahl steht, die Detailberechnung nach <code>columns:</code> verschieben oder <code>{-d:}</code> / <code>{dimension:}</code> verwenden.</td>
 <td><a href="reference--troubleshooting--grain-and-joins.de.html#p71">P71</a></td>
 </tr>
+<tr>
+<td>Ganzzahlige Spalten: Durchschnitt oder Quotient liefert ganze Zahlen (<code>15</code> statt <code>15.5</code>) oder <code>0</code></td>
+<td>Im Formeltext in Dezimal umwandeln: <code>DIVIDE(1.0 * {Umsatz}, {Verkaufsanzahl})</code></td>
+<td><a href="reference--troubleshooting--models.de.html#p72">P72</a></td>
+</tr>
+<tr>
+<td><code>Cannot open database "..." in read-only mode: database does not exist</code></td>
+<td>Auf eine vorhandene Datei zeigen, oder einmal mit <code>managedObjects: true</code> ausführen</td>
+<td><a href="reference--troubleshooting--tooling.de.html#p73">P73</a></td>
+</tr>
 </tbody></table>
 <h2 id="find-a-pitfall-by-id">Fehlerquelle anhand der ID finden <a class="section-link" aria-label="Link zum Abschnitt" href="#find-a-pitfall-by-id">#</a></h2>
 <table>
@@ -351,6 +361,14 @@
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.de.html#p71">P71</a></td>
 <td>Bloßes <code>{col}</code> in der <code>PARTITION BY</code>-Klausel einer Kennzahl</td>
+</tr>
+<tr>
+<td><a href="reference--troubleshooting--models.de.html#p72">P72</a></td>
+<td>Ganzzahlige Kennzahlen werden bei Division abgeschnitten</td>
+</tr>
+<tr>
+<td><a href="reference--troubleshooting--tooling.de.html#p73">P73</a></td>
+<td>Verbindung öffnet eine nicht vorhandene Datenbankdatei</td>
 </tr>
 </tbody></table>
 </main></body></html>

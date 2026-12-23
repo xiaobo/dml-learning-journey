@@ -35,13 +35,14 @@ Set-Location first-query
   formula: 'DIVIDE(1.0 * {売上高}, {売上件数})'
 </code></pre>
 <p><code>売上明細</code>は、<code>売上明細番号</code>ごとにソース行が1行あると宣言します。<code>売上高</code>と<code>売上件数</code>はこれらの行を集計します。<code>一件当たり売上高</code>は前者の集計結果を後者の集計結果で割ります。</p>
+<p><code>1.0 *</code> は除算を小数のまま保ちます。整数除算が切り捨てられる方言（SQL Server など）では、2 つの整数指標どうしの <code>DIVIDE</code> は整数として返されます——<a href="reference--troubleshooting--models.ja.html#p72">P72 整数指標の除算は切り捨てられる</a> を参照。</p>
 <h2 id="write-the-query">クエリを記述する <a class="section-link" aria-label="この節へのリンク" href="#write-the-query">#</a></h2>
 <p>次の内容を<code>query.sql</code>として、<code>model.dml</code>と同じディレクトリに保存します。</p>
 <pre><code class="language-sql">SELECT 地域, AGG(売上高), AGG(一件当たり売上高)
 FROM MODEL
 GROUP BY 地域
 </code></pre>
-<p><code>--model</code> を指定した場合も、<code>FROM</code> の後の名前はモデルのファイル名から拡張子を除いた名前と一致させます。<code>model.dml</code> には <code>FROM MODEL</code>、<code>sales.dml</code> には <code>FROM 売上高</code> を使います。結果の各行は1つの地域を表します。</p>
+<p><code>--model</code> を指定した場合も、<code>FROM</code> の後の名前はモデルのファイル名から拡張子を除いた名前と一致させます。<code>model.dml</code> には <code>FROM MODEL</code>、<code>sales.dml</code> には <code>FROM 売上高</code> を使います。結果の各行は1つの地域を表します。名前が一致しない場合、コンパイラはクエリを拒否します——<a href="reference--troubleshooting--tooling.ja.html#p53b">P53b. <code>FROM</code> 名 ≠ <code>--model=</code> ファイル名</a> に揃え方を一覧しています。</p>
 <h2 id="compile-the-query">クエリをコンパイルする <a class="section-link" aria-label="この節へのリンク" href="#compile-the-query">#</a></h2>
 <p>次に、クエリを厳格モードでコンパイルします。</p>
 <pre><code class="language-powershell">&amp; $dmlc --compile --strict query.sql --model=model.dml --json --artifacts=gen

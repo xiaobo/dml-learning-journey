@@ -257,6 +257,23 @@ q2f:   { dataset: secondary, formula: 'isnull(SUM({q2}), 0)' }
 q2fp1: { formula: '{q2f} + 1' }
 deep:  { formula: '{q2fp1} * 3' }
 </code></pre>
+<p><strong>Arithmetic chooses a missing-data semantics; it is not a syntax detail.</strong> If <code>A=10</code> and <code>B=NULL</code>, then <code>A - B</code> is <code>NULL</code> (unknown), <code>A - coalesce(B, 0)</code> is <code>10</code> (only the missing subtrahend is zero), and <code>coalesce(A - B, 0)</code> is <code>0</code> (the whole difference defaults to zero). Leave the expression unchanged when <code>NULL</code> is the correct unknown result. Fill only the side whose absence means zero, or wrap the whole result when a missing result itself must display as zero. Do not fill both sides blindly: when both sides are missing, <code>coalesce(A, 0) - coalesce(B, 0)</code> reports <code>0</code> even though there was no evidence for either value. Redefine a shared measure with an outermost fill only when every use of that measure should treat missing rows as zero.</p>
+<p><strong>Prior-period fill order decides whether a missing period is zero or unknown.</strong> First decide the business meaning of an absent month: is it a real zero, or missing evidence (<code>NULL</code>)? Do not fill the raw measure before shifting when missing evidence matters:</p>
+<pre><code class="language-yaml"># Wrong when "no fact rows in the prior month" must remain NULL:
+order_net_sales_filled:
+  formula: 'coalesce(SUM({net_amount}), 0)'
+prior_month_filled:
+  formula: '{order_net_sales_filled: pp}' # missing prior month -&gt; 0
+
+# Preserve missingness first; fill only the final display value if desired:
+order_net_sales_raw:
+  formula: 'SUM({net_amount})'
+prior_month_raw:
+  formula: '{order_net_sales_raw: pp}' # missing prior month -&gt; NULL
+prior_month_display_zero:
+  formula: 'coalesce({order_net_sales_raw: pp}, 0)' # missing prior month -&gt; 0 by choice
+</code></pre>
+<p>For example, when the current month is 2025-04 and there are no 2025-03 facts, <code>prior_month_raw</code> is <code>NULL</code>; both filled variants report <code>0</code> and cannot distinguish that state from a real zero-value month. If the question is whether source rows exist under the same business filter, use an unfilled exact presence measure such as <code>COUNT(1)</code> rather than a filled amount.</p>
 <p><strong>Not activation</strong> (still may be null when the row is missing):</p>
 <table>
 <thead>

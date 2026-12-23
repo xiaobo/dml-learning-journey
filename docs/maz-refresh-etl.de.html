@@ -1,0 +1,100 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maz-Refresh in eine Ladepipeline einbinden · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="Die Aktualität von Materialisierungen ist ein manueller Vertrag: Die Vorbereitung kann nicht gemeldete Quelländerungen erkennen. Eine Ladepipeline, die in eine registrierte Quelltabelle schreibt, muss die Änder"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.de.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Maz-Refresh in eine Ladepipeline einbinden · DML"><meta property="og:description" content="Die Aktualität von Materialisierungen ist ein manueller Vertrag: Die Vorbereitung kann nicht gemeldete Quelländerungen erkennen. Eine Ladepipeline, die in eine registrierte Quelltabelle schreibt, muss die Änder"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.de.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.de.html">DML</a><a href="docs.de.html">Dokumentation</a><a href="learn.de.html">Lernen</a><a href="search.de.html">Dokumentation durchsuchen</a><a lang="ja" hreflang="ja" href="maz-refresh-etl.ja.html">日本語</a> <a lang="en" hreflang="en" href="maz-refresh-etl-en.html">English</a> <a lang="zh" hreflang="zh" href="maz-refresh-etl.html">中文</a></header><main><h1 id="wiring-maz-refresh-into-a-load-pipeline">Maz-Refresh in eine Ladepipeline einbinden</h1><details class="page-toc"><summary>Inhalt dieser Seite</summary><ul><li><a href="#where-refresh-belongs">Wo der Refresh hingehört</a></li><li><a href="#report-what-you-loaded-not-what-depends-on-it">Melden Sie, was Sie geladen haben — nicht, was davon abhängt</a></li><li><a href="#rebuild-now-or-later">Sofort oder später neu berechnen</a></li><li><a href="#invocation-by-dialect">Aufruf je Dialekt</a></li><li><a href="#sql-server--in-database-procedure">SQL Server — Prozedur in der Datenbank</a></li><li><a href="#postgresql--in-database-procedure">PostgreSQL — Prozedur in der Datenbank</a></li><li><a href="#duckdb-sqlite-mysql--java-api">DuckDB, SQLite, MySQL — Java-API</a></li><li><a href="#failure-retry-and-idempotency">Fehler, Wiederholung und Idempotenz</a></li><li><a href="#pipeline-examples">Pipeline-Beispiele</a></li><li><a href="#verify-before-declaring-it-correct">Prüfen, bevor Sie es als korrekt erklären</a></li></ul></details>
+<p>Die Aktualität von Materialisierungen ist ein manueller Vertrag: Die Vorbereitung kann nicht gemeldete Quelländerungen erkennen. Eine Ladepipeline, die in eine registrierte Quelltabelle schreibt, muss die Änderung über einen Refresh melden, sonst lesen Berichte weiter die zuvor gültigen — inzwischen veralteten — Ergebnisse ohne jede Warnung. Lesen Sie zuerst <a href="maz-prepare-refresh.de.html">prepare und refresh auswählen</a>; diese Seite ist das operationale Integrationsmuster für diesen Vertrag.</p>
+<h2 id="where-refresh-belongs">Wo der Refresh hingehört <a class="section-link" aria-label="Link zum Abschnitt" href="#where-refresh-belongs">#</a></h2>
+<p>Führen Sie den Refresh <strong>nach dem Commit der Lade-Transaktion</strong> und <strong>bevor abhängige Berichte konsumiert werden</strong> aus. Ein Refresh-Aufruf pro Batch-Fenster genügt — er ist partitionsorientiert, keine Zeilenebenen-Änderungserfassung; ein einziger Aufruf über den betroffenen abgeschlossenen Bereich invalidiert jede sich überschneidende Partition, ganz gleich wie viele Zeilen der Batch schrieb.</p>
+<p>Platzieren Sie den Refresh niemals innerhalb der Lade-Transaktion selbst: Die SQL-Server-Prozedur verweigert die Ausführung innerhalb einer offenen Transaktion, und der Refresh läuft stets in einer eigenen Admission-Transaktion — eine korrekt angebundene Pipeline kann nur bereits committete Schreibvorgänge melden.</p>
+<h2 id="report-what-you-loaded-not-what-depends-on-it">Melden Sie, was Sie geladen haben — nicht, was davon abhängt <a class="section-link" aria-label="Link zum Abschnitt" href="#report-what-you-loaded-not-what-depends-on-it">#</a></h2>
+<p>Bevorzugen Sie <strong>quellenbasierten Refresh</strong>: Nennen Sie das Quellschema und die Quelltabelle, die die Pipeline gerade geladen hat, samt dem betroffenen Datumsbereich. Die Abhängigkeitsregistrierung kaskadiert die Invalidierung an jede Materialisierung, die die Tabelle liest — direkt oder über verschachtelte Materialisierungen —, sodass die Pipeline den nachgelagerten Graphen nicht kennen muss. Verwenden Sie <strong>zielbasierten Refresh</strong> nur, wenn die Pipeline gezielt einen bestimmten materialisierten Einstiegspunkt besitzt.</p>
+<p>Wählen Sie den Bereich, der die committeten Schreibvorgänge enthält. Ist die Wirkung unsicher, wählen Sie einen weiteren abgeschlossenen Bereich und prüfen Sie das Ergebnis — die Refresh-Neuberechnung ist partitionsgranular; ein weiterer Bereich kostet Neuberechnung, niemals Korrektheit. Lässt man beide Daten weg, sind alle registrierten Partitionen des Ziels gemeint; verwenden Sie diese Form bewusst, nicht als Standard.</p>
+<h2 id="rebuild-now-or-later">Sofort oder später neu berechnen <a class="section-link" aria-label="Link zum Abschnitt" href="#rebuild-now-or-later">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Modus</th>
+<th>Verhalten</th>
+<th>Verwenden, wenn</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>rebuild (<code>@_invalidate_only = 0</code> / <code>false</code>)</td>
+<td>Invalidiert die betroffenen Partitionen und berechnet sie in derselben Admission neu</td>
+<td>Nachgelagerte Ergebnisse sollen unmittelbar nach dem Laden aktuell sein</td>
+</tr>
+<tr>
+<td>invalidate-only (<code>@_invalidate_only = 1</code> / <code>true</code>)</td>
+<td>Markiert Partitionen nur als invalidiert</td>
+<td>Die Neuberechnung soll zurückgestellt werden; der nächste dmlc-Berichtsaufruf berechnet die benötigten invalidierten Partitionen neu, bevor er Ergebnisse liefert</td>
+</tr>
+</tbody></table>
+<h2 id="invocation-by-dialect">Aufruf je Dialekt <a class="section-link" aria-label="Link zum Abschnitt" href="#invocation-by-dialect">#</a></h2>
+<h3 id="sql-server--in-database-procedure">SQL Server — Prozedur in der Datenbank <a class="section-link" aria-label="Link zum Abschnitt" href="#sql-server--in-database-procedure">#</a></h3>
+<p>Die Laufzeit installiert <code>dbo.DML_MAZ_REFRESH</code>, aufrufbar aus jedem SQL-Client oder ETL-Werkzeug. Die Prozedur <strong>erfordert Auto-Commit</strong>: Sie bricht mit einem Fehler ab, wenn sie innerhalb einer aktiven oder impliziten Transaktion aufgerufen wird; platzieren Sie sie in Skript-Pipelines daher nach dem Commit-Statement, niemals innerhalb der Lade-Transaktion. Sie gibt eine kleine Ergebnismenge (<code>matched_targets</code>, <code>invalidate_only</code>, <code>accepted</code>, <code>runner_busy</code>) gefolgt von den Zuständen der betroffenen Partitionen zurück — erfassen Sie das erste Rowset in den Pipeline-Protokollen; ein <code>runner_busy</code> von <code>1</code> bedeutet, dass ein paralleler Runner die Publication-Queue hält und der Neuberechnungsteil noch läuft. Ein nicht registrierter Quell- oder Zielname lässt den Aufruf mit einem Fehler scheitern, statt stillschweigend nichts zu treffen.</p>
+<pre><code class="language-sql">EXEC dbo.DML_MAZ_REFRESH
+    @_source = N'dbo.TABLE_SALES',
+    @_range_start = '2025-03-01',
+    @_range_end = '2025-03-31',
+    @_invalidate_only = 0;
+
+EXEC dbo.DML_MAZ_REFRESH
+    @_materialize = N'SALES_MONTHLY',
+    @_range_start = '2025-03-01',
+    @_range_end = '2025-03-31',
+    @_invalidate_only = 0;
+</code></pre>
+<h3 id="postgresql--in-database-procedure">PostgreSQL — Prozedur in der Datenbank <a class="section-link" aria-label="Link zum Abschnitt" href="#postgresql--in-database-procedure">#</a></h3>
+<p>Die Laufzeit installiert die generische Runner-Prozedur <code>main.dml_maz_run</code>. Die Prozedur lehnt Sitzungen ab, deren effektiver Suchpfad nicht genau <code>public</code> ist oder die temporäre Objekte mitbringen — ETL-Konten mit einem persönlichen Schema oder einem eigenen search_path müssen den Aufruf aus einer sauberen Sitzung starten (zum Beispiel einer dedizierten psql-Verbindung mit dem Standardsuchpfad). Der Refresh übergibt eine Aktion, eine JSON-Nutzlast und das Invalidate-only-Flag an fünfter Position:</p>
+<pre><code class="language-sql">call main.dml_maz_run('source',
+    '{"source":"table_sales","schema":"public","first_day":"2025-03-01","last_day":"2025-03-31","parameters":{}}'::jsonb,
+    null, null, false, null);
+
+call main.dml_maz_run('target',
+    '{"target":"SALES_MONTHLY","first_day":"2025-03-01","last_day":"2025-03-31","match":"exact","parameters":{}}'::jsonb,
+    null, null, false, null);
+</code></pre>
+<p>Der Aufruf gibt eine <code>boolean</code>-inout-Spalte zurück — <code>t</code> (true) bedeutet, dass die Admission abgeschlossen ist, einschließlich der Neuberechnung, wenn nicht invalidate-only. Nutzlast-Schlüssel: <code>source</code> + <code>schema</code> oder <code>target</code>; <code>first_day</code> / <code>last_day</code> (beide weglassen für alle registrierten Partitionen); <code>match</code> (<code>exact</code> oder <code>like</code>); <code>parameters</code> (typisierte Werte, wenn die Materialisierung Ganztabellen-Bindungen verlangt). Die Prozedur prüft den Aufruf: Eine nicht registrierte Quelle oder ein unbekanntes Ziel scheitert sofort mit einem Namensfehler, statt stillschweigend nichts zu aktualisieren.</p>
+<h3 id="duckdb-sqlite-mysql--java-api">DuckDB, SQLite, MySQL — Java-API <a class="section-link" aria-label="Link zum Abschnitt" href="#duckdb-sqlite-mysql--java-api">#</a></h3>
+<p>Datei-Dialekte und MySQL haben keine Prozeduren in der Datenbank; der Refresh läuft im Treiber. Rufen Sie <code>MazRunner</code> aus dem gepackten <code>dmlc_jdbc-&lt;version&gt;.jar</code> gegen eine rohe Treiberverbindung auf — ein kurzes jshell-Skript hält dies in der Pipeline kompilierungsfrei — speichern Sie den Ausschnitt als <code>refresh.jsh</code> und führen Sie ihn nach dem Ladeschritt aus: <code>jshell --class-path dmlc_jdbc-&lt;version&gt;.jar;&lt;mysql-connector-jar-if-mysql&gt; refresh.jsh</code> unter Windows — das Klassenpfad-Trennzeichen ist <code>;</code> unter Windows und <code>:</code> unter Linux/macOS:</p>
+<pre><code class="language-java">import java.sql.*;
+import java.time.LocalDate;
+import com.datoai.ml.maz.MazRunner;
+
+var conn = DriverManager.getConnection("jdbc:mysql://host:3306/mart", "etl", "****");
+boolean done = MazRunner.refreshSource(conn, null, "table_sales",
+    LocalDate.parse("2025-03-01"), LocalDate.parse("2025-03-31"), false);
+if (!done) throw new IllegalStateException("Maz runner busy — retry");
+conn.close();
+/exit
+</code></pre>
+<p><code>MazRunner.refreshSource(connection, schema, table, first, last, invalidateOnly)</code> meldet die geladene Quelltabelle; <code>MazRunner.refresh(connection, target, first, last, invalidateOnly)</code> aktualisiert ein materialisiertes Ziel. Für <code>schema</code> übergeben Sie <code>null</code>, um das aktuelle Schema der Verbindung zu verwenden — die richtige Wahl für DuckDB, SQLite und PostgreSQL, sofern die Tabelle nicht außerhalb des Standardschemas liegt; bei MySQL ist das Schema der Datenbankname, und <code>null</code> löst zur Datenbank auf, die die Verbindungs-URL wählt. Dieselbe API funktioniert auch gegen SQL-Server- und PostgreSQL-Verbindungen für JVM-basierte Pipelines, die eine Integrationsform über alle Dialekte bevorzugen.</p>
+<h2 id="failure-retry-and-idempotency">Fehler, Wiederholung und Idempotenz <a class="section-link" aria-label="Link zum Abschnitt" href="#failure-retry-and-idempotency">#</a></h2>
+<ul>
+<li>Jeder Refresh läuft in <strong>einer atomaren Admission-Transaktion</strong>: Er registriert und führt die Arbeit vollständig aus oder lässt den Katalog unverändert. Ein fehlgeschlagener oder unterbrochener Refresh lässt sich stets gefahrlos wiederholen — derselbe Aufruf nach Behebung der Ursache ist der dokumentierte Wiederherstellungsweg.</li>
+<li>Die Java-API gibt <code>false</code> zurück, wenn in diesem Augenblick ein anderer Runner die Publication-Queue besitzt. Behandeln Sie <code>false</code> als <em>beschäftigt</em>, nicht als Fehler: Wiederholen Sie mit kurzem Abstand. Serialisieren Sie Refresh-Aufrufe innerhalb der Pipeline, damit Überlappung selten bleibt.</li>
+<li>Einen bereits abgeschlossenen Refresh zu wiederholen ist korrekt, aber nicht kostenlos: Er fordert die Neuberechnung des betroffenen Bereichs erneut an. Pollen Sie den Refresh nicht in einer Schleife als Synchronisationsmechanismus.</li>
+<li>Ein für einen Bereich gemeldeter Refresh, den der Quellschreibvorgang tatsächlich nicht abdeckte, lässt veraltete Partitionen in Gebrauch. Dieser Vertrag wird von nichts erzwungen — erst der nachfolgende Abgleich deckt ihn auf.</li>
+</ul>
+<h2 id="pipeline-examples">Pipeline-Beispiele <a class="section-link" aria-label="Link zum Abschnitt" href="#pipeline-examples">#</a></h2>
+<p><strong>Reines SQL-Skript</strong> — hängen Sie den Refresh-Aufruf nach dem Commit-Statement an das Ladeskript an (SQL-Server-Form gezeigt; verwenden Sie auf jenem Dialekt die PostgreSQL-Aufrufform):</p>
+<pre><code class="language-sql">INSERT dbo.TABLE_SALES ...;
+COMMIT;
+EXEC dbo.DML_MAZ_REFRESH @_source = N'dbo.TABLE_SALES',
+    @_range_start = @batch_start, @_range_end = @batch_end, @_invalidate_only = 0;
+</code></pre>
+<p><strong>Airflow</strong> — eine Aufgabe nach der Lade-Aufgabe, mit dem Datenbank-Hook der Deployment-Umgebung; ein Fehlschlag der Refresh-Aufgabe muss den Konsum nachgelagerter Berichte blockieren:</p>
+<pre><code class="language-python">refresh = SQLExecuteQueryOperator(
+    task_id="maz_refresh",
+    conn_id="mart_mssql",
+    sql="""
+        EXEC dbo.DML_MAZ_REFRESH @_source = N'dbo.TABLE_SALES',
+            @_range_start = '{{ ds }}', @_range_end = '{{ ds }}',
+            @_invalidate_only = 0;
+    """,
+    retries=3,
+    retry_delay=timedelta(minutes=2),
+)
+load_task &gt;&gt; refresh &gt;&gt; report_tasks
+</code></pre>
+<p><strong>dbt</strong> — ein Post-Hook oder eine <code>on-run-end</code>-Operation, die die Prozedur für den Quellbereich des Modells aufruft; halten Sie den Refresh im selben DAG-Schritt wie das Laden, damit ein dbt-Retry beide erneut ausführt.</p>
+<h2 id="verify-before-declaring-it-correct">Prüfen, bevor Sie es als korrekt erklären <a class="section-link" aria-label="Link zum Abschnitt" href="#verify-before-declaring-it-correct">#</a></h2>
+<p>Ein Refresh beweist durch sein Abschließen nichts — beweisen Sie ihn durch Lesen. Vergleichen Sie nach der ersten Integration jeder Pipeline den betroffenen Bericht mit einer unabhängigen Quellabfrage über denselben committeten Schnappschuss und bewahren Sie den Vergleich als Audit-Nachweis auf. Die Abfrage-JSON eines dmlc-Berichts trägt Metadaten zur Materialisierungsaktualität; prüfen Sie sie beim Anbinden einer neuen Pipeline im Staging, behandeln Sie aber die Metadaten-Inspektion nicht als Ersatz für den Geschäftswert-Vergleich.</p>
+</main></body></html>

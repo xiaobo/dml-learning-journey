@@ -153,8 +153,8 @@
 <ul>
 <li><strong>カテゴリ</strong>：EXECUTION</li>
 <li><strong>コード</strong>：READ_ONLY_VIOLATION</li>
-<li><strong>一般的な原因</strong>: <code>dmlc -q</code> は、アドホック書き込み SQL (DDL/DML、セッション <code>SET</code>、マルチステートメント スクリプト) の実行を要求されたか、またはマネージド書き込み (<code>--init</code>、<code>--setup</code>、クエリ時の準備/リフレッシュ) が接続上で試行されました。 <code>readOnly: true</code></li>
-<li><strong>修正案</strong>: <code>dmlc -q</code> はクエリ専用サーフェスです。アドホック書き込みを許可するフラグはありません。独自のデータベース クライアントでユーザー DDL/DML を実行します。管理対象オブジェクト (カレンダー、マテリアライゼーション) の場合は、接続上で <code>readOnly: false</code> を設定し、<code>dmlc --init</code>/<code>dmlc -s</code> を使用するか、クエリ パスでそれらを自動的に維持します。コンパイル成果物は監査資料であり、<code>-q</code> の入力ではありません。</li>
+<li><strong>よくある原因</strong>：<code>dmlc -q</code> がアドホックな書き込み SQL（DDL/DML、セッション <code>SET</code>、複数ステートメントのスクリプト）を求められたか、<code>managedObjects: true</code> のない接続で管理された書き込み（<code>--init</code>、<code>--setup</code>、クエリ時の prepare/refresh）が試みられました</li>
+<li><strong>修正案</strong>: <code>dmlc -q</code> はクエリ専用サーフェスです。アドホック書き込みを許可するフラグはありません。独自のデータベース クライアントでユーザー DDL/DML を実行します。管理対象オブジェクト (カレンダー、マテリアライゼーション) の場合は、接続上で <code>managedObjects: true</code> を設定し、<code>dmlc --init</code>/<code>dmlc -s</code> を使用するか、クエリ パスでそれらを自動的に維持します。コンパイル成果物は監査資料であり、<code>-q</code> の入力ではありません。</li>
 <li><strong>例</strong>：<code>dmlc -q is a query-only surface: ad-hoc write SQL is never executed on any connection.</code></li>
 </ul>
 <h4 id="timeout_error">TIMEOUT_ERROR</h4>

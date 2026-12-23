@@ -153,8 +153,8 @@
 <ul>
 <li><strong>类别</strong>：EXECUTION</li>
 <li><strong>代码</strong>：READ_ONLY_VIOLATION</li>
-<li><strong>常见原因</strong>：<code>dmlc -q</code>被要求执行即席写入SQL（DDL/DML、会话<code>SET</code>、多语句脚本），或尝试在连接上执行托管写入（<code>--init</code>、<code>--setup</code>、查询时准备/刷新） <code>readOnly: true</code></li>
-<li><strong>建议修复</strong>：<code>dmlc -q</code>是一个仅查询表面——没有标志授权临时写入；使用您自己的数据库客户端运行用户DDL/DML。对于托管对象（日历、物化），在连接上设置<code>readOnly: false</code>并使用<code>dmlc --init</code>/<code>dmlc -s</code>，或者让查询路径自动维护它们。编译工件是审核材料，不是<code>-q</code>的输入。</li>
+<li><strong>常见原因</strong>：<code>dmlc -q</code> 被要求执行即席写 SQL（DDL/DML、会话 <code>SET</code>、多语句脚本），或在未开启 <code>managedObjects: true</code> 的连接上尝试托管写（<code>--init</code>、<code>--setup</code>、查询期 prepare/refresh）</li>
+<li><strong>建议修复</strong>：<code>dmlc -q</code>是一个仅查询表面——没有标志授权临时写入；使用您自己的数据库客户端运行用户DDL/DML。对于托管对象（日历、物化），在连接上设置<code>managedObjects: true</code>并使用<code>dmlc --init</code>/<code>dmlc -s</code>，或者让查询路径自动维护它们。编译工件是审核材料，不是<code>-q</code>的输入。</li>
 <li><strong>示例</strong>：<code>dmlc -q is a query-only surface: ad-hoc write SQL is never executed on any connection.</code></li>
 </ul>
 <h4 id="timeout_error">TIMEOUT_ERROR</h4>

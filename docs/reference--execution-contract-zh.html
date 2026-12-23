@@ -22,6 +22,7 @@
 <h2 id="3-系统日历是运行时依赖">3. 系统日历是运行时依赖 <a class="section-link" aria-label="本节链接" href="#3-系统日历是运行时依赖">#</a></h2>
 <p>使用了时间选项或时间修饰符的产物会引用 <code>DML_CALENDAR</code> 表，但产物不包含它的建表语句。执行 SQL 之前，日历必须已存在于目标 schema。预置方式：<code>dmlc --init --connection=&lt;id&gt;</code> 直接安装，或 <code>dmlc --init --artifacts=DIR --dialect=&lt;dialect&gt;</code> 产出幂等脚本交给特权账号执行。</p>
 <p>日历是滚动年份窗口。跨年后需要重新预置；在权限允许时，正常的 dmlc 连接路径也可以自动刷新。</p>
+<p>要把这种外部执行契约和 <code>dmlc -q</code> 区分开：managed 查询路径可能在主查询前执行 compiler-generated prepare，并在查询事实所需日期超出现有范围时扩展已安装日历。这个 prepare 提交有意独立于主查询；后续查询失败不会回滚它。不要只凭 exit 0 推断运行时发生了什么，应检查 <code>effects[]</code>。对可测量的 DuckDB 日历扩展，prepare effect 会报告 <code>object: "DML_CALENDAR"</code>、<code>operation: "extendCalendarCoverage"</code>、扩展前后的 <code>firstDate</code>、<code>lastDate</code>、<code>rowCount</code>，以及实测的 <code>insertedRowCount</code>。如果这些字段缺失，表示对象或测量结果未知——不能把缺失解释成写入了 0 行。</p>
 <p><a id="output-capture"></a></p>
 <h2 id="4-捕获机器可读输出">4. 捕获机器可读输出 <a class="section-link" aria-label="本节链接" href="#4-捕获机器可读输出">#</a></h2>
 <p>用 <code>--output</code> 把结果和报告写入文件，编码由编译器控制。某些平台上用 shell 重定向 stdout 是有损的：</p>

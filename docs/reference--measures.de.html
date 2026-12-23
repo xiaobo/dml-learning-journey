@@ -260,6 +260,23 @@ q2f:   { dataset: secondary, formula: 'isnull(SUM({q2}), 0)' }
 q2fp1: { formula: '{q2f} + 1' }
 deep:  { formula: '{q2fp1} * 3' }
 </code></pre>
+<p><strong>Die Arithmetik wählt eine Semantik für fehlende Daten; das ist keine Syntaxdetailfrage.</strong> Wenn <code>A=10</code> und <code>B=NULL</code> gilt, ist <code>A - B</code> <code>NULL</code> (unbekannt), <code>A - coalesce(B, 0)</code> <code>10</code> (nur der fehlende Subtrahend wird als null angenommen) und <code>coalesce(A - B, 0)</code> <code>0</code> (die ganze Differenz wird null). Ändern Sie den Ausdruck nicht, wenn <code>NULL</code> das korrekte unbekannte Ergebnis ist. Füllen Sie nur die Seite, deren Fehlen null bedeutet, oder wickeln Sie das Gesamtergebnis ein, wenn ein fehlendes Ergebnis selbst als null angezeigt werden soll. Füllen Sie nicht blindlings beide Seiten: Fehlen beide Seiten, meldet <code>coalesce(A, 0) - coalesce(B, 0)</code> <code>0</code>, obwohl es für keinen der Werte einen Beleg gab. Definieren Sie eine gemeinsame Kennzahl nur dann mit einer äußersten Füllung neu, wenn jede Verwendung dieser Kennzahl fehlende Zeilen als null behandeln soll.</p>
+<p><strong>Die Reihenfolge der Vorperioden-Füllung entscheidet, ob eine fehlende Periode null oder unbekannt ist.</strong> Entscheiden Sie zuerst die geschäftliche Bedeutung eines fehlenden Monats: Ist er eine echte null oder fehlender Beleg (<code>NULL</code>)? Füllen Sie das Rohmaß nicht vor der Verschiebung, wenn fehlender Beleg eine Rolle spielt:</p>
+<pre><code class="language-yaml"># Wrong when "no fact rows in the prior month" must remain NULL:
+order_net_sales_filled:
+  formula: 'coalesce(SUM({Nettobetrag}), 0)'
+prior_month_filled:
+  formula: '{order_net_sales_filled: pp}' # missing prior month -&gt; 0
+
+# Preserve missingness first; fill only the final display value if desired:
+order_net_sales_raw:
+  formula: 'SUM({Nettobetrag})'
+prior_month_raw:
+  formula: '{order_net_sales_raw: pp}' # missing prior month -&gt; NULL
+prior_month_display_zero:
+  formula: 'coalesce({order_net_sales_raw: pp}, 0)' # missing prior month -&gt; 0 by choice
+</code></pre>
+<p>Zum Beispiel: Ist der aktuelle Monat 2025-04 und gibt es keine 2025-03-Fakten, ist <code>prior_month_raw</code> <code>NULL</code>; beide gefüllten Varianten melden <code>0</code> und können diesen Zustand nicht von einem echten Nullwert-Monat unterscheiden. Lautet die Frage, ob es Quellzeilen unter demselben Geschäftsfilter gibt, verwenden Sie ein ungefülltes exaktes Vorhandenheitsmaß wie <code>COUNT(1)</code> statt eines gefüllten Betrags.</p>
 <p><strong>Keine Aktivierung</strong> (der Wert kann weiterhin null sein, wenn die Zeile fehlt):</p>
 <table>
 <thead>

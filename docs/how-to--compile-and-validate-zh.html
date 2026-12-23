@@ -49,8 +49,9 @@ process.exitCode = result.status ?? 1;
 <li>凭据可以嵌入连接 URL，也可以用 JSON 字段：<code>user</code>（或 <code>username</code>）与 <code>password</code> 都会被读取；<code>password</code> 支持 <code>"env:变量名"</code> 从环境变量取凭据，不必把口令写进配置文件。<code>properties</code> 字段以键值对追加驱动属性。字段参考见<a href="reference--connections-zh.html">连接配置</a>。</li>
 <li>URL 形式：SQL Server <code>jdbc:dmlc:sqlserver://host:1433;databaseName=db;encrypt=false;user=…;password=…</code>（本地服务器无受信证书时 <code>encrypt=false</code> 必需，否则连接报证书错误）；PostgreSQL <code>jdbc:dmlc:postgresql://host:port/db?user=…&amp;password=…</code>；MySQL <code>jdbc:dmlc:mysql://host:port/db?user=…&amp;password=…</code>。</li>
 <li>标准 artifact 随附 DuckDB、SQLite、SQL Server、PostgreSQL 驱动。MySQL 使用 JVM artifact（<code>java -jar dmlc_jdbc-&lt;version&gt;.jar</code>），并把 <code>driverPath</code> 指向包含已获许可 MySQL/MariaDB 驱动 jar 的目录；标准 native executable 不随附该驱动，也不能加载外部驱动 jar。其他数据库同样通过 <code>driverPath</code> 指定。</li>
-<li><code>readOnly</code> 连接标志默认开启。置 <code>readOnly: false</code> 允许 dmlc 创建和维护自己的运行时对象。<code>dmlc -q</code> 在任何连接上都是纯查询面——即席写 SQL 一律被拒绝（<code>READ_ONLY_VIOLATION</code>）；用户自己的 DDL/DML 请用数据库客户端执行。<code>readOnly</code> 不代替数据库侧权限——托管写路径仍要求账号对这些对象有相应权限。</li>
+<li><code>managedObjects</code> 连接标志默认关闭。置 <code>managedObjects: true</code> 允许 dmlc 创建和维护自己的运行时对象。<code>dmlc -q</code> 在任何连接上都是纯查询面——即席写 SQL 一律被拒绝（<code>READ_ONLY_VIOLATION</code>）；用户自己的 DDL/DML 请用数据库客户端执行。<code>managedObjects</code> 不代替数据库侧权限——托管写路径仍要求账号对这些对象有相应权限。（该标志由已退役的 <code>readOnly</code> 更名而来且含义反转：<code>readOnly:false</code> 相当于 <code>managedObjects:true</code>。）</li>
 <li>文件型 DuckDB 连接默认 <code>autoClose</code>：每条命令结束后关闭连接、释放文件锁，多个 <code>dmlc</code> 进程可以交替查询同一个 <code>.duckdb</code> 文件。在 <code>properties</code> 中设 <code>duckdb.read_only: true</code> 还可以数据库只读模式打开文件，支持多个并发读者。</li>
+<li>不带 <code>managedObjects</code> 的连接以只读方式打开文件型数据库，因此 URL 指向尚不存在的文件时，第一条命令会报 <code>Cannot open database "..." in read-only mode: database does not exist</code>。把 URL 指向已有文件，或先带 <code>managedObjects: true</code> 运行一次让 dmlc 创建文件。参见 <a href="reference--troubleshooting--tooling.zh.html#p73">P73. 连接打开的数据库文件不存在</a>。</li>
 </ul>
 <p><code>dmlc --connections</code> 列出已配置连接及其状态；校验前用它确认配置已被读取。</p>
 <p><a id="4-validate-source-keys-and-database-acceptance"></a></p>
@@ -68,10 +69,11 @@ process.exitCode = result.status ?? 1;
 <p>同比、环比可能保留只有比较期数据的月份。按月报告请明确上下界，例如 <code>WHERE dt_month &gt;= '2025-01-01' AND dt_month &lt; '2025-04-01'</code>。详见<a href="reference--troubleshooting--time.zh.html#extra-month-after-the-latest-source-data">为什么源数据结束后仍有月份</a>。</p>
 <p>需要系统日历时，只读模式可在查询内生成日期，可写模式可按数据范围扩展 <code>DML_CALENDAR</code>。交给调度器前，确认同一连接上的准备步骤、参数和运行时对象已就绪。无法保证这些条件时，使用 <code>dmlc -q --with-validation</code> 执行，并核对业务结果。</p>
 <h2 id="5-执行并比较结果">5. 执行并比较结果 <a class="section-link" aria-label="本节链接" href="#5-执行并比较结果">#</a></h2>
-<p>当前校验证据缺失或过期时，在目标连接上带 <code>--with-validation</code> 运行查询。</p>
+<p>当前校验证据缺失或过期时，在目标连接上带 <code>--with-validation</code> 运行查询。不带该选项执行会跳过数据集键与数据库计划检查，参见 <a href="reference--troubleshooting--tooling.zh.html#p34">P34. 未经校验就用于可信场景</a>。</p>
 <pre><code class="language-powershell">&amp; $dmlc --query query.sql --model=model.dml --connection=default --with-validation --json
 </code></pre>
 <p>校验通过后查询和导出才会执行。校验失败或未完成时，先阅读报告、解决问题再重跑。校验与执行是两次独立读取，其间源数据可能并发变化。</p>
+<p>普通查询报告中的 <code>metadata.datasetDimensionValidation.validatedAtExecution</code> 表示本次执行前是否重新检查。<code>passed</code> 只用于带 <code>--with-validation</code> 的执行；<code>covered</code> 表示复用仍在 24 小时内、且连接目标与检查 SQL 相同的历史证据，本次没有重查。<code>covered</code> 报告会按数据集列出 <code>evidence.&lt;dataset&gt;.checkedAt</code>；当前版本不能证明源数据未变化，因此 <code>sourceVersionMatch</code> 为 <code>unknown</code>，并把 <code>sourceFreshness</code> 标为 <code>unknown</code>。含义是“上次键检查通过于该时间，本次未重查，源数据是否变化未知”。源更新后不要把它当作当前通过；请加 <code>--with-validation</code> 重跑，或先运行 <code>--validate</code> 再判断。<code>not_run</code> 表示没有可用覆盖证据或证据已因输入变化/过期而失效。</p>
 <p>核对键、行重数、NULL 和全部指标。若存在独立结果，在同一源快照与口径下比较两条查询。</p>
 <p>DuckDB 缓存被锁时，先找到持有它的进程与连接；仅当另一连接确实代表目标源时才可换用。不要为绕开锁而修改源数据。</p>
 <p>具体失败场景见<a href="reference--troubleshooting--README.zh.html">排错索引</a>与<a href="reference--error-codes.zh.html">错误码</a>。</p>

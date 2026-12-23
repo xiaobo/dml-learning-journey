@@ -79,6 +79,16 @@
 <td>Bare <code>{col}</code> on a measure window — move detail to <code>columns:</code> or use <code>{-d:}</code> / <code>{dimension:}</code></td>
 <td><a href="reference--troubleshooting--grain-and-joins.html#p71">P71</a></td>
 </tr>
+<tr>
+<td>Integer columns: average or ratio returns whole numbers (<code>15</code> not <code>15.5</code>) or <code>0</code></td>
+<td>Coerce in the formula: <code>DIVIDE(1.0 * {sales}, {cnt})</code></td>
+<td><a href="reference--troubleshooting--models.html#p72">P72</a></td>
+</tr>
+<tr>
+<td><code>Cannot open database "..." in read-only mode: database does not exist</code></td>
+<td>Point at an existing file, or run once with <code>managedObjects: true</code></td>
+<td><a href="reference--troubleshooting--tooling.html#p73">P73</a></td>
+</tr>
 </tbody></table>
 <h2 id="find-a-pitfall-by-id">Find a pitfall by ID <a class="section-link" aria-label="Link to section" href="#find-a-pitfall-by-id">#</a></h2>
 <table>
@@ -351,6 +361,14 @@
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.html#p71">P71</a></td>
 <td>Bare <code>{col}</code> in measure <code>PARTITION BY</code></td>
+</tr>
+<tr>
+<td><a href="reference--troubleshooting--models.html#p72">P72</a></td>
+<td>Integer measures truncate under division</td>
+</tr>
+<tr>
+<td><a href="reference--troubleshooting--tooling.html#p73">P73</a></td>
+<td>Connection opens a database file that does not exist</td>
 </tr>
 </tbody></table>
 </main></body></html>

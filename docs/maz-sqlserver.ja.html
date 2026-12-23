@@ -11,7 +11,7 @@
 <p>参照用に、<a href="journey.ja.html#capstone">インタラクティブチュートリアルの第 12 章</a>を確認し、元の <a href="model.dml">model.dml</a> と <a href="lesson-files--setup-mssql.sql">SQL Server 用のセットアップスクリプト</a>をダウンロードしてください。</p>
 <h2 id="prepare-the-first-quarter">第 1 四半期を準備する <a class="section-link" aria-label="この節へのリンク" href="#prepare-the-first-quarter">#</a></h2>
 <ol>
-<li><p>空の練習用データベースへの書き込み可能な dmlc 接続を構成します。例では接続 ID の <code>default</code> を使用します。自分の ID に置き換えてください。</p>
+<li><p>空の練習用データベースに対して、<code>managedObjects: true</code> 付きの dmlc 接続を構成します。例では接続 ID <code>default</code> を使います。自分の ID に置き換えてください。</p>
 </li>
 <li><p>モデル非依存のランタイムを一度プロビジョニングします:</p>
 <pre><code class="language-powershell">dmlc --init --connection=default

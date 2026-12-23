@@ -76,6 +76,7 @@
 <p><strong>制約</strong>:</p>
 <ul>
 <li><code>table:</code>と<code>sql:</code>のどちらか一方だけを指定します（両方は指定できません）。</li>
+<li><strong>相対データパスはモデルファイルのディレクトリを基準に解決されます。</strong>相対的な <code>table:</code> の値（例：<code>orders.csv</code>）は、それを宣言したモデルファイルの置かれたフォルダーから解決され、現在の作業ディレクトリからではありません。ネストしたフォルダー内のモデル（例：<code>after-refunds/model.dml</code>）が親の隣のファイルへ届くには <code>table: ../orders.csv</code> を使います。</li>
 <li><strong><code>table:</code>によるテーブルの所有は排他的です。</strong> <code>table: policy</code>は、データセット<code>Policy</code>がその物理テーブルを所有することを意味します。他のデータセットでは、<code>sql:</code>内の<code>FROM</code>や<code>JOIN</code>で物理テーブル名を指定してはいけません。<code>from {Policy}</code>または<code>join {Policy}</code>と記述するか（コンパイラがデータセットのクエリ名に置き換えます）、<code>pk(...).{Policy}.Col</code>で属性を参照してその結合を省略してください。所有権を設定せずにテーブルを共有するには、<code>table:</code>の代わりに<code>sql: select * from &lt;table&gt;</code>を使用してください。</li>
 <li><strong>ファクトテーブルのパターン:</strong> ディメンションデータセット（<code>Claim</code>、<code>Policy</code>）では<code>table:</code>を使用します。これらの属性だけが必要なファクトデータセットでは、所有者のいないソーステーブルをそのまま使えます。所有者のいるテーブルとの結合を<code>sql:</code>に記述する代わりに、<code>pk()</code>で属性を参照できます。</li>
 <li><strong>Visibility:</strong> 同一ファイルの前方データセット/指標/列参照がサポートされています。インクルードされたファイルは、親ではなく、独自の定義/インクルードを通じて解決する必要があります。 <a href="reference--model-composition.ja.html">モデル構成</a>を参照してください。</li>

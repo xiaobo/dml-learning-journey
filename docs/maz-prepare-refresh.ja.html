@@ -63,5 +63,5 @@
 </ul>
 <h2 id="interruption-and-retry">中断と再試行 <a class="section-link" aria-label="この節へのリンク" href="#interruption-and-retry">#</a></h2>
 <p>クライアント、接続、またはデータベース操作が中断された場合、最後のコミットが行われたかどうかを想定しないでください。デプロイメントによって公開された状態を検査し、原因を解決し、文書化された準備または継続パスを通じて再試行します。強制操作を繰り返すと、再度作業が要求される場合があります。再計算が目的の場合にのみ使用してください。</p>
-<p><a href="maz-sqlserver.ja.html">月次データを四半期単位に集計する演習</a>では、同じ売上データを使用してください。</p>
+<p>パイプライン統合のパターン（配置、方言ごとの呼び出し、リトライの意味論、Airflow/dbt の例）については、<a href="maz-refresh-etl.ja.html">Maz refresh をロードパイプラインに組み込む</a> を参照してください。同じ売上データを <a href="maz-sqlserver.ja.html">月から四半期への演習</a> で使えます。</p>
 </main></body></html>

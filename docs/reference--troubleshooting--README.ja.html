@@ -79,6 +79,16 @@
 <td>指標のウィンドウ関数で、ウィンドウ定義に <code>{col}</code> を直接指定している場合は、明細の計算を <code>columns:</code> に移すか、<code>{-d:}</code> / <code>{dimension:}</code> を使う。</td>
 <td><a href="reference--troubleshooting--grain-and-joins.ja.html#p71">P71</a></td>
 </tr>
+<tr>
+<td>整数列：平均や比率が整数を返す（<code>15</code> ではなく <code>15.5</code>）、または <code>0</code></td>
+<td>式の中で小数へ寄せる：<code>DIVIDE(1.0 * {売上高}, {売上件数})</code></td>
+<td><a href="reference--troubleshooting--models.ja.html#p72">P72</a></td>
+</tr>
+<tr>
+<td><code>Cannot open database "..." in read-only mode: database does not exist</code></td>
+<td>既存のファイルを指すか、<code>managedObjects: true</code> を付けて一度実行する</td>
+<td><a href="reference--troubleshooting--tooling.ja.html#p73">P73</a></td>
+</tr>
 </tbody></table>
 <h2 id="find-a-pitfall-by-id">ID で落とし穴を探す <a class="section-link" aria-label="この節へのリンク" href="#find-a-pitfall-by-id">#</a></h2>
 <table>
@@ -351,6 +361,14 @@
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.ja.html#p71">P71</a></td>
 <td>指標の <code>PARTITION BY</code> に <code>{col}</code> を直接指定する</td>
+</tr>
+<tr>
+<td><a href="reference--troubleshooting--models.ja.html#p72">P72</a></td>
+<td>整数指標の除算は切り捨てられる</td>
+</tr>
+<tr>
+<td><a href="reference--troubleshooting--tooling.ja.html#p73">P73</a></td>
+<td>接続が存在しないデータベースファイルを開こうとする</td>
 </tr>
 </tbody></table>
 </main></body></html>

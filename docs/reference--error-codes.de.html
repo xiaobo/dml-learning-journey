@@ -153,8 +153,8 @@
 <ul>
 <li><strong>Kategorie</strong>: EXECUTION</li>
 <li><strong>Code</strong>: READ_ONLY_VIOLATION</li>
-<li><strong>Häufige Ursachen</strong>: <code>dmlc -q</code> wurde aufgefordert, einen Ad-hoc-Schreibvorgang SQL (DDL/DML, Sitzung <code>SET</code>, Skripts mit mehreren Anweisungen) auszuführen, oder es wurde versucht, einen verwalteten Schreibvorgang (<code>--init</code>, <code>--setup</code>, Vorbereitung/Aktualisierung zur Abfragezeit) auf einer Verbindung mit durchzuführen <code>readOnly: true</code></li>
-<li><strong>Vorgeschlagene Korrekturen</strong>: <code>dmlc -q</code> ist eine reine Abfrageoberfläche – kein Flag erlaubt Ad-hoc-Schreibvorgänge; Führen Sie Benutzer DDL/DML mit Ihrem eigenen Datenbank-Client aus. Legen Sie für verwaltete Objekte (Kalender, Materialisierungen) <code>readOnly: false</code> für die Verbindung fest und verwenden Sie <code>dmlc --init</code>/<code>dmlc -s</code>, oder lassen Sie sie vom Abfragepfad automatisch verwalten. Kompilierungsartefakte sind Prüfmaterial und keine Eingabe für <code>-q</code>.</li>
+<li><strong>Häufige Ursachen</strong>: <code>dmlc -q</code> wurde aufgefordert, Ad-hoc-Schreib-SQL auszuführen (DDL/DML, Sitzungs-<code>SET</code>, Skripte mit mehreren Anweisungen), oder ein verwalteter Schreibvorgang (<code>--init</code>, <code>--setup</code>, prepare/refresh zur Abfragezeit) wurde auf einer Verbindung ohne <code>managedObjects: true</code> versucht</li>
+<li><strong>Vorgeschlagene Korrekturen</strong>: <code>dmlc -q</code> ist eine reine Abfrageoberfläche – kein Flag erlaubt Ad-hoc-Schreibvorgänge; Führen Sie Benutzer DDL/DML mit Ihrem eigenen Datenbank-Client aus. Legen Sie für verwaltete Objekte (Kalender, Materialisierungen) <code>managedObjects: true</code> für die Verbindung fest und verwenden Sie <code>dmlc --init</code>/<code>dmlc -s</code>, oder lassen Sie sie vom Abfragepfad automatisch verwalten. Kompilierungsartefakte sind Prüfmaterial und keine Eingabe für <code>-q</code>.</li>
 <li><strong>Beispiel</strong>: <code>dmlc -q is a query-only surface: ad-hoc write SQL is never executed on any connection.</code></li>
 </ul>
 <h4 id="timeout_error">TIMEOUT_ERROR</h4>

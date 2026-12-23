@@ -79,6 +79,16 @@
 <td>如果在指标的窗口函数中直接将 <code>{col}</code> 用于窗口定义，请将明细计算移到 <code>columns:</code>，或使用 <code>{-d:}</code> / <code>{dimension:}</code>。</td>
 <td><a href="reference--troubleshooting--grain-and-joins.zh.html#p71">P71</a></td>
 </tr>
+<tr>
+<td>整数列：平均值或比率返回整数（<code>15</code> 而非 <code>15.5</code>）或 <code>0</code></td>
+<td>在公式中转为小数：<code>DIVIDE(1.0 * {销售额}, {销售笔数})</code></td>
+<td><a href="reference--troubleshooting--models.zh.html#p72">P72</a></td>
+</tr>
+<tr>
+<td><code>Cannot open database "..." in read-only mode: database does not exist</code></td>
+<td>指向已有文件，或先用 <code>managedObjects: true</code> 运行一次</td>
+<td><a href="reference--troubleshooting--tooling.zh.html#p73">P73</a></td>
+</tr>
 </tbody></table>
 <h2 id="find-a-pitfall-by-id">按 ID 查找常见陷阱 <a class="section-link" aria-label="本节链接" href="#find-a-pitfall-by-id">#</a></h2>
 <table>
@@ -351,6 +361,14 @@
 <tr>
 <td><a href="reference--troubleshooting--grain-and-joins.zh.html#p71">P71</a></td>
 <td>在指标的 <code>PARTITION BY</code> 中直接使用 <code>{col}</code></td>
+</tr>
+<tr>
+<td><a href="reference--troubleshooting--models.zh.html#p72">P72</a></td>
+<td>整数度量相除会被截断</td>
+</tr>
+<tr>
+<td><a href="reference--troubleshooting--tooling.zh.html#p73">P73</a></td>
+<td>连接打开的数据库文件不存在</td>
 </tr>
 </tbody></table>
 </main></body></html>

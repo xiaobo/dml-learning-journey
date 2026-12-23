@@ -22,6 +22,7 @@
 <h2 id="3-the-system-calendar-is-a-runtime-dependency">3. システムカレンダーはランタイム依存 <a class="section-link" aria-label="この節へのリンク" href="#3-the-system-calendar-is-a-runtime-dependency">#</a></h2>
 <p>時間オプションまたは時間修飾子を使用するアーティファクトは <code>DML_CALENDAR</code> テーブルを参照しますが、その DDL は決して含まれません。 SQL を実行する前に、カレンダーがターゲット スキーマに存在している必要があります。 <code>dmlc --init --connection=&lt;id&gt;</code> を使用してプロビジョニングするか、特権アカウントが実行できるように <code>dmlc --init --artifacts=DIR --dialect=&lt;dialect&gt;</code> を使用してべき等スクリプトを発行します。</p>
 <p>カレンダーは循環する年ウィンドウです。 1 年の境界後に再プロビジョニングするか、アクセス許可が許可されている場合は通常の dmlc 接続パスを使用して更新します。</p>
+<p>この外部実行契約を <code>dmlc -q</code> と区別してください：管理されたクエリパスは、メインクエリの前にコンパイラ生成の prepare を実行し、クエリのファクトが範囲外の日付を必要とするときはインストール済みカレンダーを拡張することがあります。その prepare のコミットは意図的にメインクエリから独立しており、後続のクエリ失敗でもロールバックされません。exit 0 だけで何が起きたか推測するのではなく、<code>effects[]</code> を調べてください。測定可能な DuckDB カレンダー拡張では、prepare 効果が <code>object: "DML_CALENDAR"</code>、<code>operation: "extendCalendarCoverage"</code>、before/after の <code>firstDate</code>、<code>lastDate</code>、<code>rowCount</code>、および測定値 <code>insertedRowCount</code> を報告します。これらのフィールドがない場合、オブジェクトや測定は不明です——不在はゼロ行が書かれた証拠ではありません。</p>
 <p><a id="output-capture"></a></p>
 <h2 id="4-capturing-machine-readable-output">4. 機械可読出力のキャプチャ <a class="section-link" aria-label="この節へのリンク" href="#4-capturing-machine-readable-output">#</a></h2>
 <p><code>--output</code> を使用して結果とレポートをファイルに書き込みます。コンパイラがエンコーディングを制御します。stdout のシェルリダイレクトは一部のプラットフォームで損失があります：</p>

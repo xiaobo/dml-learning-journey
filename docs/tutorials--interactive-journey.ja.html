@@ -41,7 +41,7 @@
 <p>データベース接続先のキーを検査するには、第 10 章の<strong>dmlc で重複キーを検出</strong>を展開します。そこにあるマネージャーを検索するクエリを、ダウンロードしたモデルと同じディレクトリに <code>lookup.sql</code> という名前で保存します。ディメンションが検査されるには、クエリが <code>地域一覧</code> に到達する必要があります。<code>default</code> をサンプルテーブルがある接続に置き換え、次のコマンドを実行します。</p>
 <pre><code class="language-powershell">dmlc.exe --validate lookup.sql --model=model.dml --connection=default --json
 </code></pre>
-<p>その接続の <code>TABLE_REGION</code> に両方の North エントリが含まれている場合は、<code>地域一覧</code> に対して <code>VALIDATION_ERROR</code> が期待されます。データセットのディメンション宣言またはソース データを修正してから、検証を再実行します。ブラウザの切り替えは、このページの作成されたデータのみを変更します。検証では、接続されたデータを読み取り、到達したデータセットのディメンションを確認し、結果行を実行せずにデータベースがメイン クエリを受け入れるかどうかを確認します。</p>
+<p>その接続先の <code>TABLE_REGION</code> に North のエントリが両方含まれている場合、<code>地域一覧</code> に対して <code>VALIDATION_ERROR</code> が返るはずです。データセットのディメンション宣言またはソースデータを修正し、検証を再実行します。ブラウザーの切り替えで変わるのは、このページ用に作成されたサンプルデータだけです。検証では接続先のデータを読み取り、クエリが到達するデータセットのディメンションを検査し、結果行を実行することなくデータベースがメインクエリを受け入れるかを確認します。このステップを踏まずに実データへ問い合わせるのは、<a href="reference--troubleshooting--tooling.ja.html#p34">P34 信頼性が求められる用途で検証せずに使う</a> にあたります。</p>
 <h2 id="11-make-missing-value-behavior-explicit">11. 欠損値の扱いを明示する <a class="section-link" aria-label="この節へのリンク" href="#11-make-missing-value-behavior-explicit">#</a></h2>
 <p>章 11 で、<strong>NULL を保持</strong>から<strong>定数 0 で補う</strong>に切り替えます。1月の結果のグループは変わりません。前の期間の値だけが NULL から 0 に変わります。</p>
 <p>補完後の指標の式を読み、1月の結果がどう変わるかを確認します。代替値は、その指標が使われる箇所に値を補います。カレンダーに新しい行を追加したり、過去データの欠損を業務上どう解釈するかを決めたりするものではありません。</p>
@@ -89,7 +89,7 @@
 <pre><code class="language-powershell">dmlc.exe --init --connection=default
 dmlc.exe --query query.sql --model=model.dml --connection=default --with-validation --json
 </code></pre>
-<p><code>default</code> を練習接続 ID に置き換えます。接続を検証し、返された行を信頼する前に比較してください。</p>
+<p><code>default</code> を練習用接続の ID に置き換えます。返された行を信頼する前に、接続を検証して結果を比較してください。<code>--with-validation</code> なしの実行はデータセットキーとデータベースのチェックをスキップします——<a href="reference--troubleshooting--tooling.ja.html#p34">P34 信頼性が求められる用途で検証せずに使う</a> を参照。</p>
 <p>接続と検証のコマンドについては、<a href="how-to--compile-and-validate.ja.html">クエリをコンパイルして検証する</a>を参照してください。この入門プロジェクトの次に学ぶ内容として、<a href="reference--README.ja.html">言語リファレンス</a>では、ウィンドウ、分類器、マテリアライズ、モデルの合成に関する発展的なトピックを扱います。</p>
 <p>同じサンプル データで自己完結型 DuckDB を実行するには、<a href="checked-exercise-ja.html"> 販売自己チェック演習 </a> を使用します。</p>
 <p>マテリアライズのサポートは対象方言によって異なります。<a href="materialization-workflow.ja.html#choose-an-exercise-for-your-database">毎日の小さな練習</a>から始めて、生成された運用向けのSQLを自分の接続で検証します。</p>

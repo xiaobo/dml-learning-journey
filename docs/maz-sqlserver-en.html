@@ -11,7 +11,7 @@
 <p>For reference, see <a href="journey.en.html#capstone">interactive journey chapter 12</a> and download the original <a href="model.dml">model.dml</a> and <a href="lesson-files--setup-mssql.sql">SQL Server setup script</a>.</p>
 <h2 id="prepare-the-first-quarter">Prepare the first quarter <a class="section-link" aria-label="Link to section" href="#prepare-the-first-quarter">#</a></h2>
 <ol>
-<li><p>Configure a writable dmlc connection to the empty practice database. The examples use the connection ID <code>default</code>; replace it with your ID.</p>
+<li><p>Configure a dmlc connection with <code>managedObjects: true</code> to the empty practice database. The examples use the connection ID <code>default</code>; replace it with your ID.</p>
 </li>
 <li><p>Provision the model-independent runtime once:</p>
 <pre><code class="language-powershell">dmlc --init --connection=default

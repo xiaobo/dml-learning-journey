@@ -76,6 +76,7 @@
 <p><strong>约束</strong>：</p>
 <ul>
 <li>必须且只能指定 <code>table:</code> 和 <code>sql:</code> 中的一项（两者互斥）。</li>
+<li><strong>相对数据路径按模型文件所在目录解析。</strong>相对的 <code>table:</code> 取值（例如 <code>orders.csv</code>）从声明它的模型文件所在文件夹解析，而不是从当前工作目录解析。嵌套文件夹中的模型（例如 <code>after-refunds/model.dml</code>）用 <code>table: ../orders.csv</code> 访问父目录旁的文件。</li>
 <li><strong><code>table:</code> 声明独占的表归属。</strong> <code>table: policy</code> 表示该物理表归数据集 <code>Policy</code> 所有。其他数据集不得在 <code>sql:</code> 中通过 <code>FROM</code> 或 <code>JOIN</code> 引用物理表名。请写成 <code>from {Policy}</code> 或 <code>join {Policy}</code>（编译器会替换为数据集的查询名称），也可以使用 <code>pk(...).{Policy}.Col</code> 查询属性并省去该连接。要共享表而不声明归属，请用 <code>sql: select * from &lt;table&gt;</code> 代替 <code>table:</code>。</li>
 <li><strong>事实表模式：</strong> 维度数据集（<code>Claim</code>、<code>Policy</code>）使用 <code>table:</code>。仅需要这些属性的事实数据集可以继续使用未声明归属的源表，通过 <code>pk()</code> 查询属性，无需在 <code>sql:</code> 中连接已有归属的表。</li>
 <li><strong>可见性：</strong>支持同一文件正向数据集/指标/列引用。包含的文件必须通过它们自己的定义/包含来解析，而不是通过它们的父文件。参见<a href="reference--model-composition.zh.html">模型组成</a>。</li>

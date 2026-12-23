@@ -1,0 +1,100 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maz refresh をロードパイプラインに組み込む · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="マテリアライズの鮮度は手動の契約です：準備は未報告のソース変更を検出できません。登録済みのソーステーブルに書き込むロードパイプラインは、その変更を refresh で報告する必要があります。そうしないと、レポートは以前は有効だった——今は古い——結果を警告なしに読み続けます。まず prepare と refresh の選び方 を読んでください。このページはその契約の運用統合パターンです。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.ja.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="Maz refresh をロードパイプラインに組み込む · DML"><meta property="og:description" content="マテリアライズの鮮度は手動の契約です：準備は未報告のソース変更を検出できません。登録済みのソーステーブルに書き込むロードパイプラインは、その変更を refresh で報告する必要があります。そうしないと、レポートは以前は有効だった——今は古い——結果を警告なしに読み続けます。まず prepare と refresh の選び方 を読んでください。このページはその契約の運用統合パターンです。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.ja.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.ja.html">DML</a><a href="docs.ja.html">ドキュメント</a><a href="learn.ja.html">学習</a><a href="search.ja.html">ドキュメントを検索</a><a lang="de" hreflang="de" href="maz-refresh-etl.de.html">Deutsch</a> <a lang="en" hreflang="en" href="maz-refresh-etl-en.html">English</a> <a lang="zh" hreflang="zh" href="maz-refresh-etl.html">中文</a></header><main><h1 id="wiring-maz-refresh-into-a-load-pipeline">Maz refresh をロードパイプラインに組み込む</h1><details class="page-toc"><summary>このページの内容</summary><ul><li><a href="#where-refresh-belongs">refresh を置く場所</a></li><li><a href="#report-what-you-loaded-not-what-depends-on-it">依存物ではなく、ロードしたものを報告する</a></li><li><a href="#rebuild-now-or-later">今再計算するか、後でするか</a></li><li><a href="#invocation-by-dialect">方言ごとの呼び出し</a></li><li><a href="#sql-server--in-database-procedure">SQL Server —— データベース内プロシージャ</a></li><li><a href="#postgresql--in-database-procedure">PostgreSQL —— データベース内プロシージャ</a></li><li><a href="#duckdb-sqlite-mysql--java-api">DuckDB、SQLite、MySQL —— Java API</a></li><li><a href="#failure-retry-and-idempotency">失敗、リトライ、べき等性</a></li><li><a href="#pipeline-examples">パイプライン例</a></li><li><a href="#verify-before-declaring-it-correct">正しいと宣言する前に検証する</a></li></ul></details>
+<p>マテリアライズの鮮度は手動の契約です：準備は未報告のソース変更を検出できません。登録済みのソーステーブルに書き込むロードパイプラインは、その変更を refresh で報告する必要があります。そうしないと、レポートは以前は有効だった——今は古い——結果を警告なしに読み続けます。まず <a href="maz-prepare-refresh.ja.html">prepare と refresh の選び方</a> を読んでください。このページはその契約の運用統合パターンです。</p>
+<h2 id="where-refresh-belongs">refresh を置く場所 <a class="section-link" aria-label="この節へのリンク" href="#where-refresh-belongs">#</a></h2>
+<p>refresh は <strong>ロードトランザクションのコミット後</strong> に、<strong>依存レポートが消費される前</strong> に実行します。バッチウィンドウにつき refresh 呼び出しは 1 回で十分です——これはパーティション指向であり行レベルの変更キャプチャではありません。影響のある確定範囲をカバーする 1 回の呼び出しが、バッチが書いた行数にかかわらず、重なるすべてのパーティションを無効化します。</p>
+<p>refresh をロードトランザクション自体の中に置いてはいけません：SQL Server のプロシージャは開いているトランザクション内での実行を拒否し、refresh は常に独自のアドミッション・トランザクションで動きます——正しく配線されたパイプラインが報告できるのは、すでにコミット済みの書き込みだけです。</p>
+<h2 id="report-what-you-loaded-not-what-depends-on-it">依存物ではなく、ロードしたものを報告する <a class="section-link" aria-label="この節へのリンク" href="#report-what-you-loaded-not-what-depends-on-it">#</a></h2>
+<p><strong>ソースベースの refresh</strong> を優先します：パイプラインがロードしたばかりのソーススキーマとテーブル名に、影響する日付範囲を添えて指定します。依存関係の登録が無効化を、そのテーブルを読むすべてのマテリアライズへ（直接でもネストしたマテリアライズ経由でも）伝播するため、パイプラインは下流グラフを知る必要がありません。<strong>ターゲットベースの refresh</strong> は、パイプラインが意図的に特定の 1 つのマテリアライズ済みエントリポイントを保有するときだけ使います。</p>
+<p>コミット済みの書き込みを含む範囲を選んでください。影響が不確かなら、より広い確定範囲を選び、結果を検証します——refresh の再計算はパーティション粒度であり、広い範囲は再計算のコストだけを増やし、正しさを損ないません。両日付を省略するとターゲットの登録済み全パーティションが対象になります。この形は意図的に使うのであって、既定にしないでください。</p>
+<h2 id="rebuild-now-or-later">今再計算するか、後でするか <a class="section-link" aria-label="この節へのリンク" href="#rebuild-now-or-later">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>モード</th>
+<th>動作</th>
+<th>使用する場合</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>rebuild（<code>@_invalidate_only = 0</code> / <code>false</code>）</td>
+<td>同じアドミッションで対象パーティションを無効化して再計算する</td>
+<td>ロード直後に下流の結果が最新であるべきとき</td>
+</tr>
+<tr>
+<td>invalidate-only（<code>@_invalidate_only = 1</code> / <code>true</code>）</td>
+<td>パーティションを無効化マークするだけ</td>
+<td>再計算を先送りしたいとき。次の dmlc レポート要求が、結果を返す前に必要な無効化パーティションを再計算する</td>
+</tr>
+</tbody></table>
+<h2 id="invocation-by-dialect">方言ごとの呼び出し <a class="section-link" aria-label="この節へのリンク" href="#invocation-by-dialect">#</a></h2>
+<h3 id="sql-server--in-database-procedure">SQL Server —— データベース内プロシージャ <a class="section-link" aria-label="この節へのリンク" href="#sql-server--in-database-procedure">#</a></h3>
+<p>ランタイムは <code>dbo.DML_MAZ_REFRESH</code> をインストールし、任意の SQL クライアントや ETL ツールから呼び出せます。このプロシージャは <strong>オートコミット必須</strong> です：アクティブまたは暗黙のトランザクション内で呼ぶと例外を投げます。スクリプト型パイプラインではコミット文の後に置き、ロードトランザクションの中には決して置きません。小さな結果セット（<code>matched_targets</code>、<code>invalidate_only</code>、<code>accepted</code>、<code>runner_busy</code>）と対象パーティションの状態を返します——最初の行セットをパイプラインログに記録してください。<code>runner_busy</code> が <code>1</code> の場合は、別のランナーが公開キューを保持しており再計算部分がまだ進行中であることを意味します。未登録のソース名やターゲット名は、何も見つけずに黙るのではなく、エラーで呼び出しを失敗させます。</p>
+<pre><code class="language-sql">EXEC dbo.DML_MAZ_REFRESH
+    @_source = N'dbo.TABLE_SALES',
+    @_range_start = '2025-03-01',
+    @_range_end = '2025-03-31',
+    @_invalidate_only = 0;
+
+EXEC dbo.DML_MAZ_REFRESH
+    @_materialize = N'SALES_MONTHLY',
+    @_range_start = '2025-03-01',
+    @_range_end = '2025-03-31',
+    @_invalidate_only = 0;
+</code></pre>
+<h3 id="postgresql--in-database-procedure">PostgreSQL —— データベース内プロシージャ <a class="section-link" aria-label="この節へのリンク" href="#postgresql--in-database-procedure">#</a></h3>
+<p>ランタイムは汎用ランナープロシージャ <code>main.dml_maz_run</code> をインストールします。このプロシージャは、実効検索パスが厳密に <code>public</code> でないセッションや一時オブジェクトを持つセッションを拒否します——個人スキーマや独自の search_path を持つ ETL アカウントは、きれいなセッション（たとえば既定の検索パスの専用 psql 接続）から呼び出す必要があります。refresh は第 5 引数にアクション、JSON ペイロード、invalidate-only フラグを渡します：</p>
+<pre><code class="language-sql">call main.dml_maz_run('source',
+    '{"source":"table_sales","schema":"public","first_day":"2025-03-01","last_day":"2025-03-31","parameters":{}}'::jsonb,
+    null, null, false, null);
+
+call main.dml_maz_run('target',
+    '{"target":"SALES_MONTHLY","first_day":"2025-03-01","last_day":"2025-03-31","match":"exact","parameters":{}}'::jsonb,
+    null, null, false, null);
+</code></pre>
+<p>呼び出しは <code>boolean</code> 型の inout 列を 1 つ返します——<code>t</code>（true）はアドミッションの完了を意味し、invalidate-only でなければ再計算を含みます。ペイロードのキー：<code>source</code> + <code>schema</code> または <code>target</code>。<code>first_day</code> / <code>last_day</code>（両方省略すると登録済み全パーティション）。<code>match</code>（<code>exact</code> または <code>like</code>）。<code>parameters</code>（マテリアライズがテーブル全体のバインドを要求するときの型付き値）。プロシージャは呼び出しを検証します：未登録のソースや不明なターゲットは、何も更新せずに黙るのではなく、名前エラーで即座に失敗します。</p>
+<h3 id="duckdb-sqlite-mysql--java-api">DuckDB、SQLite、MySQL —— Java API <a class="section-link" aria-label="この節へのリンク" href="#duckdb-sqlite-mysql--java-api">#</a></h3>
+<p>ファイル方言と MySQL にはデータベース内プロシージャがなく、refresh はドライバーで動きます。shaded な <code>dmlc_jdbc-&lt;version&gt;.jar</code> から、生のドライバー接続に対して <code>MazRunner</code> を呼び出します——短い jshell スクリプトにすればパイプラインでコンパイル不要——スニペットを <code>refresh.jsh</code> として保存し、ロードステップの後に実行します：<code>jshell --class-path dmlc_jdbc-&lt;version&gt;.jar;&lt;mysql-connector-jar-if-mysql&gt; refresh.jsh</code>（Windows）——クラスパス区切りは Windows では <code>;</code>、Linux/macOS では <code>:</code>：</p>
+<pre><code class="language-java">import java.sql.*;
+import java.time.LocalDate;
+import com.datoai.ml.maz.MazRunner;
+
+var conn = DriverManager.getConnection("jdbc:mysql://host:3306/mart", "etl", "****");
+boolean done = MazRunner.refreshSource(conn, null, "table_sales",
+    LocalDate.parse("2025-03-01"), LocalDate.parse("2025-03-31"), false);
+if (!done) throw new IllegalStateException("Maz runner busy — retry");
+conn.close();
+/exit
+</code></pre>
+<p><code>MazRunner.refreshSource(connection, schema, table, first, last, invalidateOnly)</code> がロードしたソーステーブルを報告し、<code>MazRunner.refresh(connection, target, first, last, invalidateOnly)</code> が 1 つのマテリアライズ済みターゲットを更新します。<code>schema</code> には <code>null</code> を渡して接続の現在のスキーマを使ってください——DuckDB、SQLite、PostgreSQL では、テーブルが既定スキーマの外にない限りこれが正しい選択です。MySQL ではスキーマはデータベース名であり、<code>null</code> は接続の URL が選ぶデータベースに解決されます。同じ API は SQL Server や PostgreSQL の接続にも使え、方言を横断して 1 つの統合形を好む JVM ベースのパイプラインに向いています。</p>
+<h2 id="failure-retry-and-idempotency">失敗、リトライ、べき等性 <a class="section-link" aria-label="この節へのリンク" href="#failure-retry-and-idempotency">#</a></h2>
+<ul>
+<li>各 refresh は <strong>1 つのアトミックなアドミッション・トランザクション</strong> で動きます：登録と作業を完全に行うか、カタログを変更しないかのどちらかです。失敗や中断された refresh は常に安全にリトライできます——原因を解消した後に同じ呼び出しを再実行することが、文書化された復旧手順です。</li>
+<li>Java の API は、その瞬間に別のランナーが公開キューを保持していると <code>false</code> を返します。<code>false</code> は <em>ビジー</em> として扱い、失敗としては扱いません：短いバックオフでリトライしてください。パイプライン内では refresh 呼び出しを直列化し、重なりを稀に保ってください。</li>
+<li>完了済みの refresh を繰り返すのは正しいのですが無料ではありません：対象範囲の再計算を改めて要求します。同期機構としてループで refresh をポーリングしないでください。</li>
+<li>ソース書き込みが実際にはカバーしていなかった範囲の refresh を報告すると、古いパーティションが使われ続けます。この契約を強制する仕組みはありません——それを捉えるのは後述の監査比較です。</li>
+</ul>
+<h2 id="pipeline-examples">パイプライン例 <a class="section-link" aria-label="この節へのリンク" href="#pipeline-examples">#</a></h2>
+<p><strong>素の SQL スクリプト</strong> —— コミット文の後に refresh 呼び出しをロードスクリプトへ追記します（SQL Server 形を示します。その方言では PostgreSQL の呼び出し形を使ってください）：</p>
+<pre><code class="language-sql">INSERT dbo.TABLE_SALES ...;
+COMMIT;
+EXEC dbo.DML_MAZ_REFRESH @_source = N'dbo.TABLE_SALES',
+    @_range_start = @batch_start, @_range_end = @batch_end, @_invalidate_only = 0;
+</code></pre>
+<p><strong>Airflow</strong> —— ロードタスクの後の 1 タスク。デプロイのデータベースフックを使います。refresh タスクの失敗は下流のレポート消費タスクをブロックしなければなりません：</p>
+<pre><code class="language-python">refresh = SQLExecuteQueryOperator(
+    task_id="maz_refresh",
+    conn_id="mart_mssql",
+    sql="""
+        EXEC dbo.DML_MAZ_REFRESH @_source = N'dbo.TABLE_SALES',
+            @_range_start = '{{ ds }}', @_range_end = '{{ ds }}',
+            @_invalidate_only = 0;
+    """,
+    retries=3,
+    retry_delay=timedelta(minutes=2),
+)
+load_task &gt;&gt; refresh &gt;&gt; report_tasks
+</code></pre>
+<p><strong>dbt</strong> —— モデルのソース範囲でプロシージャを呼ぶ post-hook か <code>on-run-end</code> オペレーション。dbt のリトライで両方が再実行されるよう、refresh をロードと同じ DAG ステップの中に置きます。</p>
+<h2 id="verify-before-declaring-it-correct">正しいと宣言する前に検証する <a class="section-link" aria-label="この節へのリンク" href="#verify-before-declaring-it-correct">#</a></h2>
+<p>refresh は完了しても何も証明しません——読んで証明します。各パイプラインの最初の統合後、対象レポートを、同じコミット済みスナップショット上の独立したソースクエリと比較し、その比較を監査記録として残してください。dmlc レポートのクエリ JSON はマテリアライズ鮮度のメタデータを運びます。新しいパイプラインを配線するときはステージングで確認しますが、メタデータの検査をビジネス値の比較の代わりにはしないでください。</p>
+</main></body></html>

@@ -63,5 +63,5 @@
 </ul>
 <h2 id="interruption-and-retry">Interruption and retry <a class="section-link" aria-label="Link to section" href="#interruption-and-retry">#</a></h2>
 <p>If a client, connection, or database operation is interrupted, do not assume whether the last commit happened. Inspect the state exposed by your deployment, resolve the cause, and retry through the documented preparation or continuation path. Repeating a forced operation can request work again; use it only when recomputation is intended.</p>
-<p>Use the same sales data in the <a href="maz-sqlserver-en.html">monthly-to-quarterly exercise</a>.</p>
+<p>For pipeline integration patterns — placement, per-dialect invocation, retry semantics, and Airflow/dbt examples — see <a href="maz-refresh-etl-en.html">wiring Maz refresh into a load pipeline</a>. Use the same sales data in the <a href="maz-sqlserver-en.html">monthly-to-quarterly exercise</a>.</p>
 </main></body></html>

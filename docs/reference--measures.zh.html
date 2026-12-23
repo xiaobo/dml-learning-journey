@@ -260,6 +260,23 @@ q2f:   { dataset: secondary, formula: 'isnull(SUM({q2}), 0)' }
 q2fp1: { formula: '{q2f} + 1' }
 deep:  { formula: '{q2fp1} * 3' }
 </code></pre>
+<p><strong>算术选择缺失数据的语义；这不是语法细节。</strong>若 <code>A=10</code> 且 <code>B=NULL</code>，则 <code>A - B</code> 为 <code>NULL</code>（未知），<code>A - coalesce(B, 0)</code> 为 <code>10</code>（只把缺失的减数视为零），<code>coalesce(A - B, 0)</code> 为 <code>0</code>（整个差值默认为零）。当 <code>NULL</code> 才是正确的未知结果时，保持表达式不变。只对“缺失即零”的一侧补零；当缺失的结果本身需要显示为零时，再给整个结果包一层补零。不要两侧都盲目补零：两侧都缺失时，<code>coalesce(A, 0) - coalesce(B, 0)</code> 会报 <code>0</code>，尽管两个值都没有任何证据。只有当该共享度量的所有用途都应把缺失行视为零时，才以最外层补零重定义共享度量。</p>
+<p><strong>上期补零的顺序决定缺失期间是零还是未知。</strong>先确定缺失月份的业务含义：是真实的零，还是缺失证据（<code>NULL</code>）？当缺失证据有业务意义时，不要在移位前对原始度量补零：</p>
+<pre><code class="language-yaml"># Wrong when "no fact rows in the prior month" must remain NULL:
+order_net_sales_filled:
+  formula: 'coalesce(SUM({净额}), 0)'
+prior_month_filled:
+  formula: '{order_net_sales_filled: pp}' # missing prior month -&gt; 0
+
+# Preserve missingness first; fill only the final display value if desired:
+order_net_sales_raw:
+  formula: 'SUM({净额})'
+prior_month_raw:
+  formula: '{order_net_sales_raw: pp}' # missing prior month -&gt; NULL
+prior_month_display_zero:
+  formula: 'coalesce({order_net_sales_raw: pp}, 0)' # missing prior month -&gt; 0 by choice
+</code></pre>
+<p>例如当前月份是 2025-04 而没有 2025-03 的事实数据时，<code>prior_month_raw</code> 为 <code>NULL</code>；两种补零变体都报 <code>0</code>，无法把这种状态与真实的零值月份区分开。如果问题是“同一业务筛选下是否存在来源行”，请用 <code>COUNT(1)</code> 这类不补零的精确存在度量，而不是补零后的金额。</p>
 <p><strong>不构成激活</strong>（缺少该行时，值仍可能为 null）：</p>
 <table>
 <thead>

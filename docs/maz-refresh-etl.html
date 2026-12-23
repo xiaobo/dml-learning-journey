@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>将 Maz refresh 接入装载流水线 · DML</title><link rel="stylesheet" href="docs.css?v=8ac6c7743e"><meta name="description" content="物化的新鲜度是手动契约：prepare 无法感知未报告的源数据变更。向已注册源表写入的装载流水线必须通过 refresh 报告变更，否则报表会继续读取原本有效、现已陈旧的结果，且没有任何告警。先阅读选择 prepare 和 refresh；本页是该契约的运维集成模式。"><link rel="canonical" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.html"><link rel="alternate" hreflang="zh-Hans" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.html"><link rel="alternate" hreflang="en" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl-en.html"><link rel="alternate" hreflang="de" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.de.html"><link rel="alternate" hreflang="ja" href="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.ja.html"><meta property="og:type" content="website"><meta property="og:title" content="将 Maz refresh 接入装载流水线 · DML"><meta property="og:description" content="物化的新鲜度是手动契约：prepare 无法感知未报告的源数据变更。向已注册源表写入的装载流水线必须通过 refresh 报告变更，否则报表会继续读取原本有效、现已陈旧的结果，且没有任何告警。先阅读选择 prepare 和 refresh；本页是该契约的运维集成模式。"><meta property="og:url" content="https://xiaobo.github.io/dml-learning-journey/maz-refresh-etl.html"><meta property="og:image" content="https://xiaobo.github.io/dml-learning-journey/assets--little-worlds.png"><meta name="twitter:card" content="summary_large_image"></head><body><header><a href="index.zh.html">DML</a><a href="docs.zh.html">文档</a><a href="learn.zh.html">学习</a><a href="search.zh.html">搜索文档</a><a lang="de" hreflang="de" href="maz-refresh-etl.de.html">Deutsch</a> <a lang="ja" hreflang="ja" href="maz-refresh-etl.ja.html">日本語</a> <a lang="en" hreflang="en" href="maz-refresh-etl-en.html">English</a></header><main><h1 id="将-maz-refresh-接入装载流水线">将 Maz refresh 接入装载流水线</h1><details class="page-toc"><summary>本页目录</summary><ul><li><a href="#refresh-的位置">refresh 的位置</a></li><li><a href="#报告你装载了什么而不是谁依赖它">报告你装载了什么，而不是谁依赖它</a></li><li><a href="#立即重建或稍后重建">立即重建或稍后重建</a></li><li><a href="#各方言调用方式">各方言调用方式</a></li><li><a href="#sql-server--库内存储过程">SQL Server —— 库内存储过程</a></li><li><a href="#postgresql--库内过程">PostgreSQL —— 库内过程</a></li><li><a href="#duckdbsqlitemysql--java-api">DuckDB、SQLite、MySQL —— Java API</a></li><li><a href="#失败重试与幂等">失败、重试与幂等</a></li><li><a href="#流水线示例">流水线示例</a></li><li><a href="#验证后才能确认正确">验证后才能确认正确</a></li></ul></details>
+<p>物化的新鲜度是手动契约：prepare 无法感知未报告的源数据变更。向已注册源表写入的装载流水线必须通过 refresh 报告变更，否则报表会继续读取原本有效、现已陈旧的结果，且没有任何告警。先阅读<a href="maz-prepare-refresh.html">选择 prepare 和 refresh</a>；本页是该契约的运维集成模式。</p>
+<h2 id="refresh-的位置">refresh 的位置 <a class="section-link" aria-label="本节链接" href="#refresh-的位置">#</a></h2>
+<p>在<strong>装载事务提交之后</strong>、<strong>下游报表被消费之前</strong>运行 refresh。每个批次窗口一次调用即可——它以分区为单位，不是行级变更捕获，因此一次覆盖受影响闭区间的调用会使所有重叠分区失效，无论该批次写了多少行。</p>
+<p>切勿把 refresh 放在装载事务内部：SQL Server 过程在任何打开的事务内都会拒绝运行，且 refresh 总是运行在独立的准入事务中——正确接线的流水线只能报告已提交的写入。</p>
+<h2 id="报告你装载了什么而不是谁依赖它">报告你装载了什么，而不是谁依赖它 <a class="section-link" aria-label="本节链接" href="#报告你装载了什么而不是谁依赖它">#</a></h2>
+<p>优先使用<strong>基于源的 refresh</strong>：指明流水线刚装载的源 schema 和表，加上受影响的日期区间。依赖注册会把失效级联到所有读取该表的物化——直接读取或通过嵌套物化间接读取——因此流水线无需了解下游依赖图。仅当流水线刻意拥有某个特定物化入口点时，才使用<strong>基于目标的 refresh</strong>。</p>
+<p>选择包含已提交写入的区间。影响不确定时，选择更大的闭区间并验证结果——refresh 的重算以分区为粒度，更大的区间只增加重算成本，不影响正确性。两个日期都省略表示目标的全部已注册分区；谨慎使用该形式，不要当作默认。</p>
+<h2 id="立即重建或稍后重建">立即重建或稍后重建 <a class="section-link" aria-label="本节链接" href="#立即重建或稍后重建">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>行为</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>重建（<code>@_invalidate_only = 0</code> / <code>false</code>）</td>
+<td>在同一准入中失效并重算受影响分区</td>
+<td>装载后下游结果需要立即反映新数据</td>
+</tr>
+<tr>
+<td>仅失效（<code>@_invalidate_only = 1</code> / <code>true</code>）</td>
+<td>只标记分区失效</td>
+<td>重算应延迟；下一次 dmlc 报表请求会在返回结果前重建它需要的已失效分区</td>
+</tr>
+</tbody></table>
+<h2 id="各方言调用方式">各方言调用方式 <a class="section-link" aria-label="本节链接" href="#各方言调用方式">#</a></h2>
+<h3 id="sql-server--库内存储过程">SQL Server —— 库内存储过程 <a class="section-link" aria-label="本节链接" href="#sql-server--库内存储过程">#</a></h3>
+<p>运行时安装 <code>dbo.DML_MAZ_REFRESH</code>，任何 SQL 客户端或 ETL 工具都可调用。该过程<strong>要求自动提交</strong>：在活动事务或隐式事务内调用会抛错，因此在脚本化流水线中把它放在提交语句之后，切勿放进装载事务。它返回一个小结果集（<code>matched_targets</code>、<code>invalidate_only</code>、<code>accepted</code>、<code>runner_busy</code>），随后是受影响分区状态——在流水线日志中捕获第一个行集；<code>runner_busy</code> 为 <code>1</code> 表示并发运行器持有发布队列，重建部分仍在进行中。未注册的源或目标名会使调用以错误失败，而不是静默地什么都不匹配。</p>
+<pre><code class="language-sql">EXEC dbo.DML_MAZ_REFRESH
+    @_source = N&#39;dbo.TABLE_SALES&#39;,
+    @_range_start = &#39;2025-03-01&#39;,
+    @_range_end = &#39;2025-03-31&#39;,
+    @_invalidate_only = 0;
+
+EXEC dbo.DML_MAZ_REFRESH
+    @_materialize = N&#39;SALES_MONTHLY&#39;,
+    @_range_start = &#39;2025-03-01&#39;,
+    @_range_end = &#39;2025-03-31&#39;,
+    @_invalidate_only = 0;
+</code></pre>
+<h3 id="postgresql--库内过程">PostgreSQL —— 库内过程 <a class="section-link" aria-label="本节链接" href="#postgresql--库内过程">#</a></h3>
+<p>运行时安装通用运行器过程 <code>main.dml_maz_run</code>。该过程拒绝有效搜索路径不恰好为 <code>public</code> 或携带临时对象的会话——拥有个人 schema 或自定义 search_path 的 ETL 账号必须从干净会话执行该调用（例如使用默认搜索路径的专用 psql 连接）。refresh 传入操作名、JSON 负载，第五位是仅失效标志：</p>
+<pre><code class="language-sql">call main.dml_maz_run(&#39;source&#39;,
+    &#39;{&quot;source&quot;:&quot;table_sales&quot;,&quot;schema&quot;:&quot;public&quot;,&quot;first_day&quot;:&quot;2025-03-01&quot;,&quot;last_day&quot;:&quot;2025-03-31&quot;,&quot;parameters&quot;:{}}&#39;::jsonb,
+    null, null, false, null);
+
+call main.dml_maz_run(&#39;target&#39;,
+    &#39;{&quot;target&quot;:&quot;SALES_MONTHLY&quot;,&quot;first_day&quot;:&quot;2025-03-01&quot;,&quot;last_day&quot;:&quot;2025-03-31&quot;,&quot;match&quot;:&quot;exact&quot;,&quot;parameters&quot;:{}}&#39;::jsonb,
+    null, null, false, null);
+</code></pre>
+<p>该调用返回一个 <code>boolean</code> inout 列——<code>t</code>（true）表示准入完成，非仅失效时含重建。负载键：<code>source</code> + <code>schema</code> 或 <code>target</code>；<code>first_day</code> / <code>last_day</code>（两者都省略表示全部已注册分区）；<code>match</code>（<code>exact</code> 或 <code>like</code>）；<code>parameters</code>（物化需要全表绑定时的类型化值）。过程会校验调用：未注册的源或未知目标会立即以命名错误失败，而不是静默地什么都不刷新。</p>
+<h3 id="duckdbsqlitemysql--java-api">DuckDB、SQLite、MySQL —— Java API <a class="section-link" aria-label="本节链接" href="#duckdbsqlitemysql--java-api">#</a></h3>
+<p>文件方言和 MySQL 没有库内过程；refresh 在驱动中运行。通过 shaded <code>dmlc_jdbc-&lt;version&gt;.jar</code> 对原始驱动连接调用 <code>MazRunner</code>——一个简短的 jshell 脚本让流水线免编译——把片段存为 <code>refresh.jsh</code>，在装载步骤之后运行：Windows 上 <code>jshell --class-path dmlc_jdbc-&lt;version&gt;.jar;&lt;mysql-connector-jar-if-mysql&gt; refresh.jsh</code>——class-path 分隔符在 Windows 是 <code>;</code>，在 Linux/macOS 是 <code>:</code>：</p>
+<pre><code class="language-java">import java.sql.*;
+import java.time.LocalDate;
+import com.datoai.ml.maz.MazRunner;
+
+var conn = DriverManager.getConnection(&quot;jdbc:mysql://host:3306/mart&quot;, &quot;etl&quot;, &quot;****&quot;);
+boolean done = MazRunner.refreshSource(conn, null, &quot;table_sales&quot;,
+    LocalDate.parse(&quot;2025-03-01&quot;), LocalDate.parse(&quot;2025-03-31&quot;), false);
+if (!done) throw new IllegalStateException(&quot;Maz runner busy — retry&quot;);
+conn.close();
+/exit
+</code></pre>
+<p><code>MazRunner.refreshSource(connection, schema, table, first, last, invalidateOnly)</code> 报告已装载的源表；<code>MazRunner.refresh(connection, target, first, last, invalidateOnly)</code> 刷新单个物化目标。<code>schema</code> 传 <code>null</code> 表示使用连接的当前 schema——这是 DuckDB、SQLite、PostgreSQL 的正确选择，除非表在非默认 schema；MySQL 的 schema 即数据库名，<code>null</code> 解析为连接 URL 选择的数据库。同一 API 对 SQL Server 和 PostgreSQL 连接同样有效——基于 JVM 的流水线可以用一种集成形态覆盖所有方言。</p>
+<h2 id="失败重试与幂等">失败、重试与幂等 <a class="section-link" aria-label="本节链接" href="#失败重试与幂等">#</a></h2>
+<ul>
+<li>每次 refresh 运行在<strong>一个原子准入事务</strong>中：要么完整注册并执行工作，要么目录保持不变。失败或中断的 refresh 总是可以安全重试——解决原因后重跑同一调用就是文档化的恢复路径。</li>
+<li>当另一运行器此刻持有发布队列时，Java API 返回 <code>false</code>。把 <code>false</code> 视为<em>忙碌</em>而非失败：短暂退避后重试。在流水线内串行化 refresh 调用，使重叠保持罕见。</li>
+<li>重复已完成的 refresh 结果正确但不免费：它会重新请求受影响范围的重算。不要把轮询 refresh 当作同步机制。</li>
+<li>如果 refresh 报告的范围没有实际覆盖源写入，陈旧分区会继续被使用。没有任何机制强制执行该契约——下面的审计比较是唯一的防线。</li>
+</ul>
+<h2 id="流水线示例">流水线示例 <a class="section-link" aria-label="本节链接" href="#流水线示例">#</a></h2>
+<p><strong>裸 SQL 脚本</strong>——在提交语句之后追加 refresh 调用（以 SQL Server 形态为例；PostgreSQL 使用该方言的 call 形式）：</p>
+<pre><code class="language-sql">INSERT dbo.TABLE_SALES ...;
+COMMIT;
+EXEC dbo.DML_MAZ_REFRESH @_source = N&#39;dbo.TABLE_SALES&#39;,
+    @_range_start = @batch_start, @_range_end = @batch_end, @_invalidate_only = 0;
+</code></pre>
+<p><strong>Airflow</strong>——装载任务之后的一个任务，使用部署的数据库 hook；refresh 任务的失败必须阻塞下游报表消费任务：</p>
+<pre><code class="language-python">refresh = SQLExecuteQueryOperator(
+    task_id=&quot;maz_refresh&quot;,
+    conn_id=&quot;mart_mssql&quot;,
+    sql=&quot;&quot;&quot;
+        EXEC dbo.DML_MAZ_REFRESH @_source = N&#39;dbo.TABLE_SALES&#39;,
+            @_range_start = &#39;{{ ds }}&#39;, @_range_end = &#39;{{ ds }}&#39;,
+            @_invalidate_only = 0;
+    &quot;&quot;&quot;,
+    retries=3,
+    retry_delay=timedelta(minutes=2),
+)
+load_task &gt;&gt; refresh &gt;&gt; report_tasks
+</code></pre>
+<p><strong>dbt</strong>——post-hook 或 <code>on-run-end</code> 操作，对模型的源区间调用该过程；把 refresh 与装载保持在同一 DAG 步骤内，使 dbt 重试同时重跑两者。</p>
+<h2 id="验证后才能确认正确">验证后才能确认正确 <a class="section-link" aria-label="本节链接" href="#验证后才能确认正确">#</a></h2>
+<p>refresh 完成本身证明不了任何事——要通过读取来证明。每条流水线首次集成后，把受影响报表与同一已提交快照上的独立源查询比较，并把比较作为审计记录保留。dmlc 报表的查询 JSON 携带物化新鲜度元数据；接入新流水线时在预发环境检查它，但不要把元数据检查当作业务值比较的替代品。</p>
+</main></body></html>

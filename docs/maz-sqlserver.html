@@ -11,7 +11,7 @@
 <p>参考<a href="journey.zh.html#capstone">互动教程第 12 章</a>，并可下载原始 <a href="model.dml">model.dml</a> 和 <a href="lesson-files--setup-mssql.sql">SQL Server 初始化脚本</a>。</p>
 <h2 id="准备第一季度">准备第一季度 <a class="section-link" aria-label="本节链接" href="#准备第一季度">#</a></h2>
 <ol>
-<li><p>为空的练习库配置可写的 dmlc 连接。示例使用连接 ID <code>default</code>，请替换为你的 ID。</p>
+<li><p>为空的练习库配置 <code>managedObjects: true</code> 的 dmlc 连接。示例使用连接 ID <code>default</code>，请替换为你的 ID。</p>
 </li>
 <li><p>先预置一次与模型无关的运行时：</p>
 <pre><code class="language-powershell">dmlc --init --connection=default

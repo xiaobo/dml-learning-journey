@@ -32,13 +32,14 @@ average_sale:
   formula: 'DIVIDE(1.0 * {sales}, {cnt})'
 </code></pre>
 <p><code>FACT_SALES</code> declares one source row per <code>id</code>. <code>sales</code> and <code>cnt</code> aggregate those rows. <code>average_sale</code> divides their results.</p>
+<p>The <code>1.0 *</code> keeps the division in decimals. On dialects that truncate integer division, such as SQL Server, <code>DIVIDE</code> over two integer measures returns whole numbers — see <a href="reference--troubleshooting--models.html#p72">P72. Integer measures truncate under division</a>.</p>
 <h2 id="write-the-query">Write the query <a class="section-link" aria-label="Link to section" href="#write-the-query">#</a></h2>
 <p>Save the following content as <code>query.sql</code> beside <code>model.dml</code>.</p>
 <pre><code class="language-sql">SELECT region, AGG(sales), AGG(average_sale)
 FROM MODEL
 GROUP BY region
 </code></pre>
-<p>The name after <code>FROM</code> must match the model filename without the extension, even with <code>--model</code>. Use <code>FROM MODEL</code> for <code>model.dml</code> and <code>FROM sales</code> for <code>sales.dml</code>. Each result row represents one region.</p>
+<p>The name after <code>FROM</code> must match the model filename without the extension, even with <code>--model</code>. Use <code>FROM MODEL</code> for <code>model.dml</code> and <code>FROM sales</code> for <code>sales.dml</code>. Each result row represents one region. When the names disagree, the compiler rejects the query — <a href="reference--troubleshooting--tooling.html#p53b">P53b. <code>FROM</code> name ≠ <code>--model=</code> file name</a> lists every way to line them up.</p>
 <h2 id="compile-the-query">Compile the query <a class="section-link" aria-label="Link to section" href="#compile-the-query">#</a></h2>
 <p>Now, compile the query in strict mode.</p>
 <pre><code class="language-powershell">&amp; $dmlc --compile --strict query.sql --model=model.dml --json --artifacts=gen
